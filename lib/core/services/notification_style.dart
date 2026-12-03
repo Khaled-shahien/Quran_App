@@ -38,7 +38,7 @@ abstract final class NotificationActionIds {
 ///
 /// [adhanVoice] turns a [SakinaNotificationKind.prayer] alert into the adhan:
 /// on Android it goes to that recording's channel, whose sound is the
-/// recording. iOS keeps the alert sound (see `ADHAN_AUDIO_LIBRARY.md`).
+/// recording. iOS keeps the alert sound (see `docs/ADHAN_AUDIO_LIBRARY.md`).
 NotificationDetails buildNotificationDetails(
   SakinaNotificationKind kind, {
   String? title,

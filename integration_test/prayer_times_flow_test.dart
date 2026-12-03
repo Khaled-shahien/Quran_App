@@ -60,6 +60,25 @@ class FlakyPrayerTimesRepository implements PrayerTimesRepository {
   }
 }
 
+/// Pumps frames until [condition] holds. `pumpAndSettle` alone is not
+/// enough: with reduced motion (CI emulators disable animations) the loader
+/// stops animating, so it returns before the repository's delayed future
+/// completes and the screen is still loading.
+Future<void> pumpUntil(
+  WidgetTester tester,
+  bool Function() condition, {
+  Duration timeout = const Duration(seconds: 10),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (!condition()) {
+    if (DateTime.now().isAfter(deadline)) {
+      fail('Condition not met within $timeout');
+    }
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await tester.pumpAndSettle();
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -82,24 +101,28 @@ void main() {
       ),
     );
 
-    await tester.pump();
-
-    await tester.pumpAndSettle();
+    await pumpUntil(
+      tester,
+      () => find.text('تعذر عرض مواقيت الصلاة').evaluate().isNotEmpty,
+    );
     expect(find.text('تعذر عرض مواقيت الصلاة'), findsOneWidget);
     expect(find.text('إعادة المحاولة'), findsOneWidget);
 
     await tester.tap(find.text('إعادة المحاولة'));
-    await tester.pump();
-
-    await tester.pumpAndSettle();
+    // The failed load, then today and tomorrow (the next prayer after
+    // Isha is tomorrow's Fajr).
+    await pumpUntil(
+      tester,
+      () =>
+          repository.calls >= 3 &&
+          find.text('مواقيت اليوم').evaluate().isNotEmpty,
+    );
 
     expect(find.text('مواقيت اليوم'), findsOneWidget);
     expect(find.text('الفجر'), findsOneWidget);
     expect(find.text('العشاء'), findsOneWidget);
     expect(find.textContaining('05:00'), findsOneWidget);
     expect(find.textContaining('07:20'), findsOneWidget);
-    // The failed load, then today and tomorrow (the next prayer after
-    // Isha is tomorrow's Fajr).
     expect(repository.calls, 3);
   });
 }

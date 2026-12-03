@@ -191,7 +191,7 @@ Each feature is isolated and modular:
 - [docs/APP_SCOPE_AND_AUTH.md](docs/APP_SCOPE_AND_AUTH.md) - defines the app’s explicit local-only product scope and authentication policy.
 - [docs/RELEASE_VALIDATION_MATRIX.md](docs/RELEASE_VALIDATION_MATRIX.md) - documents the required validation gates for public releases.
 - [docs/PRODUCTION_DIAGNOSTICS_POLICY.md](docs/PRODUCTION_DIAGNOSTICS_POLICY.md) - outlines the safe operational monitoring policy.
-- [docs/planning/](docs/planning/) - design system, feature audits (UI/UX, Quran reader, notifications, Uthmanic font, adhan audio) and their implementation plans.
+- [docs/planning/](docs/planning/) - design system, feature audits (UI/UX, Quran reader, notifications, Uthmanic font) and their implementation plans.
 
 ## Responsive Design
 
