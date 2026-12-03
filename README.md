@@ -4,9 +4,17 @@ A modern Islamic Flutter application for Quran reading, prayer times, adhkar/dua
 
 ## 📱 Screenshots
 
-| Home | Quran | Adhkar | Hadith |
-|------|-------|--------|--------|
-| ![Home](assets/images/بسم%20الله%20الرحمن%20الرحيم.png) | ![Quran](assets/images/القران.png) | ![Adhkar](assets/images/الاذكار.png) | ![Hadith](assets/images/الاحاديث.png) |
+Captured from the running app (Android, 1080 × 1920). Source files live in [`store/screenshots/phone/`](store/screenshots/phone/).
+
+| Home | Quran reader | Prayer times | Recitation |
+|:---:|:---:|:---:|:---:|
+| <img src="store/screenshots/phone/01_home.png" width="200" alt="Home screen with next prayer, Hijri date and current daily portion"> | <img src="store/screenshots/phone/02_quran_reader.png" width="200" alt="Mushaf-style Quran reader"> | <img src="store/screenshots/phone/03_prayer_times.png" width="200" alt="Prayer times screen"> | <img src="store/screenshots/phone/07_recitation.png" width="200" alt="Quran recitation player"> |
+
+| Adhkar | Khatma progress | Dark theme |
+|:---:|:---:|:---:|
+| <img src="store/screenshots/phone/05_adhkar.png" width="200" alt="Adhkar list"> | <img src="store/screenshots/phone/06_khatma.png" width="200" alt="Current khatma progress and daily reading portion"> | <img src="store/screenshots/phone/08_dark_home.png" width="200" alt="Home screen in dark theme"> |
+
+More reader and notification captures are in [`docs/reader-screenshots/`](docs/reader-screenshots/) and [`docs/notification-screenshots/`](docs/notification-screenshots/).
 
 ## 🌟 Features
 
