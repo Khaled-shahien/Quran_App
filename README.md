@@ -235,8 +235,11 @@ To contribute:
 
 ## 📄 License
 
-No license file is currently included. All rights remain with the repository
-owner unless a license is added in a future change.
+The source code is released under the [MIT License](LICENSE).
+
+Bundled religious content and media (Quran text, adhkar and hadith collections,
+adhan recordings, fonts) keep their own licenses and attribution requirements
+and are not covered by the MIT License.
 
 ## 🙏 Acknowledgements
 
