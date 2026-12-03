@@ -116,9 +116,9 @@ Totals: 43 findings — 3 Critical, 3 High, 17 Medium, 16 Low, 4 Informational; 
 
 #### REL-02 — Adhan recording redistribution rights unverified
 - **Severity**: CRITICAL (release-blocking) · **Confidence**: Confirmed
-- **Evidence**: `ADHAN_AUDIO_LIBRARY.md` §"Source and licence status": "Licence / redistribution rights: **pending verification**" for all four MP3s in `android/app/src/main/res/raw/`.
+- **Evidence**: `docs/ADHAN_AUDIO_LIBRARY.md` §"Source and licence status": "Licence / redistribution rights: **pending verification**" for all four MP3s in `android/app/src/main/res/raw/`.
 - **Impact**: publishing copyrighted recordings without permission risks store takedown.
-- **Recommendation**: obtain written permission per recording or replace with recordings under a known licence; record it in `ADHAN_AUDIO_LIBRARY.md` and `docs/THIRD_PARTY_ASSETS.md`. Replacing audio for an existing id requires a new channel version (`AdhanVoice.channelId` `_v2`).
+- **Recommendation**: obtain written permission per recording or replace with recordings under a known licence; record it in `docs/ADHAN_AUDIO_LIBRARY.md` and `docs/THIRD_PARTY_ASSETS.md`. Replacing audio for an existing id requires a new channel version (`AdhanVoice.channelId` `_v2`).
 - **Verification**: document lists licence + evidence for each file; `test/features/prayers/adhan_voices_test.dart` passes.
 
 #### REL-03 — Release identity gate fails
@@ -130,7 +130,7 @@ Totals: 43 findings — 3 Critical, 3 High, 17 Medium, 16 Low, 4 Informational; 
 
 #### REPO-01 — Large uncommitted change set
 - **Severity**: MEDIUM · **Confidence**: Confirmed
-- **Evidence**: `git status` at audit start: 26 modified tracked files (notification service, channels, adhan settings, ARB/l10n, tests) and untracked `ADHAN_AUDIO_LIBRARY.md`, 4 `adhan_*.mp3`, 3 images in `assets/images/`, `lib/features/prayers/domain/adhan_voices.dart`, `presentation/adhan_preview_player.dart`, `adhan_voice_labels.dart`, `test/features/prayers/adhan_voices_test.dart`. Each new image name is referenced from `lib/` (1 reference each).
+- **Evidence**: `git status` at audit start: 26 modified tracked files (notification service, channels, adhan settings, ARB/l10n, tests) and untracked `docs/ADHAN_AUDIO_LIBRARY.md`, 4 `adhan_*.mp3`, 3 images in `assets/images/`, `lib/features/prayers/domain/adhan_voices.dart`, `presentation/adhan_preview_player.dart`, `adhan_voice_labels.dart`, `test/features/prayers/adhan_voices_test.dart`. Each new image name is referenced from `lib/` (1 reference each).
 - **Impact**: the audited behaviour (adhan voices) exists only in this working copy; CI has never run it; a checkout/clean loses it.
 - **Recommendation**: after the owner reviews the diff and tests pass, commit it on a branch (owner-authored; see project rule on commits only on green tests). **Verification**: `git status` clean; CI green on the branch.
 
@@ -160,7 +160,7 @@ Detailed lifecycle in [NOTIFICATIONS_AND_BACKGROUND_AUDIT.md](NOTIFICATIONS_AND_
 
 #### NOTIF-03 — iOS prayer alerts lapse; no adhan audio on iOS
 - **Severity**: HIGH (for iOS users) · **Confidence**: Confirmed (code); platform behaviour documented by Apple
-- **Evidence**: `PrayerReplenishmentService(days: 3)` (`prayer_replenishment_service.dart:19`); iOS background refresh is opportunistic (`AppDelegate.swift` registers a 12 h periodic task). `ADHAN_AUDIO_LIBRARY.md` §iOS: recordings are 2–3.5 min, iOS limits notification sounds to 30 s, so iOS uses the default sound.
+- **Evidence**: `PrayerReplenishmentService(days: 3)` (`prayer_replenishment_service.dart:19`); iOS background refresh is opportunistic (`AppDelegate.swift` registers a 12 h periodic task). `docs/ADHAN_AUDIO_LIBRARY.md` §iOS: recordings are 2–3.5 min, iOS limits notification sounds to 30 s, so iOS uses the default sound.
 - **Impact**: an iOS user who does not open the app for ~3 days stops receiving prayer alerts without warning; the "adhan" mode is not an adhan on iOS.
 - **Recommendation**: compute a schedule budget within the 64-pending limit (e.g. 5 prayers × N days + reminders + daily reminders) and use the maximum safe window; schedule a final "open Sakina to keep prayer alerts" notification at the end of the window; optionally ship ≤30 s adhan excerpts as `.caf` for iOS (rights permitting).
 - **Verification**: unit test of the budget calculation; iOS device test with app not opened for the window length.
@@ -174,7 +174,7 @@ Detailed lifecycle in [NOTIFICATIONS_AND_BACKGROUND_AUDIT.md](NOTIFICATIONS_AND_
 
 #### NOTIF-05 — Adhan routed through the notification audio stream
 - **Severity**: MEDIUM · **Confidence**: Confirmed (configuration); behaviour is documented Android behaviour
-- **Evidence**: `NotificationChannels.adhan()` (`notification_channels.dart:124-133`) sets `sound` and `Importance.max` but no `audioAttributesUsage`; `buildNotificationDetails` (`notification_style.dart`) sets none either; `ADHAN_AUDIO_LIBRARY.md` states the sound "follows the notification volume and Do Not Disturb".
+- **Evidence**: `NotificationChannels.adhan()` (`notification_channels.dart:124-133`) sets `sound` and `Importance.max` but no `audioAttributesUsage`; `buildNotificationDetails` (`notification_style.dart`) sets none either; `docs/ADHAN_AUDIO_LIBRARY.md` states the sound "follows the notification volume and Do Not Disturb".
 - **Impact**: a phone on silent/vibrate or DND plays no adhan; some OEMs cut long notification sounds. This may or may not match product intent — it needs an explicit decision.
 - **Recommendation**: product decision (EXTERNAL_BLOCKERS B-09). If the adhan should behave like an alarm, create `_v2` adhan channels with `AudioAttributesUsage.alarm` (channel sound attributes are immutable, so new IDs plus retirement of `_v1`), and document it. Otherwise surface the limitation in the adhan settings UI.
 - **Verification**: device test in silent, vibrate and DND modes on at least Pixel + Samsung.

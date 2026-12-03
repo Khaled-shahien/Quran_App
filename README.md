@@ -1,8 +1,8 @@
-# 🚀 Sakina App
+# Sakina
 
 A modern Islamic Flutter application for Quran reading, prayer times, adhkar/duas, hadith, and daily worship tools.
 
-## 📱 Screenshots
+## Screenshots
 
 Captured from the running app (Android, 1080 × 1920). Source files live in [`store/screenshots/phone/`](store/screenshots/phone/).
 
@@ -16,27 +16,27 @@ Captured from the running app (Android, 1080 × 1920). Source files live in [`st
 
 More reader and notification captures are in [`docs/reader-screenshots/`](docs/reader-screenshots/) and [`docs/notification-screenshots/`](docs/notification-screenshots/).
 
-## 🌟 Features
+## Features
 
-- 🔹 **Quran Reading** - Browse surahs and read verses with an Arabic-first experience.
-- 🔹 **Prayer Times** - Calculated on the device with `adhan_dart` (no network), for a bundled city, typed coordinates or the device location.
-- 🔹 **Duas & Adhkar** - Dedicated sections for daily azkar and supplications.
-- 🔹 **Hadith Section** - Read hadith collections from local assets.
-- 🔹 **Tasbih Counter** - Digital tasbih with simple interaction flow.
-- 🔹 **Khatma Tracking** - Track recitation progress and reminders.
-- 🔹 **Notifications** - Local prayer alerts (sound, silent, or a chosen adhan recording on Android), adhkar and reading reminders, rescheduled after reboot and timezone changes.
-- 🔹 **Dark/Light Theme** - Theme switching with persisted settings.
+- **Quran Reading** - Browse surahs and read verses with an Arabic-first experience.
+- **Prayer Times** - Calculated on the device with `adhan_dart` (no network), for a bundled city, typed coordinates or the device location.
+- **Duas & Adhkar** - Dedicated sections for daily azkar and supplications.
+- **Hadith Section** - Read hadith collections from local assets.
+- **Tasbih Counter** - Digital tasbih with simple interaction flow.
+- **Khatma Tracking** - Track recitation progress and reminders.
+- **Notifications** - Local prayer alerts (sound, silent, or a chosen adhan recording on Android), adhkar and reading reminders, rescheduled after reboot and timezone changes.
+- **Dark/Light Theme** - Theme switching with persisted settings.
 
-## 🛠️ Technologies & Packages
+## Technologies & Packages
 
-### 🔧 Core Technologies
+### Core Technologies
 
 - Flutter
 - Dart
 - Firebase (Core + optional Crashlytics)
 - Material 3
 
-### 📦 Key Packages
+### Key Packages
 
 - State Management: Provider
 - Networking: http
@@ -46,7 +46,7 @@ More reader and notification captures are in [`docs/reader-screenshots/`](docs/r
 - Notifications: flutter_local_notifications + workmanager + timezone
 - Utilities: url_launcher
 
-## 🏗️ Architecture
+## Architecture
 
 The project follows a scalable and maintainable architecture:
 
@@ -81,7 +81,7 @@ lib/
       └── settings/
 ```
 
-## 🔄 App Flow
+## App Flow
 
 ```mermaid
 graph TD
@@ -94,30 +94,30 @@ graph TD
       G --> H[Optional Notification-Driven Navigation]
 ```
 
-## 🎨 UI/UX Design
+## UI/UX Design
 
-### 🎨 Colours and typography
+### Colours and typography
 
 Colours, designs (light, dark and dark-only themes) and type scales are
 defined in `lib/core/theme/` and documented in
-[SAKINA_DESIGN_SYSTEM.md](SAKINA_DESIGN_SYSTEM.md). UI text uses Cairo; the
+[docs/planning/SAKINA_DESIGN_SYSTEM.md](docs/planning/SAKINA_DESIGN_SYSTEM.md). UI text uses Cairo; the
 Quran uses Amiri Quran.
 
-### 🧭 Navigation
+### Navigation
 
 - GoRouter-based named routes
 - Home hub with feature navigation cards
 - In-app routing for notification taps (the app declares no external deep links)
 
-## 🚀 Getting Started
+## Getting Started
 
-### 📌 Prerequisites
+### Prerequisites
 
 - Flutter SDK `>=3.44.0` (CI pins `3.47.9` on the stable channel; see `.github/workflows/flutter-quality.yml`)
 - Dart SDK bundled with that Flutter version (`pubspec.lock` requires `>=3.13.0`)
 - Android Studio or VS Code
 
-### ⚙️ Installation
+### Installation
 
 ```bash
 git clone https://github.com/Khaled-shahien/quran_app.git
@@ -127,7 +127,7 @@ copy .env.example .env
 flutter run --dart-define-from-file=.env
 ```
 
-### 🔑 API keys
+### API keys
 
 - **Where the key lives:** `YOUTUBE_API_KEY` goes in your local `.env`, which is ignored by git. It is only needed by the video screen. `.env.example` is tracked and must keep an empty value.
 - **How to run:** `flutter run --dart-define-from-file=.env`
@@ -136,7 +136,7 @@ flutter run --dart-define-from-file=.env
 
 CI runs `dart run scripts/check_secrets.dart` on all tracked files, and the hook runs it with `--staged`. Neither scans git history. Any key compiled into the app can be extracted from the APK, so restrict it to the YouTube Data API and set a daily quota.
 
-### 🏭 Environment profiles
+### Environment profiles
 
 The app now supports explicit startup profiles via build-time configuration:
 
@@ -155,9 +155,9 @@ flutter run --dart-define=APP_ENV=production --dart-define=ENABLE_FIREBASE_MONIT
 This keeps local defaults separate from release defaults and makes environment
 behavior reviewable before shipping.
 
-## 📁 Project Structure
+## Project Structure
 
-### 🔹 Core Layer
+### Core Layer
 
 Contains shared logic:
 
@@ -167,7 +167,7 @@ Contains shared logic:
 - Shared widgets
 - Services (notifications and background tasks)
 
-### 🔹 Feature Layer
+### Feature Layer
 
 Each feature is isolated and modular:
 
@@ -175,14 +175,14 @@ Each feature is isolated and modular:
 - Domain Layer -> Entities, repository contracts, business logic
 - Presentation Layer -> Screens, providers, widgets
 
-## 🔐 Backend / API / Firebase Integration
+## Backend / API / Firebase Integration
 
-- 🔑 Authentication -> Not enabled yet; the app is intentionally local-first and non-authenticated
-- ☁️ Database -> Local assets + SharedPreferences cache (Firestore not used currently)
-- 🌐 APIs -> Quran recitation (api.quran.com), article RSS feeds and YouTube search (optional key); prayer times and the Quran text are offline
-- 🔔 Messaging -> Local notification scheduling; remote push is not supported
+- Authentication -> Not enabled yet; the app is intentionally local-first and non-authenticated
+- Database -> Local assets + SharedPreferences cache (Firestore not used currently)
+- APIs -> Quran recitation (api.quran.com), article RSS feeds and YouTube search (optional key); prayer times and the Quran text are offline
+- Messaging -> Local notification scheduling; remote push is not supported
 
-## 📘 Product and Release Documentation
+## Product and Release Documentation
 
 - [docs/audit/EXECUTIVE_SUMMARY.md](docs/audit/EXECUTIVE_SUMMARY.md) - the current audit, findings and the implementation roadmap (source of truth for planned work).
 - [docs/DEVELOPMENT_PLAN_AUDIT.md](docs/DEVELOPMENT_PLAN_AUDIT.md) - current evidence-based status of all 28 development-plan tasks.
@@ -191,23 +191,26 @@ Each feature is isolated and modular:
 - [docs/APP_SCOPE_AND_AUTH.md](docs/APP_SCOPE_AND_AUTH.md) - defines the app’s explicit local-only product scope and authentication policy.
 - [docs/RELEASE_VALIDATION_MATRIX.md](docs/RELEASE_VALIDATION_MATRIX.md) - documents the required validation gates for public releases.
 - [docs/PRODUCTION_DIAGNOSTICS_POLICY.md](docs/PRODUCTION_DIAGNOSTICS_POLICY.md) - outlines the safe operational monitoring policy.
+- [docs/planning/](docs/planning/) - design system, feature audits (UI/UX, Quran reader, notifications, Uthmanic font) and their implementation plans.
 
-## 📱 Responsive Design
+## Responsive Design
 
 The app supports multiple platforms:
 
-- ✅ Mobile
-- ✅ Tablet (layout-adaptive widgets)
-- ✅ Web (Flutter web target available)
-- ✅ Desktop (Windows, macOS, Linux folders included)
+- Mobile
+- Tablet (layout-adaptive widgets)
+- Web (Flutter web target available)
+- Desktop (Windows, macOS, Linux folders included)
 
-## 🧪 Testing
+## Testing
 
 Run tests using:
 
 ```bash
 flutter test
 ```
+
+The suite has 1,100 unit and widget tests (all passing on Flutter 3.47.9, verified 2026-12-03).
 
 Verify formatting and run static analysis:
 
@@ -222,54 +225,21 @@ flutter analyze
 - Widget Tests
 - Integration Tests (`integration_test/`; run on a device, and in CI on an Android emulator)
 
-## 🤝 Contributing
+## Contributing
 
-To contribute:
+Issues and pull requests are welcome. Before opening a pull request, run the
+formatting, analysis and test commands above; CI runs the same checks.
 
-1. Fork the repository.
-2. Create a new branch.
-3. Make your changes.
-4. Commit your work.
-5. Push to GitHub.
-6. Open a Pull Request.
-
-## 📄 License
+## License
 
 The source code is released under the [MIT License](LICENSE).
 
 Bundled religious content and media (Quran text, adhkar and hadith collections,
 adhan recordings, fonts) keep their own licenses and attribution requirements
-and are not covered by the MIT License.
+and are not covered by the MIT License. Sources and licenses are listed in
+[docs/THIRD_PARTY_ASSETS.md](docs/THIRD_PARTY_ASSETS.md) and
+[docs/DEPENDENCIES_AND_LICENSES.md](docs/DEPENDENCIES_AND_LICENSES.md).
 
-## 🙏 Acknowledgements
+## Maintainer
 
-- Flutter
-- Dart
-- Material Design
-- Firebase
-- All external packages used in pubspec
-
-## 📞 Support (Optional)
-
-- GitHub Issues
-- Discussions
-- Wiki
-
-## 📚 Predefined Project Profile (For AI Usage)
-
-### 🕌 Islamic App
-
-- Features:
-   - Quran
-   - Hadith
-   - Prayer Times
-   - Tasbih Counter
-   - Dark/Light Mode
-   - Arabic-only localization
-- Technologies:
-   - Flutter
-   - Provider
-   - http
-   - Optional Firebase monitoring
-- Architecture:
-   - Feature-first + Clean Architecture
+Built and maintained by [Khaled Shahien](https://github.com/Khaled-shahien).

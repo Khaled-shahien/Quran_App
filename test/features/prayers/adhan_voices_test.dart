@@ -92,7 +92,7 @@ void main() {
     });
 
     test('every recording is documented with its source file', () {
-      final doc = File('ADHAN_AUDIO_LIBRARY.md').readAsStringSync();
+      final doc = File('docs/ADHAN_AUDIO_LIBRARY.md').readAsStringSync();
       for (final v in AdhanVoices.all) {
         expect(doc, contains('${v.resource}.${v.format}'));
         expect(doc, contains(v.originalFilename));

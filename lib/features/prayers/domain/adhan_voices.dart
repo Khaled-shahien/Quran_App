@@ -6,7 +6,7 @@ import 'entities/adhan_settings.dart';
 /// The audio lives in `android/app/src/main/res/raw/<resource>.mp3`, where
 /// Android can use it as a notification channel sound. The files are the
 /// owner-supplied MP3s, copied unchanged; their source and rights status
-/// are in `ADHAN_AUDIO_LIBRARY.md`.
+/// are in `docs/ADHAN_AUDIO_LIBRARY.md`.
 class AdhanVoice {
   const AdhanVoice({
     required this.id,
