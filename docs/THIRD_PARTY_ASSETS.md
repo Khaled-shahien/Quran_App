@@ -26,7 +26,7 @@
   directly by the app owner as MP3 files and bundled unchanged (byte-identical
   copies). Source: user-provided. Licence and redistribution rights: **pending
   verification**; no licence is claimed for them. Original filenames and
-  details in `ADHAN_AUDIO_LIBRARY.md`.
+  details in `planning/ADHAN_AUDIO_LIBRARY.md`.
 
 These licenses and attributions do not certify the religious content. Its separate
 manifest retains pending review status until the source owner supplies evidence.
