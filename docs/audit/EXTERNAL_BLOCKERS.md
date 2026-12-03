@@ -18,7 +18,7 @@ Everything below needs information, access, credentials or decisions that are no
 | B-12 | Support contact and store listing: final text (`docs/STORE_LISTING_AR.md`), screenshots per required size (some exist in `store/`), feature graphic, content rating questionnaire, Data safety / App Privacy answers | Store submission | P7-03 | Owner | Store submission |
 | B-13 | Play Console declarations: foreground service (media playback) with demo video; exact-alarm use if requested | Policy compliance | P7-03 | Owner | Play submission |
 | B-14 | GitHub repository variables `RELEASE_ANDROID_ID`, `RELEASE_IOS_ID`, `RELEASE_FIREBASE_PROJECT` and an emulator-capable CI budget | Release-readiness workflow, integration tests in CI | P0-03, P6-02 | Repository admin | CI gates |
-| B-15 | Licence choice for the source code (README: "No license file is currently included") | Clarity for contributors; not a store requirement | P7-04 | Owner | Nothing technical |
+| B-15 | ~~Licence choice for the source code~~ **Resolved 2026-12-03:** owner chose MIT for the source code (`LICENSE`); bundled content keeps its own licences | Clarity for contributors; not a store requirement | P7-04 | Owner | Nothing technical |
 
 ## Blocking classification
 
