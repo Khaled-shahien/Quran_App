@@ -27,16 +27,40 @@ More reader and notification captures are in [`docs/reader-screenshots/`](docs/r
 - **Notifications** - Local prayer alerts (sound, silent, or a chosen adhan recording on Android), adhkar and reading reminders, rescheduled after reboot and timezone changes.
 - **Dark/Light Theme** - Theme switching with persisted settings.
 
-## Technologies & Packages
+### Design
 
-### Core Technologies
+#### Colours and typography
+
+Colours, designs (light, dark and dark-only themes) and type scales are
+defined in `lib/core/theme/` and documented in
+[docs/planning/SAKINA_DESIGN_SYSTEM.md](docs/planning/SAKINA_DESIGN_SYSTEM.md). UI text uses Cairo; the
+Quran uses Amiri Quran.
+
+#### Navigation
+
+- GoRouter-based named routes
+- Home hub with feature navigation cards
+- In-app routing for notification taps (the app declares no external deep links)
+
+### Responsive design
+
+The app supports multiple platforms:
+
+- Mobile
+- Tablet (layout-adaptive widgets)
+- Web (Flutter web target available)
+- Desktop (Windows, macOS, Linux folders included)
+
+## Tech stack
+
+### Core technologies
 
 - Flutter
 - Dart
 - Firebase (Core + optional Crashlytics)
 - Material 3
 
-### Key Packages
+### Key packages
 
 - State Management: Provider
 - Networking: http
@@ -81,7 +105,7 @@ lib/
       └── settings/
 ```
 
-## App Flow
+### App flow
 
 ```mermaid
 graph TD
@@ -94,22 +118,34 @@ graph TD
       G --> H[Optional Notification-Driven Navigation]
 ```
 
-## UI/UX Design
+### Project structure
 
-### Colours and typography
+#### Core layer
 
-Colours, designs (light, dark and dark-only themes) and type scales are
-defined in `lib/core/theme/` and documented in
-[docs/planning/SAKINA_DESIGN_SYSTEM.md](docs/planning/SAKINA_DESIGN_SYSTEM.md). UI text uses Cairo; the
-Quran uses Amiri Quran.
+Contains shared logic:
 
-### Navigation
+- Utilities
+- Constants
+- Themes
+- Shared widgets
+- Services (notifications and background tasks)
 
-- GoRouter-based named routes
-- Home hub with feature navigation cards
-- In-app routing for notification taps (the app declares no external deep links)
+#### Feature layer
 
-## Getting Started
+Each feature is isolated and modular:
+
+- Data Layer -> API calls, local data sources, repositories
+- Domain Layer -> Entities, repository contracts, business logic
+- Presentation Layer -> Screens, providers, widgets
+
+### Data sources and APIs
+
+- Authentication -> Not enabled yet; the app is intentionally local-first and non-authenticated
+- Database -> Local assets + SharedPreferences cache (Firestore not used currently)
+- APIs -> Quran recitation (api.quran.com), article RSS feeds and YouTube search (optional key); prayer times and the Quran text are offline
+- Messaging -> Local notification scheduling; remote push is not supported
+
+## Getting started
 
 ### Prerequisites
 
@@ -155,53 +191,6 @@ flutter run --dart-define=APP_ENV=production --dart-define=ENABLE_FIREBASE_MONIT
 This keeps local defaults separate from release defaults and makes environment
 behavior reviewable before shipping.
 
-## Project Structure
-
-### Core Layer
-
-Contains shared logic:
-
-- Utilities
-- Constants
-- Themes
-- Shared widgets
-- Services (notifications and background tasks)
-
-### Feature Layer
-
-Each feature is isolated and modular:
-
-- Data Layer -> API calls, local data sources, repositories
-- Domain Layer -> Entities, repository contracts, business logic
-- Presentation Layer -> Screens, providers, widgets
-
-## Backend / API / Firebase Integration
-
-- Authentication -> Not enabled yet; the app is intentionally local-first and non-authenticated
-- Database -> Local assets + SharedPreferences cache (Firestore not used currently)
-- APIs -> Quran recitation (api.quran.com), article RSS feeds and YouTube search (optional key); prayer times and the Quran text are offline
-- Messaging -> Local notification scheduling; remote push is not supported
-
-## Product and Release Documentation
-
-- [docs/audit/EXECUTIVE_SUMMARY.md](docs/audit/EXECUTIVE_SUMMARY.md) - the current audit, findings and the implementation roadmap (source of truth for planned work).
-- [docs/DEVELOPMENT_PLAN_AUDIT.md](docs/DEVELOPMENT_PLAN_AUDIT.md) - current evidence-based status of all 28 development-plan tasks.
-- [docs/ARCHITECTURE_BOUNDARIES.md](docs/ARCHITECTURE_BOUNDARIES.md) - current ownership rules for providers, repositories, and shared services.
-- [docs/LIFECYCLE_ASSUMPTIONS.md](docs/LIFECYCLE_ASSUMPTIONS.md) - expected behavior across resume, restart, migration, and background scheduling.
-- [docs/APP_SCOPE_AND_AUTH.md](docs/APP_SCOPE_AND_AUTH.md) - defines the app’s explicit local-only product scope and authentication policy.
-- [docs/RELEASE_VALIDATION_MATRIX.md](docs/RELEASE_VALIDATION_MATRIX.md) - documents the required validation gates for public releases.
-- [docs/PRODUCTION_DIAGNOSTICS_POLICY.md](docs/PRODUCTION_DIAGNOSTICS_POLICY.md) - outlines the safe operational monitoring policy.
-- [docs/planning/](docs/planning/) - design system, feature audits (UI/UX, Quran reader, notifications, Uthmanic font) and their implementation plans.
-
-## Responsive Design
-
-The app supports multiple platforms:
-
-- Mobile
-- Tablet (layout-adaptive widgets)
-- Web (Flutter web target available)
-- Desktop (Windows, macOS, Linux folders included)
-
 ## Testing
 
 Run tests using:
@@ -219,7 +208,7 @@ dart format --output=none --set-exit-if-changed lib test integration_test
 flutter analyze
 ```
 
-### Test Types
+### Test types
 
 - Unit Tests
 - Widget Tests
@@ -229,6 +218,19 @@ flutter analyze
 
 Issues and pull requests are welcome. Before opening a pull request, run the
 formatting, analysis and test commands above; CI runs the same checks.
+
+## Project status
+
+The current status, planned work and release gates are documented in:
+
+- [docs/audit/EXECUTIVE_SUMMARY.md](docs/audit/EXECUTIVE_SUMMARY.md) - the current audit, findings and the implementation roadmap (source of truth for planned work).
+- [docs/DEVELOPMENT_PLAN_AUDIT.md](docs/DEVELOPMENT_PLAN_AUDIT.md) - current evidence-based status of all 28 development-plan tasks.
+- [docs/ARCHITECTURE_BOUNDARIES.md](docs/ARCHITECTURE_BOUNDARIES.md) - current ownership rules for providers, repositories, and shared services.
+- [docs/LIFECYCLE_ASSUMPTIONS.md](docs/LIFECYCLE_ASSUMPTIONS.md) - expected behavior across resume, restart, migration, and background scheduling.
+- [docs/APP_SCOPE_AND_AUTH.md](docs/APP_SCOPE_AND_AUTH.md) - defines the app’s explicit local-only product scope and authentication policy.
+- [docs/RELEASE_VALIDATION_MATRIX.md](docs/RELEASE_VALIDATION_MATRIX.md) - documents the required validation gates for public releases.
+- [docs/PRODUCTION_DIAGNOSTICS_POLICY.md](docs/PRODUCTION_DIAGNOSTICS_POLICY.md) - outlines the safe operational monitoring policy.
+- [docs/planning/](docs/planning/) - design system, feature audits (UI/UX, Quran reader, notifications, Uthmanic font) and their implementation plans.
 
 ## License
 
