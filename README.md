@@ -4,7 +4,7 @@ A modern Islamic Flutter application for Quran reading, prayer times, adhkar/dua
 
 ## Screenshots
 
-Captured from the running app (Android, 1080 × 1920). Source files live in [`store/screenshots/phone/`](store/screenshots/phone/).
+Captured from the running app on Android. Source files live in [`store/screenshots/phone/`](store/screenshots/phone/).
 
 | Home | Quran reader | Prayer times | Recitation |
 |:---:|:---:|:---:|:---:|
