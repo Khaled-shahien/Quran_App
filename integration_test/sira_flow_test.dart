@@ -135,6 +135,7 @@ void main() {
     await scrollTo(tester, uhud);
     await tester.tap(uhud);
     await tester.pumpAndSettle();
-    expect(find.text('تسلسل الأحداث'), findsWidgets);
+    // The battle page's first block; the profile has no such block.
+    expect(find.text('معلومات أساسية'), findsOneWidget);
   });
 }
