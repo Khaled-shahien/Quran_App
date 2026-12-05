@@ -25,17 +25,36 @@ import 'package:sakina_app/l10n/app_localizations.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // The catalog is parsed in a background isolate, which pumpAndSettle does
+  // not wait for; on a slow emulator the first frames still show the loader.
+  Future<void> waitFor(WidgetTester tester, Finder finder) async {
+    for (int i = 0; i < 300 && finder.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(finder, findsWidgets);
+  }
+
+  // Small screens put targets below (or, after scrolling, above) the fold,
+  // where lazy lists have not built them yet: look down, then up.
   Future<void> scrollTo(WidgetTester tester, Finder finder) async {
     final Finder list = find
         .byWidgetPredicate(
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
         )
         .first;
-    for (int i = 0; i < 80 && finder.evaluate().isEmpty; i++) {
-      await tester.drag(list, const Offset(0, -300));
-      await tester.pump(const Duration(milliseconds: 80));
+    for (final double dy in const <double>[-300, 300]) {
+      for (int i = 0; i < 60 && finder.evaluate().isEmpty; i++) {
+        await tester.drag(list, Offset(0, dy));
+        await tester.pump(const Duration(milliseconds: 80));
+      }
     }
     await tester.ensureVisible(finder.first);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapAfterScroll(WidgetTester tester, Finder finder) async {
+    await scrollTo(tester, finder);
+    await tester.tap(finder.first);
     await tester.pumpAndSettle();
   }
 
@@ -104,10 +123,9 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     // Hub -> battles -> Badr.
-    await tester.tap(find.text('غزوات الرسول ﷺ'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('sira-battle-badr')));
-    await tester.pumpAndSettle();
+    await waitFor(tester, find.text('غزوات الرسول ﷺ', skipOffstage: false));
+    await tapAfterScroll(tester, find.text('غزوات الرسول ﷺ'));
+    await tapAfterScroll(tester, find.byKey(const Key('sira-battle-badr')));
     expect(find.text('معلومات أساسية'), findsOneWidget);
 
     // Save it, then find it in the saved list.
@@ -115,26 +133,18 @@ void main() {
     await tester.pumpAndSettle();
     await back(tester);
     await back(tester);
-    await scrollTo(tester, find.text('محفوظات السيرة'));
-    await tester.tap(find.text('محفوظات السيرة'));
-    await tester.pumpAndSettle();
+    await tapAfterScroll(tester, find.text('محفوظات السيرة'));
     expect(find.byKey(const Key('sira-battle-badr')), findsOneWidget);
     await back(tester);
 
     // Companions -> search -> profile -> one of their battles.
-    await tester.tap(find.text('صحابة رسول الله ﷺ'));
+    await tapAfterScroll(tester, find.text('صحابة رسول الله ﷺ'));
+    final Finder search = find.byKey(const Key('sira-companions-search'));
+    await scrollTo(tester, search);
+    await tester.enterText(search, 'الفاروق');
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('sira-companions-search')),
-      'الفاروق',
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('sira-companion-umar')));
-    await tester.pumpAndSettle();
-    final Finder uhud = find.byKey(const Key('sira-battle-uhud'));
-    await scrollTo(tester, uhud);
-    await tester.tap(uhud);
-    await tester.pumpAndSettle();
+    await tapAfterScroll(tester, find.byKey(const Key('sira-companion-umar')));
+    await tapAfterScroll(tester, find.byKey(const Key('sira-battle-uhud')));
     // The battle page's first block; the profile has no such block.
     expect(find.text('معلومات أساسية'), findsOneWidget);
   });
