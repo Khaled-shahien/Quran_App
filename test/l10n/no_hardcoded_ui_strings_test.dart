@@ -24,6 +24,7 @@ const Map<String, Set<String>> _allowed = {
     'الانبياء',
     'صفة_الصلاة',
     'اركان_الدين',
+    'السيرة_والصحابة',
   },
   // A pattern matching Arabic-Indic digits.
   'lib/features/quran/presentation/screens/quran_search_screen.dart': {'[٠-٩]'},

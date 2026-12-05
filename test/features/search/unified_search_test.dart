@@ -6,7 +6,10 @@ import 'package:sakina_app/features/islamic_guide/domain/entities/guide_entities
 import 'package:sakina_app/features/quran/domain/entities/ayah_entity.dart';
 import 'package:sakina_app/features/search/unified_search.dart';
 import 'package:sakina_app/features/search/unified_search_screen.dart';
+import 'package:sakina_app/features/sira/domain/entities/sira_item.dart';
 import 'package:sakina_app/l10n/app_localizations.dart';
+
+import '../sira/sira_test_helpers.dart';
 
 AyahEntity _ayah(int n, String text) => AyahEntity(
   number: n,
@@ -131,5 +134,26 @@ void main() {
     expect(find.text('القرآن الكريم (1)'), findsOneWidget);
     expect(find.text('الأحاديث (1)'), findsOneWidget);
     expect(find.text('حصن المسلم (1)'), findsNothing);
+  });
+
+  test('battles and companions are searched with links to their pages', () {
+    final catalog = realCatalog();
+    final UnifiedSearch search = UnifiedSearch.build(
+      quran: const {},
+      surahName: (n) => '$n',
+      battles: catalog.battles,
+      companions: catalog.companions,
+    );
+    final hits = search.search('الخندق');
+    final SearchHit battle = hits[SearchSource.battles]!.first;
+    expect(
+      (battle.target as SiraTarget).item,
+      const SiraItemKey.battle('khandaq'),
+    );
+    final companions = search.search('الفاروق')[SearchSource.companions]!;
+    expect(
+      companions.map((h) => (h.target as SiraTarget).item),
+      contains(const SiraItemKey.companion('umar')),
+    );
   });
 }

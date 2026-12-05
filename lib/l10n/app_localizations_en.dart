@@ -3625,7 +3625,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unifiedSearchTitle => 'Search Sakina';
 
   @override
-  String get unifiedSearchHint => 'Search the Quran, adhkar, hadith and guide';
+  String get unifiedSearchHint =>
+      'Search the Quran, adhkar, hadith, guide and Sira';
 
   @override
   String get unifiedSearchIntro =>
@@ -3861,4 +3862,306 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get siraTitle => 'Sira & Companions';
+
+  @override
+  String get siraHubIntro =>
+      'Pages from the life of the Prophet ﷺ: his battles and expeditions, and the lives of his companions. Every statement names its source, and disagreements are marked.';
+
+  @override
+  String get siraBattlesTitle => 'The Prophet’s battles ﷺ';
+
+  @override
+  String siraBattlesSubtitle(String count) {
+    return '$count battles and expeditions in order';
+  }
+
+  @override
+  String get siraCompanionsTitle => 'Companions of the Prophet ﷺ';
+
+  @override
+  String siraCompanionsSubtitle(String count) {
+    return '$count lives of men and women companions';
+  }
+
+  @override
+  String get siraSavedTitle => 'Saved from the Sira';
+
+  @override
+  String siraSavedSubtitle(String count) {
+    return 'Saved: $count';
+  }
+
+  @override
+  String get siraSavedEmpty =>
+      'Nothing saved yet. Tap the bookmark on any battle or companion page.';
+
+  @override
+  String siraProgressLabel(String read, String total) {
+    return '$read of $total read';
+  }
+
+  @override
+  String get siraLoadError => 'Couldn’t load the Sira content.';
+
+  @override
+  String get siraItemMissing => 'This page wasn’t found.';
+
+  @override
+  String get siraSearchBattlesHint => 'Search by battle, place or event';
+
+  @override
+  String get siraSearchCompanionsHint => 'Search by name, title or story';
+
+  @override
+  String get siraClearSearch => 'Clear search';
+
+  @override
+  String get siraClearFilters => 'Clear filters';
+
+  @override
+  String siraResultCount(String count) {
+    return 'Results: $count';
+  }
+
+  @override
+  String get siraNoResults =>
+      'No matches. Try other words or clear the filters.';
+
+  @override
+  String get siraAll => 'All';
+
+  @override
+  String get siraAllYears => 'All years';
+
+  @override
+  String get siraFilterKind => 'Filter by type';
+
+  @override
+  String get siraFilterYear => 'Filter by Hijri year';
+
+  @override
+  String siraYearChip(String year) {
+    return '$year AH';
+  }
+
+  @override
+  String siraYearHeading(String year) {
+    return 'Year $year AH';
+  }
+
+  @override
+  String get siraKindGhazwa => 'Ghazwa';
+
+  @override
+  String get siraKindSariyya => 'Sariyya';
+
+  @override
+  String get siraKindGhazawat => 'Ghazawat';
+
+  @override
+  String get siraKindSaraya => 'Expeditions';
+
+  @override
+  String get siraKindGhazwaLong => 'Ghazwa: the Prophet ﷺ went out himself';
+
+  @override
+  String get siraKindSariyyaLong =>
+      'Sariyya: sent by the Prophet ﷺ, who did not go out himself';
+
+  @override
+  String get siraAboutKinds => 'Ghazwa or sariyya: what is the difference?';
+
+  @override
+  String get siraAboutCompanions => 'Who are the companions?';
+
+  @override
+  String get siraBasicInfo => 'Key facts';
+
+  @override
+  String get siraFactKind => 'Type';
+
+  @override
+  String get siraFactDate => 'Hijri date';
+
+  @override
+  String get siraFactGregorian => 'Approximate Gregorian date';
+
+  @override
+  String get siraFactLocation => 'Place';
+
+  @override
+  String get siraFactPeriod => 'Duration';
+
+  @override
+  String get siraFactEnemy => 'Opposing side';
+
+  @override
+  String get siraFactMuslims => 'Muslim forces';
+
+  @override
+  String get siraFactEnemyForces => 'Opposing forces';
+
+  @override
+  String siraAltNames(String names) {
+    return 'Also called: $names';
+  }
+
+  @override
+  String get siraBackground => 'Background';
+
+  @override
+  String get siraTimeline => 'Timeline';
+
+  @override
+  String get siraFigures => 'Key figures';
+
+  @override
+  String get siraOutcome => 'Outcome';
+
+  @override
+  String get siraQuran => 'Verses revealed about it';
+
+  @override
+  String get siraHadith => 'Authentic hadith';
+
+  @override
+  String siraHadithNarratedBy(String name) {
+    return 'Narrated by $name';
+  }
+
+  @override
+  String siraHadithAbout(String name) {
+    return 'Hadith about $name';
+  }
+
+  @override
+  String siraHadithGrade(String grade) {
+    return 'Grade: $grade';
+  }
+
+  @override
+  String get siraHadithOpen => 'Hadith with explanation';
+
+  @override
+  String get siraHadithOpenError => 'Couldn’t open the hadith.';
+
+  @override
+  String get siraLessons => 'Lessons';
+
+  @override
+  String get siraLessonsNote =>
+      'Lessons are reflections drawn from the events; they are not part of the historical record.';
+
+  @override
+  String get siraDisputes => 'Points of disagreement';
+
+  @override
+  String get siraSources => 'Sources';
+
+  @override
+  String siraCited(String sources) {
+    return 'Source: $sources';
+  }
+
+  @override
+  String siraPreviousBattle(String name) {
+    return 'Previous: $name';
+  }
+
+  @override
+  String siraNextBattle(String name) {
+    return 'Next: $name';
+  }
+
+  @override
+  String get siraFeatured => 'Featured companions';
+
+  @override
+  String get siraCategories => 'Categories';
+
+  @override
+  String get siraBrowseByLetter => 'Browse by letter';
+
+  @override
+  String get siraAlphabetical => 'Alphabetical';
+
+  @override
+  String get siraProfileInfo => 'Profile';
+
+  @override
+  String get siraFullName => 'Full name';
+
+  @override
+  String get siraKunya => 'Kunya';
+
+  @override
+  String get siraTitles => 'Titles';
+
+  @override
+  String get siraLineage => 'Lineage';
+
+  @override
+  String get siraBirth => 'Birth and early life';
+
+  @override
+  String get siraDeath => 'Death';
+
+  @override
+  String get siraAchievements => 'Achievements and virtues';
+
+  @override
+  String get siraStories => 'Stories';
+
+  @override
+  String get siraRelatedBattles => 'Related battles';
+
+  @override
+  String get siraSave => 'Save';
+
+  @override
+  String get siraUnsave => 'Remove from saved';
+
+  @override
+  String get siraSavedMessage => 'Saved to Sira saved items';
+
+  @override
+  String get siraUnsavedMessage => 'Removed from saved';
+
+  @override
+  String get siraSavedLabel => 'Saved';
+
+  @override
+  String get siraReadLabel => 'Read';
+
+  @override
+  String get siraReadingProgress => 'Reading progress';
+
+  @override
+  String get siraShare => 'Share';
+
+  @override
+  String get siraShareFooter => 'From the Sakina app';
+
+  @override
+  String get siraEvidenceReported => 'Reported in the sira books';
+
+  @override
+  String get siraEvidenceDisputed => 'Disputed';
+
+  @override
+  String get siraEvidenceHelp =>
+      '“Reported in the sira books”: found in the sira books without an authenticated chain. “Disputed”: historians or scholars differ on it.';
+
+  @override
+  String get siraContentNotice =>
+      'Educational content with its sources, shown pending scholarly review.';
+
+  @override
+  String get siraSearchBattles => 'Battles';
+
+  @override
+  String get siraSearchCompanions => 'Companions';
 }

@@ -6397,7 +6397,7 @@ abstract class AppLocalizations {
   /// No description provided for @unifiedSearchHint.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث في القرآن والأذكار والأحاديث والدليل'**
+  /// **'ابحث في القرآن والأذكار والأحاديث والدليل والسيرة'**
   String get unifiedSearchHint;
 
   /// No description provided for @unifiedSearchIntro.
@@ -6795,6 +6795,540 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// Home tile and hub title of the battles and companions section.
+  ///
+  /// In ar, this message translates to:
+  /// **'السيرة والصحابة'**
+  String get siraTitle;
+
+  /// Introduction on the Sira hub.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات من سيرة النبي ﷺ: غزواته وسراياه، وسِيَر أصحابه رضي الله عنهم. كل معلومة منسوبة إلى مصدرها، ومواضع الخلاف مبيّنة.'**
+  String get siraHubIntro;
+
+  /// Title of the battles list.
+  ///
+  /// In ar, this message translates to:
+  /// **'غزوات الرسول ﷺ'**
+  String get siraBattlesTitle;
+
+  /// Hub card subtitle with the number of battles.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} غزوات وسرايا مرتبة زمنيًا'**
+  String siraBattlesSubtitle(String count);
+
+  /// Title of the companions directory.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحابة رسول الله ﷺ'**
+  String get siraCompanionsTitle;
+
+  /// Hub card subtitle with the number of companions.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} سيرة من الصحابة والصحابيات'**
+  String siraCompanionsSubtitle(String count);
+
+  /// Title of the saved battles and companions list.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظات السيرة'**
+  String get siraSavedTitle;
+
+  /// Hub card subtitle with the number of saved items.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفوظ: {count}'**
+  String siraSavedSubtitle(String count);
+
+  /// Empty saved list.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تحفظ شيئًا بعد. اضغط زر الحفظ في صفحة أي غزوة أو صحابي.'**
+  String get siraSavedEmpty;
+
+  /// Reading progress on a hub card.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرأت {read} من {total}'**
+  String siraProgressLabel(String read, String total);
+
+  /// Shown when the Sira asset fails to load.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل محتوى السيرة.'**
+  String get siraLoadError;
+
+  /// Shown when a battle or companion id in a link does not exist.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُعثر على هذه الصفحة.'**
+  String get siraItemMissing;
+
+  /// Label of the battles search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم الغزوة أو المكان أو الحدث'**
+  String get siraSearchBattlesHint;
+
+  /// Label of the companions search field.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو اللقب أو القصة'**
+  String get siraSearchCompanionsHint;
+
+  /// Tooltip of the clear-search button.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get siraClearSearch;
+
+  /// Button that resets search and filters.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح التصفية'**
+  String get siraClearFilters;
+
+  /// Number of items matching the filters.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتائج: {count}'**
+  String siraResultCount(String count);
+
+  /// Empty filtered list.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج مطابقة. جرّب كلمات أخرى أو امسح التصفية.'**
+  String get siraNoResults;
+
+  /// Chip that removes a filter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get siraAll;
+
+  /// Chip that removes the year filter.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل السنوات'**
+  String get siraAllYears;
+
+  /// Accessibility label of the kind chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصفية حسب النوع'**
+  String get siraFilterKind;
+
+  /// Accessibility label of the year chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصفية حسب السنة الهجرية'**
+  String get siraFilterYear;
+
+  /// Hijri year chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'{year}هـ'**
+  String siraYearChip(String year);
+
+  /// Year marker on the battles timeline.
+  ///
+  /// In ar, this message translates to:
+  /// **'السنة {year} للهجرة'**
+  String siraYearHeading(String year);
+
+  /// Badge: a battle the Prophet led himself.
+  ///
+  /// In ar, this message translates to:
+  /// **'غزوة'**
+  String get siraKindGhazwa;
+
+  /// Badge: an expedition the Prophet sent.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرية'**
+  String get siraKindSariyya;
+
+  /// Filter chip: battles the Prophet led.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغزوات'**
+  String get siraKindGhazawat;
+
+  /// Filter chip: expeditions the Prophet sent.
+  ///
+  /// In ar, this message translates to:
+  /// **'السرايا'**
+  String get siraKindSaraya;
+
+  /// Kind fact on a battle page.
+  ///
+  /// In ar, this message translates to:
+  /// **'غزوة: خرج فيها النبي ﷺ بنفسه'**
+  String get siraKindGhazwaLong;
+
+  /// Kind fact on a battle page.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرية: بعثها النبي ﷺ ولم يخرج فيها'**
+  String get siraKindSariyyaLong;
+
+  /// Expandable intro on the battles list.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الفرق بين الغزوة والسرية؟'**
+  String get siraAboutKinds;
+
+  /// Expandable intro on the companions directory.
+  ///
+  /// In ar, this message translates to:
+  /// **'من هم الصحابة؟'**
+  String get siraAboutCompanions;
+
+  /// Battle page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات أساسية'**
+  String get siraBasicInfo;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get siraFactKind;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ الهجري'**
+  String get siraFactDate;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموافق تقريبًا'**
+  String get siraFactGregorian;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكان'**
+  String get siraFactLocation;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة'**
+  String get siraFactPeriod;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطرف المقابل'**
+  String get siraFactEnemy;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المسلمين'**
+  String get siraFactMuslims;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الطرف المقابل'**
+  String get siraFactEnemyForces;
+
+  /// Other names of a battle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وتسمى أيضًا: {names}'**
+  String siraAltNames(String names);
+
+  /// Battle page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخلفية والأسباب'**
+  String get siraBackground;
+
+  /// Battle page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسلسل الأحداث'**
+  String get siraTimeline;
+
+  /// Battle page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبرز الشخصيات'**
+  String get siraFigures;
+
+  /// Battle page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتائج'**
+  String get siraOutcome;
+
+  /// Battle page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما نزل فيها من القرآن'**
+  String get siraQuran;
+
+  /// Block title for hadith on a battle page.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحاديث صحيحة'**
+  String get siraHadith;
+
+  /// Block title: hadith a companion narrated.
+  ///
+  /// In ar, this message translates to:
+  /// **'من مرويات {name}'**
+  String siraHadithNarratedBy(String name);
+
+  /// Block title: hadith about a companion.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما ورد في {name}'**
+  String siraHadithAbout(String name);
+
+  /// Grade of a hadith as the library states it.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرجة: {grade}'**
+  String siraHadithGrade(String grade);
+
+  /// Opens the hadith library page.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحديث مع شرحه'**
+  String get siraHadithOpen;
+
+  /// Shown when the hadith library page cannot open.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الحديث.'**
+  String get siraHadithOpenError;
+
+  /// Block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'دروس وعبر'**
+  String get siraLessons;
+
+  /// Note separating lessons from historical fact.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدروس فوائد مستنبطة من الأحداث، وليست جزءًا من الرواية التاريخية.'**
+  String get siraLessonsNote;
+
+  /// Block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسائل فيها خلاف'**
+  String get siraDisputes;
+
+  /// Block title and share label.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصادر'**
+  String get siraSources;
+
+  /// Citation line under a paragraph.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: {sources}'**
+  String siraCited(String sources);
+
+  /// Button to the previous battle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابقة: {name}'**
+  String siraPreviousBattle(String name);
+
+  /// Button to the next battle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالية: {name}'**
+  String siraNextBattle(String name);
+
+  /// Section header on the companions directory.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحابة بارزون'**
+  String get siraFeatured;
+
+  /// Accessibility label of the category chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيفات'**
+  String get siraCategories;
+
+  /// Accessibility label of the letter chips.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح حسب الحرف'**
+  String get siraBrowseByLetter;
+
+  /// Chip that sorts companions alphabetically.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب أبجدي'**
+  String get siraAlphabetical;
+
+  /// Companion page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطاقة التعريفية'**
+  String get siraProfileInfo;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم والنسب القريب'**
+  String get siraFullName;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكنية'**
+  String get siraKunya;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألقاب'**
+  String get siraTitles;
+
+  /// Fact label.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسب'**
+  String get siraLineage;
+
+  /// Companion page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'المولد والنشأة'**
+  String get siraBirth;
+
+  /// Companion page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوفاة'**
+  String get siraDeath;
+
+  /// Companion page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبرز المواقف والفضائل'**
+  String get siraAchievements;
+
+  /// Companion page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصص ومواقف'**
+  String get siraStories;
+
+  /// Companion page block title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغزوات المرتبطة'**
+  String get siraRelatedBattles;
+
+  /// Tooltip of the save button.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get siraSave;
+
+  /// Tooltip of the unsave button.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من المحفوظات'**
+  String get siraUnsave;
+
+  /// Snack bar after saving.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت في محفوظات السيرة'**
+  String get siraSavedMessage;
+
+  /// Snack bar after unsaving.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيلت من المحفوظات'**
+  String get siraUnsavedMessage;
+
+  /// Spoken state of a saved card.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظة'**
+  String get siraSavedLabel;
+
+  /// Mark on items already read.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت قراءتها'**
+  String get siraReadLabel;
+
+  /// Accessibility label of the reading progress bar.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدم القراءة'**
+  String get siraReadingProgress;
+
+  /// Tooltip of the share button.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get siraShare;
+
+  /// Last line of shared text.
+  ///
+  /// In ar, this message translates to:
+  /// **'من تطبيق سكينة'**
+  String get siraShareFooter;
+
+  /// Badge on a statement without an authenticated chain.
+  ///
+  /// In ar, this message translates to:
+  /// **'رواية في كتب السيرة'**
+  String get siraEvidenceReported;
+
+  /// Badge on a statement historians differ on.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه خلاف'**
+  String get siraEvidenceDisputed;
+
+  /// Explains the evidence badges.
+  ///
+  /// In ar, this message translates to:
+  /// **'«رواية في كتب السيرة»: ورد في كتب السيرة دون إسناد ثابت. «فيه خلاف»: اختلف فيه المؤرخون أو العلماء.'**
+  String get siraEvidenceHelp;
+
+  /// Notice at the end of each Sira page.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى تعليمي منسوب إلى مصادره، يُعرض بانتظار مراجعة المختصين.'**
+  String get siraContentNotice;
+
+  /// Unified search source chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغزوات'**
+  String get siraSearchBattles;
+
+  /// Unified search source chip.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصحابة'**
+  String get siraSearchCompanions;
 }
 
 class _AppLocalizationsDelegate

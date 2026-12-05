@@ -33,7 +33,7 @@ class BackupFormatException implements Exception {
 ///
 /// Only listed keys are carried: settings, prayer place and alerts,
 /// reading position, bookmark, khatma, tasbih, adhkar progress and
-/// favourites, plus the database rows (saved verses, notes). Device state
+/// favourites (Sira saved items and pages read among them), plus the database rows (saved verses, notes). Device state
 /// (diagnostics, scheduling bookkeeping, permission prompts already shown,
 /// crash-report consent) is never exported or imported. Import replaces
 /// the listed data and leaves everything else as it is.
@@ -82,6 +82,8 @@ class UserDataBackup {
     'recitation_auto_next', 'recitation_ayah_repeat', 'simple_mode',
     'weekly_reflection_enabled', 'adhkar_completed_days_v1',
     'group_khatmas_v1', 'app_language',
+    // Battles and companions: saved items and pages read
+    'sira_favorites_v1', 'sira_read_v1',
   };
 
   /// Families of keys with a variable suffix.

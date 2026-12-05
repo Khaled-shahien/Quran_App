@@ -40,6 +40,7 @@ class CategoryGridWidget extends StatelessWidget {
         '/guide?section=pillars',
         image: 'اركان_الدين',
       ),
+      _Tile(l10n.siraTitle, '/sira', image: 'السيرة_والصحابة'),
     ];
 
     return SliverPadding(

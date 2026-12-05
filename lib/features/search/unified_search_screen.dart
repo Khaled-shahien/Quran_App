@@ -13,6 +13,8 @@ import '../hadeath/domain/repositories/hadeath_repository.dart';
 import '../islamic_guide/domain/repositories/islamic_guide_repository.dart';
 import '../quran/data/data_sources/quran_master_asset.dart';
 import '../quran/domain/repositories/ayah_repository.dart';
+import '../sira/domain/entities/sira_entities.dart';
+import '../sira/domain/repositories/sira_repository.dart';
 import 'unified_search.dart';
 
 /// Reads every bundled source once. A source that fails is left out; the
@@ -25,6 +27,8 @@ Future<UnifiedSearch> loadUnifiedSearch() async {
   final quran = await getIt<AyahRepository>().getAllAyahs();
   final hadith = await getIt<HadeathRepository>().getAllAhadeth();
   final guide = await getIt<IslamicGuideRepository>().getSections();
+  final SiraCatalog? sira =
+      (await getIt<SiraRepository>().getCatalog()).valueOrNull;
   List<HisnChapter> hisn = const [];
   try {
     hisn = await HisnAlMuslim.bundled.chapters();
@@ -37,11 +41,13 @@ Future<UnifiedSearch> loadUnifiedSearch() async {
     hisn: hisn,
     hadith: hadith.valueOrNull ?? const [],
     guide: guide.valueOrNull ?? const [],
+    battles: sira?.battles ?? const [],
+    companions: sira?.companions ?? const [],
   );
 }
 
-/// One search box over the Quran, Hisn al-Muslim, the hadith and the
-/// guide, results grouped by source with their references.
+/// One search box over the Quran, Hisn al-Muslim, the hadith, the guide,
+/// the battles and the companions, results grouped by source with their references.
 class UnifiedSearchScreen extends StatefulWidget {
   const UnifiedSearchScreen({super.key, this.load = loadUnifiedSearch});
 
@@ -90,6 +96,8 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     SearchSource.hisn => l10n.unifiedSearchHisn,
     SearchSource.hadith => l10n.unifiedSearchHadith,
     SearchSource.guide => l10n.unifiedSearchGuide,
+    SearchSource.battles => l10n.siraSearchBattles,
+    SearchSource.companions => l10n.siraSearchCompanions,
   };
 
   void _open(SearchHit hit) => switch (hit.target) {
@@ -111,6 +119,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     GuideTarget(:final sectionId) => context.push(
       '/guide?section=${Uri.encodeQueryComponent(sectionId)}',
     ),
+    SiraTarget(:final item) => context.push(item.location),
   };
 
   @override

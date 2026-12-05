@@ -156,6 +156,20 @@
       "proposedLicense": "Pending: confirm HadeethEnc terms of reuse (attribution and offline redistribution of the whole collection) before release.",
       "proposalNotes": "Grades are as published (3,205 sahih, 275 hasan, the rest with named graders or qualifiers such as hasan li-ghayrihi). One hadith (65929) has no reference.",
       "approvalNotes": "Owner approved the collection without review on 2026-11-18. The HadeethEnc licence is still unconfirmed; license and evidenceUrl stay empty until its terms are confirmed."
+    },
+    {
+      "path": "assets/sira/sira_catalog.json",
+      "sha256": "fee1b2c661b3a6a89c744acd62d74b53f919a1f3ddbd304901172c24aadf0ad2",
+      "source": "pending_owner_review",
+      "edition": null,
+      "license": null,
+      "reviewer": null,
+      "approvalDate": null,
+      "evidenceUrl": null,
+      "proposedSource": "Authored for Sakina from classical sira and hadith works cited per paragraph (Ibn Hisham, Ibn Sa'd, al-Bidaya wa al-Nihaya, Zad al-Ma'ad, al-Isaba, al-Isti'ab, Siyar A'lam al-Nubala, Fath al-Bari, Sahih al-Bukhari, Sahih Muslim); verses copied from quran_master.json and hadith copied from hadeethenc_library.json by tool/build_sira_content.py",
+      "proposedEdition": "Sakina sira_catalog schemaVersion 1, built from tool/sira/*.source.json",
+      "proposedLicense": "Original app content (c) Khaled Shahien; copied hadith texts under HadeethEnc terms as for hadeethenc_library.json",
+      "proposalNotes": "Narrative summaries, evidence marks (established / reported / disputed) and chapter-level citations need a qualified reviewer; see docs/SAKINA_SIRA_CONTENT_VALIDATION_REPORT.md."
     }
   ],
   "proposalStatus": "sources_proposed_2026-11-09_awaiting_owner_review"

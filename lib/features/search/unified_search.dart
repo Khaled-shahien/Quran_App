@@ -3,9 +3,11 @@ import '../hadeath/domain/entities/hadeath_entity.dart';
 import '../islamic_guide/domain/entities/guide_entities.dart';
 import '../quran/domain/entities/ayah_entity.dart';
 import '../quran/domain/services/quran_search.dart';
+import '../sira/domain/entities/sira_entities.dart';
+import '../sira/domain/entities/sira_item.dart';
 
 /// The bundled sources one search box looks through, in the order shown.
-enum SearchSource { quran, hisn, hadith, guide }
+enum SearchSource { quran, hisn, hadith, guide, battles, companions }
 
 /// Where a hit opens.
 sealed class SearchTarget {
@@ -33,6 +35,12 @@ final class HadithTarget extends SearchTarget {
 final class GuideTarget extends SearchTarget {
   const GuideTarget(this.sectionId);
   final String sectionId;
+}
+
+/// A battle's or a companion's page.
+final class SiraTarget extends SearchTarget {
+  const SiraTarget(this.item);
+  final SiraItemKey item;
 }
 
 /// One result: a title (the reference), a stretch of the original text
@@ -65,7 +73,8 @@ class _Entry {
   final SearchTarget target;
 }
 
-/// Searches the Quran, Hisn al-Muslim, the hadith and the guide together,
+/// Searches the Quran, Hisn al-Muslim, the hadith, the guide, the battles
+/// and the companions together,
 /// offline, with each source's own reference. Only bundled, verified texts
 /// are searched; nothing is generated.
 class UnifiedSearch {
@@ -78,6 +87,8 @@ class UnifiedSearch {
     List<HisnChapter> hisn = const [],
     List<HadeathEntity> hadith = const [],
     List<GuideSection> guide = const [],
+    List<Battle> battles = const [],
+    List<Companion> companions = const [],
   }) {
     final entries = <_Entry>[
       for (final chapter in hisn)
@@ -112,6 +123,37 @@ class UnifiedSearch {
             ].join('\n'),
             GuideTarget(section.id),
           ),
+      for (final b in battles)
+        _Entry(
+          SearchSource.battles,
+          b.name,
+          [
+            b.name,
+            ...b.altNames,
+            b.locationName,
+            b.summary,
+            for (final p in b.background) p.text,
+            for (final e in b.events) ...[e.title, e.paragraph.text],
+            for (final p in b.outcome) p.text,
+          ].join('\n'),
+          SiraTarget(SiraItemKey.battle(b.id)),
+        ),
+      for (final c in companions)
+        _Entry(
+          SearchSource.companions,
+          c.name,
+          [
+            c.name,
+            c.fullName,
+            ?c.kunya,
+            ...c.titles,
+            c.summary,
+            for (final s in c.biography)
+              for (final p in s.paragraphs) p.text,
+            for (final s in c.stories) ...[s.title, s.paragraph.text],
+          ].join('\n'),
+          SiraTarget(SiraItemKey.companion(c.id)),
+        ),
     ];
     return UnifiedSearch._(QuranSearchIndex(quran), entries, surahName);
   }

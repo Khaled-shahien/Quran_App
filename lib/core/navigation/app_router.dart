@@ -37,6 +37,12 @@ import '../../features/hadeath/presentation/screens/hadeath_screen.dart';
 import '../../features/islamic_guide/domain/repositories/islamic_guide_repository.dart';
 import '../../features/islamic_guide/presentation/providers/islamic_guide_provider.dart';
 import '../../features/islamic_guide/presentation/screens/islamic_guide_screen.dart';
+import '../../features/sira/presentation/screens/battle_details_screen.dart';
+import '../../features/sira/presentation/screens/battles_screen.dart';
+import '../../features/sira/presentation/screens/companion_profile_screen.dart';
+import '../../features/sira/presentation/screens/companions_screen.dart';
+import '../../features/sira/presentation/screens/sira_hub_screen.dart';
+import '../../features/sira/presentation/screens/sira_saved_screen.dart';
 import '../../features/khatma/presentation/screens/khatma_duration_screen.dart';
 import '../../features/khatma/presentation/screens/khatma_location_screen.dart';
 import '../../features/media/presentation/providers/articles_provider.dart';
@@ -374,6 +380,39 @@ final GoRouter appRouter = GoRouter(
           ),
         ),
       ),
+    ),
+    // Battles and companions. Entered from the home tile only.
+    GoRoute(
+      path: '/sira',
+      pageBuilder: (context, state) => _fadePage(state, const SiraHubScreen()),
+    ),
+    GoRoute(
+      path: '/sira/battles',
+      pageBuilder: (context, state) => _fadePage(state, const BattlesScreen()),
+    ),
+    GoRoute(
+      path: '/sira/battles/:id',
+      pageBuilder: (context, state) => _fadePage(
+        state,
+        BattleDetailsScreen(battleId: state.pathParameters['id'] ?? ''),
+      ),
+    ),
+    GoRoute(
+      path: '/sira/companions',
+      pageBuilder: (context, state) =>
+          _fadePage(state, const CompanionsScreen()),
+    ),
+    GoRoute(
+      path: '/sira/companions/:id',
+      pageBuilder: (context, state) => _fadePage(
+        state,
+        CompanionProfileScreen(companionId: state.pathParameters['id'] ?? ''),
+      ),
+    ),
+    GoRoute(
+      path: '/sira/saved',
+      pageBuilder: (context, state) =>
+          _fadePage(state, const SiraSavedScreen()),
     ),
     GoRoute(
       path: '/tasbeeh',

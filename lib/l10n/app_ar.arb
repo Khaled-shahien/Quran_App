@@ -4219,7 +4219,7 @@
   "myDataWrongPassphrase": "كلمة المرور غير صحيحة، أو أن الملف تغيّر.",
   "myDataWorking": "لحظة…",
   "unifiedSearchTitle": "البحث في سكينة",
-  "unifiedSearchHint": "ابحث في القرآن والأذكار والأحاديث والدليل",
+  "unifiedSearchHint": "ابحث في القرآن والأذكار والأحاديث والدليل والسيرة",
   "unifiedSearchIntro": "اكتب كلمة أو أكثر. يجري البحث في النصوص المضمّنة في التطبيق فقط، دون إنترنت.",
   "unifiedSearchQuran": "القرآن الكريم",
   "unifiedSearchHisn": "حصن المسلم",
@@ -4394,5 +4394,434 @@
   "appLanguageTitle": "لغة التطبيق",
   "appLanguageHelp": "تتغير نصوص الواجهة فقط؛ تبقى نصوص القرآن والأذكار والأحاديث بالعربية.",
   "languageArabic": "العربية",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "siraTitle": "السيرة والصحابة",
+  "@siraTitle": {
+    "description": "Home tile and hub title of the battles and companions section."
+  },
+  "siraHubIntro": "صفحات من سيرة النبي ﷺ: غزواته وسراياه، وسِيَر أصحابه رضي الله عنهم. كل معلومة منسوبة إلى مصدرها، ومواضع الخلاف مبيّنة.",
+  "@siraHubIntro": {
+    "description": "Introduction on the Sira hub."
+  },
+  "siraBattlesTitle": "غزوات الرسول ﷺ",
+  "@siraBattlesTitle": {
+    "description": "Title of the battles list."
+  },
+  "siraBattlesSubtitle": "{count} غزوات وسرايا مرتبة زمنيًا",
+  "@siraBattlesSubtitle": {
+    "description": "Hub card subtitle with the number of battles.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "siraCompanionsTitle": "صحابة رسول الله ﷺ",
+  "@siraCompanionsTitle": {
+    "description": "Title of the companions directory."
+  },
+  "siraCompanionsSubtitle": "{count} سيرة من الصحابة والصحابيات",
+  "@siraCompanionsSubtitle": {
+    "description": "Hub card subtitle with the number of companions.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "siraSavedTitle": "محفوظات السيرة",
+  "@siraSavedTitle": {
+    "description": "Title of the saved battles and companions list."
+  },
+  "siraSavedSubtitle": "المحفوظ: {count}",
+  "@siraSavedSubtitle": {
+    "description": "Hub card subtitle with the number of saved items.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "siraSavedEmpty": "لم تحفظ شيئًا بعد. اضغط زر الحفظ في صفحة أي غزوة أو صحابي.",
+  "@siraSavedEmpty": {
+    "description": "Empty saved list."
+  },
+  "siraProgressLabel": "قرأت {read} من {total}",
+  "@siraProgressLabel": {
+    "description": "Reading progress on a hub card.",
+    "placeholders": {
+      "read": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "siraLoadError": "تعذر تحميل محتوى السيرة.",
+  "@siraLoadError": {
+    "description": "Shown when the Sira asset fails to load."
+  },
+  "siraItemMissing": "لم يُعثر على هذه الصفحة.",
+  "@siraItemMissing": {
+    "description": "Shown when a battle or companion id in a link does not exist."
+  },
+  "siraSearchBattlesHint": "ابحث باسم الغزوة أو المكان أو الحدث",
+  "@siraSearchBattlesHint": {
+    "description": "Label of the battles search field."
+  },
+  "siraSearchCompanionsHint": "ابحث بالاسم أو اللقب أو القصة",
+  "@siraSearchCompanionsHint": {
+    "description": "Label of the companions search field."
+  },
+  "siraClearSearch": "مسح البحث",
+  "@siraClearSearch": {
+    "description": "Tooltip of the clear-search button."
+  },
+  "siraClearFilters": "مسح التصفية",
+  "@siraClearFilters": {
+    "description": "Button that resets search and filters."
+  },
+  "siraResultCount": "النتائج: {count}",
+  "@siraResultCount": {
+    "description": "Number of items matching the filters.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "siraNoResults": "لا توجد نتائج مطابقة. جرّب كلمات أخرى أو امسح التصفية.",
+  "@siraNoResults": {
+    "description": "Empty filtered list."
+  },
+  "siraAll": "الكل",
+  "@siraAll": {
+    "description": "Chip that removes a filter."
+  },
+  "siraAllYears": "كل السنوات",
+  "@siraAllYears": {
+    "description": "Chip that removes the year filter."
+  },
+  "siraFilterKind": "التصفية حسب النوع",
+  "@siraFilterKind": {
+    "description": "Accessibility label of the kind chips."
+  },
+  "siraFilterYear": "التصفية حسب السنة الهجرية",
+  "@siraFilterYear": {
+    "description": "Accessibility label of the year chips."
+  },
+  "siraYearChip": "{year}هـ",
+  "@siraYearChip": {
+    "description": "Hijri year chip.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "siraYearHeading": "السنة {year} للهجرة",
+  "@siraYearHeading": {
+    "description": "Year marker on the battles timeline.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "siraKindGhazwa": "غزوة",
+  "@siraKindGhazwa": {
+    "description": "Badge: a battle the Prophet led himself."
+  },
+  "siraKindSariyya": "سرية",
+  "@siraKindSariyya": {
+    "description": "Badge: an expedition the Prophet sent."
+  },
+  "siraKindGhazawat": "الغزوات",
+  "@siraKindGhazawat": {
+    "description": "Filter chip: battles the Prophet led."
+  },
+  "siraKindSaraya": "السرايا",
+  "@siraKindSaraya": {
+    "description": "Filter chip: expeditions the Prophet sent."
+  },
+  "siraKindGhazwaLong": "غزوة: خرج فيها النبي ﷺ بنفسه",
+  "@siraKindGhazwaLong": {
+    "description": "Kind fact on a battle page."
+  },
+  "siraKindSariyyaLong": "سرية: بعثها النبي ﷺ ولم يخرج فيها",
+  "@siraKindSariyyaLong": {
+    "description": "Kind fact on a battle page."
+  },
+  "siraAboutKinds": "ما الفرق بين الغزوة والسرية؟",
+  "@siraAboutKinds": {
+    "description": "Expandable intro on the battles list."
+  },
+  "siraAboutCompanions": "من هم الصحابة؟",
+  "@siraAboutCompanions": {
+    "description": "Expandable intro on the companions directory."
+  },
+  "siraBasicInfo": "معلومات أساسية",
+  "@siraBasicInfo": {
+    "description": "Battle page block title."
+  },
+  "siraFactKind": "النوع",
+  "@siraFactKind": {
+    "description": "Fact label."
+  },
+  "siraFactDate": "التاريخ الهجري",
+  "@siraFactDate": {
+    "description": "Fact label."
+  },
+  "siraFactGregorian": "الموافق تقريبًا",
+  "@siraFactGregorian": {
+    "description": "Fact label."
+  },
+  "siraFactLocation": "المكان",
+  "@siraFactLocation": {
+    "description": "Fact label."
+  },
+  "siraFactPeriod": "المدة",
+  "@siraFactPeriod": {
+    "description": "Fact label."
+  },
+  "siraFactEnemy": "الطرف المقابل",
+  "@siraFactEnemy": {
+    "description": "Fact label."
+  },
+  "siraFactMuslims": "عدد المسلمين",
+  "@siraFactMuslims": {
+    "description": "Fact label."
+  },
+  "siraFactEnemyForces": "عدد الطرف المقابل",
+  "@siraFactEnemyForces": {
+    "description": "Fact label."
+  },
+  "siraAltNames": "وتسمى أيضًا: {names}",
+  "@siraAltNames": {
+    "description": "Other names of a battle.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "siraBackground": "الخلفية والأسباب",
+  "@siraBackground": {
+    "description": "Battle page block title."
+  },
+  "siraTimeline": "تسلسل الأحداث",
+  "@siraTimeline": {
+    "description": "Battle page block title."
+  },
+  "siraFigures": "أبرز الشخصيات",
+  "@siraFigures": {
+    "description": "Battle page block title."
+  },
+  "siraOutcome": "النتائج",
+  "@siraOutcome": {
+    "description": "Battle page block title."
+  },
+  "siraQuran": "ما نزل فيها من القرآن",
+  "@siraQuran": {
+    "description": "Battle page block title."
+  },
+  "siraHadith": "أحاديث صحيحة",
+  "@siraHadith": {
+    "description": "Block title for hadith on a battle page."
+  },
+  "siraHadithNarratedBy": "من مرويات {name}",
+  "@siraHadithNarratedBy": {
+    "description": "Block title: hadith a companion narrated.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siraHadithAbout": "ما ورد في {name}",
+  "@siraHadithAbout": {
+    "description": "Block title: hadith about a companion.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siraHadithGrade": "الدرجة: {grade}",
+  "@siraHadithGrade": {
+    "description": "Grade of a hadith as the library states it.",
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "siraHadithOpen": "الحديث مع شرحه",
+  "@siraHadithOpen": {
+    "description": "Opens the hadith library page."
+  },
+  "siraHadithOpenError": "تعذر فتح الحديث.",
+  "@siraHadithOpenError": {
+    "description": "Shown when the hadith library page cannot open."
+  },
+  "siraLessons": "دروس وعبر",
+  "@siraLessons": {
+    "description": "Block title."
+  },
+  "siraLessonsNote": "الدروس فوائد مستنبطة من الأحداث، وليست جزءًا من الرواية التاريخية.",
+  "@siraLessonsNote": {
+    "description": "Note separating lessons from historical fact."
+  },
+  "siraDisputes": "مسائل فيها خلاف",
+  "@siraDisputes": {
+    "description": "Block title."
+  },
+  "siraSources": "المصادر",
+  "@siraSources": {
+    "description": "Block title and share label."
+  },
+  "siraCited": "المصدر: {sources}",
+  "@siraCited": {
+    "description": "Citation line under a paragraph.",
+    "placeholders": {
+      "sources": {
+        "type": "String"
+      }
+    }
+  },
+  "siraPreviousBattle": "السابقة: {name}",
+  "@siraPreviousBattle": {
+    "description": "Button to the previous battle.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siraNextBattle": "التالية: {name}",
+  "@siraNextBattle": {
+    "description": "Button to the next battle.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "siraFeatured": "صحابة بارزون",
+  "@siraFeatured": {
+    "description": "Section header on the companions directory."
+  },
+  "siraCategories": "التصنيفات",
+  "@siraCategories": {
+    "description": "Accessibility label of the category chips."
+  },
+  "siraBrowseByLetter": "تصفح حسب الحرف",
+  "@siraBrowseByLetter": {
+    "description": "Accessibility label of the letter chips."
+  },
+  "siraAlphabetical": "ترتيب أبجدي",
+  "@siraAlphabetical": {
+    "description": "Chip that sorts companions alphabetically."
+  },
+  "siraProfileInfo": "البطاقة التعريفية",
+  "@siraProfileInfo": {
+    "description": "Companion page block title."
+  },
+  "siraFullName": "الاسم والنسب القريب",
+  "@siraFullName": {
+    "description": "Fact label."
+  },
+  "siraKunya": "الكنية",
+  "@siraKunya": {
+    "description": "Fact label."
+  },
+  "siraTitles": "الألقاب",
+  "@siraTitles": {
+    "description": "Fact label."
+  },
+  "siraLineage": "النسب",
+  "@siraLineage": {
+    "description": "Fact label."
+  },
+  "siraBirth": "المولد والنشأة",
+  "@siraBirth": {
+    "description": "Companion page block title."
+  },
+  "siraDeath": "الوفاة",
+  "@siraDeath": {
+    "description": "Companion page block title."
+  },
+  "siraAchievements": "أبرز المواقف والفضائل",
+  "@siraAchievements": {
+    "description": "Companion page block title."
+  },
+  "siraStories": "قصص ومواقف",
+  "@siraStories": {
+    "description": "Companion page block title."
+  },
+  "siraRelatedBattles": "الغزوات المرتبطة",
+  "@siraRelatedBattles": {
+    "description": "Companion page block title."
+  },
+  "siraSave": "حفظ",
+  "@siraSave": {
+    "description": "Tooltip of the save button."
+  },
+  "siraUnsave": "إزالة من المحفوظات",
+  "@siraUnsave": {
+    "description": "Tooltip of the unsave button."
+  },
+  "siraSavedMessage": "حُفظت في محفوظات السيرة",
+  "@siraSavedMessage": {
+    "description": "Snack bar after saving."
+  },
+  "siraUnsavedMessage": "أُزيلت من المحفوظات",
+  "@siraUnsavedMessage": {
+    "description": "Snack bar after unsaving."
+  },
+  "siraSavedLabel": "محفوظة",
+  "@siraSavedLabel": {
+    "description": "Spoken state of a saved card."
+  },
+  "siraReadLabel": "تمت قراءتها",
+  "@siraReadLabel": {
+    "description": "Mark on items already read."
+  },
+  "siraReadingProgress": "تقدم القراءة",
+  "@siraReadingProgress": {
+    "description": "Accessibility label of the reading progress bar."
+  },
+  "siraShare": "مشاركة",
+  "@siraShare": {
+    "description": "Tooltip of the share button."
+  },
+  "siraShareFooter": "من تطبيق سكينة",
+  "@siraShareFooter": {
+    "description": "Last line of shared text."
+  },
+  "siraEvidenceReported": "رواية في كتب السيرة",
+  "@siraEvidenceReported": {
+    "description": "Badge on a statement without an authenticated chain."
+  },
+  "siraEvidenceDisputed": "فيه خلاف",
+  "@siraEvidenceDisputed": {
+    "description": "Badge on a statement historians differ on."
+  },
+  "siraEvidenceHelp": "«رواية في كتب السيرة»: ورد في كتب السيرة دون إسناد ثابت. «فيه خلاف»: اختلف فيه المؤرخون أو العلماء.",
+  "@siraEvidenceHelp": {
+    "description": "Explains the evidence badges."
+  },
+  "siraContentNotice": "محتوى تعليمي منسوب إلى مصادره، يُعرض بانتظار مراجعة المختصين.",
+  "@siraContentNotice": {
+    "description": "Notice at the end of each Sira page."
+  },
+  "siraSearchBattles": "الغزوات",
+  "@siraSearchBattles": {
+    "description": "Unified search source chip."
+  },
+  "siraSearchCompanions": "الصحابة",
+  "@siraSearchCompanions": {
+    "description": "Unified search source chip."
+  }
 }
