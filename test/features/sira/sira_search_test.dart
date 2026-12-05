@@ -147,7 +147,8 @@ void main() {
     final String title = catalog.references['bukhari']!.title;
     expect(
       citationText(catalog, withChapter),
-      '$title$arabicComma' 'كتاب المغازي',
+      '$title$arabicComma'
+      'كتاب المغازي',
     );
     expect(
       citationsLine(catalog, <RefCite>[withChapter, bare]),
