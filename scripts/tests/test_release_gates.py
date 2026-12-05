@@ -18,7 +18,8 @@ COLLECTIONS = ('assets/quran_master.json', 'assets/quran_duas.json',
                'assets/hisn_almuslim.json',
                'assets/islamic_occasions.json',
                'assets/hadeath/hadeethenc_nawawi.json',
-               'assets/hadeath/hadeethenc_library.json')
+               'assets/hadeath/hadeethenc_library.json',
+               'assets/sira/sira_catalog.json')
 
 
 class ReleaseGatesTest(unittest.TestCase):

@@ -139,6 +139,7 @@ flutter:
     - assets/quran_duas.json
     - assets/prayer_cities.json
     - assets/islamic_guide.json
+    - assets/sira/
     - assets/recitation_reciters.json
     - assets/adhan_adhkar.json
     - assets/tafsir/ar.muyassar.txt

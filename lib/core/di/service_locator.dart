@@ -2,6 +2,8 @@ import 'package:sakina_app/core/database/app_database.dart';
 import 'package:sakina_app/core/feedback/feedback_service.dart';
 import '../../features/islamic_guide/data/islamic_guide_repository_impl.dart';
 import '../../features/islamic_guide/domain/repositories/islamic_guide_repository.dart';
+import '../../features/sira/data/sira_repository_impl.dart';
+import '../../features/sira/domain/repositories/sira_repository.dart';
 import 'package:sakina_app/features/quran/data/data_sources/local_quran_data_source.dart';
 import 'package:sakina_app/features/quran/data/repositories/ayah_repository.dart';
 import 'package:sakina_app/features/quran/domain/repositories/ayah_repository.dart';
@@ -164,6 +166,9 @@ Future<void> setupServiceLocator() async {
         surahRepository: getIt<SurahRepository>(),
       ),
     );
+
+    // Battles and companions: bundled, read on first visit.
+    getIt.registerLazySingleton<SiraRepository>(() => SiraRepositoryImpl());
 
     getIt.registerLazySingleton<AzkarRepository>(() => AzkarRepositoryImpl());
 

@@ -3591,7 +3591,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unifiedSearchTitle => 'البحث في سكينة';
 
   @override
-  String get unifiedSearchHint => 'ابحث في القرآن والأذكار والأحاديث والدليل';
+  String get unifiedSearchHint =>
+      'ابحث في القرآن والأذكار والأحاديث والدليل والسيرة';
 
   @override
   String get unifiedSearchIntro =>
@@ -3821,4 +3822,305 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get siraTitle => 'السيرة والصحابة';
+
+  @override
+  String get siraHubIntro =>
+      'صفحات من سيرة النبي ﷺ: غزواته وسراياه، وسِيَر أصحابه رضي الله عنهم. كل معلومة منسوبة إلى مصدرها، ومواضع الخلاف مبيّنة.';
+
+  @override
+  String get siraBattlesTitle => 'غزوات الرسول ﷺ';
+
+  @override
+  String siraBattlesSubtitle(String count) {
+    return '$count غزوات وسرايا مرتبة زمنيًا';
+  }
+
+  @override
+  String get siraCompanionsTitle => 'صحابة رسول الله ﷺ';
+
+  @override
+  String siraCompanionsSubtitle(String count) {
+    return '$count سيرة من الصحابة والصحابيات';
+  }
+
+  @override
+  String get siraSavedTitle => 'محفوظات السيرة';
+
+  @override
+  String siraSavedSubtitle(String count) {
+    return 'المحفوظ: $count';
+  }
+
+  @override
+  String get siraSavedEmpty =>
+      'لم تحفظ شيئًا بعد. اضغط زر الحفظ في صفحة أي غزوة أو صحابي.';
+
+  @override
+  String siraProgressLabel(String read, String total) {
+    return 'قرأت $read من $total';
+  }
+
+  @override
+  String get siraLoadError => 'تعذر تحميل محتوى السيرة.';
+
+  @override
+  String get siraItemMissing => 'لم يُعثر على هذه الصفحة.';
+
+  @override
+  String get siraSearchBattlesHint => 'ابحث باسم الغزوة أو المكان أو الحدث';
+
+  @override
+  String get siraSearchCompanionsHint => 'ابحث بالاسم أو اللقب أو القصة';
+
+  @override
+  String get siraClearSearch => 'مسح البحث';
+
+  @override
+  String get siraClearFilters => 'مسح التصفية';
+
+  @override
+  String siraResultCount(String count) {
+    return 'النتائج: $count';
+  }
+
+  @override
+  String get siraNoResults =>
+      'لا توجد نتائج مطابقة. جرّب كلمات أخرى أو امسح التصفية.';
+
+  @override
+  String get siraAll => 'الكل';
+
+  @override
+  String get siraAllYears => 'كل السنوات';
+
+  @override
+  String get siraFilterKind => 'التصفية حسب النوع';
+
+  @override
+  String get siraFilterYear => 'التصفية حسب السنة الهجرية';
+
+  @override
+  String siraYearChip(String year) {
+    return '$yearهـ';
+  }
+
+  @override
+  String siraYearHeading(String year) {
+    return 'السنة $year للهجرة';
+  }
+
+  @override
+  String get siraKindGhazwa => 'غزوة';
+
+  @override
+  String get siraKindSariyya => 'سرية';
+
+  @override
+  String get siraKindGhazawat => 'الغزوات';
+
+  @override
+  String get siraKindSaraya => 'السرايا';
+
+  @override
+  String get siraKindGhazwaLong => 'غزوة: خرج فيها النبي ﷺ بنفسه';
+
+  @override
+  String get siraKindSariyyaLong => 'سرية: بعثها النبي ﷺ ولم يخرج فيها';
+
+  @override
+  String get siraAboutKinds => 'ما الفرق بين الغزوة والسرية؟';
+
+  @override
+  String get siraAboutCompanions => 'من هم الصحابة؟';
+
+  @override
+  String get siraBasicInfo => 'معلومات أساسية';
+
+  @override
+  String get siraFactKind => 'النوع';
+
+  @override
+  String get siraFactDate => 'التاريخ الهجري';
+
+  @override
+  String get siraFactGregorian => 'الموافق تقريبًا';
+
+  @override
+  String get siraFactLocation => 'المكان';
+
+  @override
+  String get siraFactPeriod => 'المدة';
+
+  @override
+  String get siraFactEnemy => 'الطرف المقابل';
+
+  @override
+  String get siraFactMuslims => 'عدد المسلمين';
+
+  @override
+  String get siraFactEnemyForces => 'عدد الطرف المقابل';
+
+  @override
+  String siraAltNames(String names) {
+    return 'وتسمى أيضًا: $names';
+  }
+
+  @override
+  String get siraBackground => 'الخلفية والأسباب';
+
+  @override
+  String get siraTimeline => 'تسلسل الأحداث';
+
+  @override
+  String get siraFigures => 'أبرز الشخصيات';
+
+  @override
+  String get siraOutcome => 'النتائج';
+
+  @override
+  String get siraQuran => 'ما نزل فيها من القرآن';
+
+  @override
+  String get siraHadith => 'أحاديث صحيحة';
+
+  @override
+  String siraHadithNarratedBy(String name) {
+    return 'من مرويات $name';
+  }
+
+  @override
+  String siraHadithAbout(String name) {
+    return 'ما ورد في $name';
+  }
+
+  @override
+  String siraHadithGrade(String grade) {
+    return 'الدرجة: $grade';
+  }
+
+  @override
+  String get siraHadithOpen => 'الحديث مع شرحه';
+
+  @override
+  String get siraHadithOpenError => 'تعذر فتح الحديث.';
+
+  @override
+  String get siraLessons => 'دروس وعبر';
+
+  @override
+  String get siraLessonsNote =>
+      'الدروس فوائد مستنبطة من الأحداث، وليست جزءًا من الرواية التاريخية.';
+
+  @override
+  String get siraDisputes => 'مسائل فيها خلاف';
+
+  @override
+  String get siraSources => 'المصادر';
+
+  @override
+  String siraCited(String sources) {
+    return 'المصدر: $sources';
+  }
+
+  @override
+  String siraPreviousBattle(String name) {
+    return 'السابقة: $name';
+  }
+
+  @override
+  String siraNextBattle(String name) {
+    return 'التالية: $name';
+  }
+
+  @override
+  String get siraFeatured => 'صحابة بارزون';
+
+  @override
+  String get siraCategories => 'التصنيفات';
+
+  @override
+  String get siraBrowseByLetter => 'تصفح حسب الحرف';
+
+  @override
+  String get siraAlphabetical => 'ترتيب أبجدي';
+
+  @override
+  String get siraProfileInfo => 'البطاقة التعريفية';
+
+  @override
+  String get siraFullName => 'الاسم والنسب القريب';
+
+  @override
+  String get siraKunya => 'الكنية';
+
+  @override
+  String get siraTitles => 'الألقاب';
+
+  @override
+  String get siraLineage => 'النسب';
+
+  @override
+  String get siraBirth => 'المولد والنشأة';
+
+  @override
+  String get siraDeath => 'الوفاة';
+
+  @override
+  String get siraAchievements => 'أبرز المواقف والفضائل';
+
+  @override
+  String get siraStories => 'قصص ومواقف';
+
+  @override
+  String get siraRelatedBattles => 'الغزوات المرتبطة';
+
+  @override
+  String get siraSave => 'حفظ';
+
+  @override
+  String get siraUnsave => 'إزالة من المحفوظات';
+
+  @override
+  String get siraSavedMessage => 'حُفظت في محفوظات السيرة';
+
+  @override
+  String get siraUnsavedMessage => 'أُزيلت من المحفوظات';
+
+  @override
+  String get siraSavedLabel => 'محفوظة';
+
+  @override
+  String get siraReadLabel => 'تمت قراءتها';
+
+  @override
+  String get siraReadingProgress => 'تقدم القراءة';
+
+  @override
+  String get siraShare => 'مشاركة';
+
+  @override
+  String get siraShareFooter => 'من تطبيق سكينة';
+
+  @override
+  String get siraEvidenceReported => 'رواية في كتب السيرة';
+
+  @override
+  String get siraEvidenceDisputed => 'فيه خلاف';
+
+  @override
+  String get siraEvidenceHelp =>
+      '«رواية في كتب السيرة»: ورد في كتب السيرة دون إسناد ثابت. «فيه خلاف»: اختلف فيه المؤرخون أو العلماء.';
+
+  @override
+  String get siraContentNotice =>
+      'محتوى تعليمي منسوب إلى مصادره، يُعرض بانتظار مراجعة المختصين.';
+
+  @override
+  String get siraSearchBattles => 'الغزوات';
+
+  @override
+  String get siraSearchCompanions => 'الصحابة';
 }

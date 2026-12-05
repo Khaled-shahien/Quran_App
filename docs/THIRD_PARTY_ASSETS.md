@@ -22,6 +22,14 @@
   owner's Canva account, using the app's Duas icon as a style reference, then
   background removed in Canva. Use is subject to Canva's terms for generated
   content.
+- `assets/images/السيرة_والصحابة.png`: home icon of the battles and companions
+  section, generated on 2026-12-05 with Canva's image generator from the
+  owner's Canva account (a scroll, a palm tree, a crescent and a pennant; no
+  people or faces, as the section's rule requires), background removed in
+  Canva, then cropped and scaled locally to the 200 px size of the other home
+  icons. Use is subject to Canva's terms for generated content. The battle and
+  companion emblems inside the section are drawn in code from Material icons
+  and the app's geometric pattern; no images of people are bundled.
 - `android/app/src/main/res/raw/adhan_*.mp3`: four adhan recordings supplied
   directly by the app owner as MP3 files and bundled unchanged (byte-identical
   copies). Source: user-provided. Licence and redistribution rights: **pending

@@ -9,6 +9,10 @@ import 'package:sakina_app/features/quran/data/repositories/verse_library_reposi
 import 'package:sakina_app/core/database/app_database.dart';
 import 'package:sakina_app/core/app/app_frame.dart';
 import 'package:sakina_app/core/feedback/feedback_service.dart';
+import 'package:sakina_app/features/sira/domain/repositories/sira_repository.dart';
+import 'package:sakina_app/features/sira/presentation/providers/sira_controller.dart';
+import 'package:sakina_app/features/sira/presentation/providers/sira_favorites_controller.dart';
+import 'package:sakina_app/features/sira/presentation/providers/sira_progress_controller.dart';
 import 'dart:async';
 import '../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -462,6 +466,17 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
           create: (_) => RecitationDownloadsController(
             repository: getIt<RecitationRepository>(),
           ),
+        ),
+        // Battles and companions: created on first visit; the catalog is
+        // read only then. Kept app-wide so search and saved items share it.
+        ChangeNotifierProvider<SiraController>(
+          create: (_) => SiraController(repository: getIt<SiraRepository>()),
+        ),
+        ChangeNotifierProvider<SiraFavoritesController>(
+          create: (_) => SiraFavoritesController(_prefs),
+        ),
+        ChangeNotifierProvider<SiraProgressController>(
+          create: (_) => SiraProgressController(_prefs),
         ),
       ],
       child: Consumer<ThemeProvider>(
