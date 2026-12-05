@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:provider/provider.dart';
 
+import 'package:sakina_app/features/prayers/domain/entities/adhan_settings.dart';
 import 'package:sakina_app/features/prayers/domain/entities/prayer_times_entity.dart';
 import 'package:sakina_app/features/prayers/domain/repositories/prayer_times_repository.dart';
 import 'package:sakina_app/features/prayers/presentation/providers/prayer_times_provider.dart';
@@ -60,6 +61,15 @@ class FlakyPrayerTimesRepository implements PrayerTimesRepository {
   }
 }
 
+/// 10:00 on the device: after Fajr and before Dhuhr, so the countdown
+/// header shows Dhuhr (12:10). With the wall clock the header showed
+/// tomorrow's Fajr («05:00») after Isha and the time checks below found
+/// it twice. The fake times carry no zone, so device-local time is right.
+class _MorningClock implements PrayerTimesClock {
+  @override
+  DateTime now() => DateTime(2026, 11, 18, 10);
+}
+
 /// Pumps frames until [condition] holds. `pumpAndSettle` alone is not
 /// enough: with reduced motion (CI emulators disable animations) the loader
 /// stops animating, so it returns before the repository's delayed future
@@ -88,6 +98,7 @@ void main() {
     final repository = FlakyPrayerTimesRepository();
     final provider = PrayerTimesProvider(
       repository: repository,
+      clock: _MorningClock(),
       locationService: const FixedPrayerLocationService(
         latitude: 30,
         longitude: 31,
@@ -119,6 +130,7 @@ void main() {
     );
 
     expect(find.text('مواقيت اليوم'), findsOneWidget);
+    expect(provider.nextPrayer?.prayer, DailyPrayer.dhuhr);
     expect(find.text('الفجر'), findsOneWidget);
     expect(find.text('العشاء'), findsOneWidget);
     expect(find.textContaining('05:00'), findsOneWidget);
