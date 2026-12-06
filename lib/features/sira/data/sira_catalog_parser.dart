@@ -107,15 +107,17 @@ class _Reader {
     final Map<String, Object?> map = _map(json, name);
     return SiraParagraph(
       text: _string(map['text'], '$name.text'),
-      status: switch (map['status']) {
-        null || 'established' => EvidenceStatus.established,
-        'reported' => EvidenceStatus.reported,
-        'disputed' => EvidenceStatus.disputed,
-        final Object? other => throw FormatException('Status $other'),
-      },
+      status: _status(map['status']),
       refs: cites(map['refs']),
     );
   }
+
+  EvidenceStatus _status(Object? json) => switch (json) {
+    null || 'established' => EvidenceStatus.established,
+    'reported' => EvidenceStatus.reported,
+    'disputed' => EvidenceStatus.disputed,
+    final Object? other => throw FormatException('Status $other'),
+  };
 
   List<SiraParagraph> paragraphs(
     Object? json,
@@ -214,6 +216,10 @@ class _Reader {
               muslims: _optString(_map(forces, '$id.forces')['muslims']),
               enemy: _optString(_map(forces, '$id.forces')['enemy']),
             ),
+      stats: <BattleStat>[
+        for (final Object? st in _anyList(map['stats'] ?? const [], 'stats'))
+          _stat(st, id),
+      ],
       background: paragraphs(map['background'], '$id.background'),
       events: <SiraEvent>[
         for (final Object? e in _list(map['events'], '$id.events'))
@@ -249,6 +255,32 @@ class _Reader {
       companionId: companionId,
       name: name,
       role: _string(map['role'], '$battleId.figure.role'),
+    );
+  }
+
+  BattleStat _stat(Object? json, String battleId) {
+    final Map<String, Object?> map = _map(json, '$battleId.stat');
+    final int value = _int(map['value'], '$battleId.stat.value');
+    if (value <= 0) throw FormatException('$battleId stat value $value');
+    return BattleStat(
+      kind: StatKind.values.firstWhere(
+        (k) => k.name == map['kind'],
+        orElse: () => throw FormatException('$battleId stat ${map['kind']}'),
+      ),
+      side: StatSide.values.firstWhere(
+        (k) => k.name == map['side'],
+        orElse: () => throw FormatException('$battleId side ${map['side']}'),
+      ),
+      value: value,
+      qualifier: switch (map['qualifier']) {
+        null => StatQualifier.exact,
+        'about' => StatQualifier.about,
+        'over' => StatQualifier.over,
+        final Object? other => throw FormatException('Qualifier $other'),
+      },
+      status: _status(map['status']),
+      quote: _string(map['quote'], '$battleId.stat.quote'),
+      detail: _optString(map['detail']),
     );
   }
 

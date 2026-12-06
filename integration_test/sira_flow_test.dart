@@ -126,6 +126,7 @@ void main() {
     await waitFor(tester, find.text('غزوات الرسول ﷺ', skipOffstage: false));
     await tapAfterScroll(tester, find.text('غزوات الرسول ﷺ'));
     await tapAfterScroll(tester, find.byKey(const Key('sira-battle-badr')));
+    await scrollTo(tester, find.text('معلومات أساسية'));
     expect(find.text('معلومات أساسية'), findsOneWidget);
 
     // Save it, then find it in the saved list.
@@ -146,6 +147,7 @@ void main() {
     await tapAfterScroll(tester, find.byKey(const Key('sira-companion-umar')));
     await tapAfterScroll(tester, find.byKey(const Key('sira-battle-uhud')));
     // The battle page's first block; the profile has no such block.
+    await scrollTo(tester, find.text('معلومات أساسية'));
     expect(find.text('معلومات أساسية'), findsOneWidget);
   });
 }

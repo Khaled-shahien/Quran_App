@@ -4823,5 +4823,121 @@
   "siraSearchCompanions": "الصحابة",
   "@siraSearchCompanions": {
     "description": "Unified search source chip."
+  },
+  "siraForcesTitle": "القوتان",
+  "@siraForcesTitle": {
+    "description": "Infographic section comparing the armies."
+  },
+  "siraArmyMuslims": "جيش المسلمين",
+  "@siraArmyMuslims": {
+    "description": "Label of the Muslim army column."
+  },
+  "siraArmyOf": "جيش {enemy}",
+  "@siraArmyOf": {
+    "description": "Label of the enemy army column.",
+    "placeholders": {
+      "enemy": {
+        "type": "String"
+      }
+    }
+  },
+  "siraArmyEnemy": "جيش العدو",
+  "@siraArmyEnemy": {
+    "description": "Enemy army label when the enemy is not named."
+  },
+  "siraVersus": "مقابل",
+  "@siraVersus": {
+    "description": "Between the two army columns."
+  },
+  "siraStatHorses": "الخيل",
+  "@siraStatHorses": {
+    "description": "Number of horses."
+  },
+  "siraStatCamels": "الإبل",
+  "@siraStatCamels": {
+    "description": "Number of camels."
+  },
+  "siraStatMartyrs": "شهداء المسلمين",
+  "@siraStatMartyrs": {
+    "description": "Number of Muslim martyrs."
+  },
+  "siraStatKilledOf": "قتلى {enemy}",
+  "@siraStatKilledOf": {
+    "description": "Number of the enemy killed.",
+    "placeholders": {
+      "enemy": {
+        "type": "String"
+      }
+    }
+  },
+  "siraStatCaptivesOf": "أسرى {enemy}",
+  "@siraStatCaptivesOf": {
+    "description": "Number of the enemy captured.",
+    "placeholders": {
+      "enemy": {
+        "type": "String"
+      }
+    }
+  },
+  "siraStatKilled": "قتلى العدو",
+  "@siraStatKilled": {
+    "description": "Number of the enemy killed when unnamed."
+  },
+  "siraStatCaptives": "أسرى العدو",
+  "@siraStatCaptives": {
+    "description": "Number captured when the enemy is unnamed."
+  },
+  "siraQualifierAbout": "قرابة",
+  "@siraQualifierAbout": {
+    "description": "Before an approximate number."
+  },
+  "siraQualifierOver": "أكثر من",
+  "@siraQualifierOver": {
+    "description": "Before a number the text gives as «…وبضعة»."
+  },
+  "siraStatQuote": "في النص: «{quote}»",
+  "@siraStatQuote": {
+    "description": "The words a number was read from.",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "siraOutcomeFigures": "حصيلة المعركة",
+  "@siraOutcomeFigures": {
+    "description": "Heading over the outcome numbers."
+  },
+  "siraDidYouKnow": "هل تعلم؟",
+  "@siraDidYouKnow": {
+    "description": "Heading of a highlighted fact box."
+  },
+  "siraLifeTimelineHe": "محطات من حياته",
+  "@siraLifeTimelineHe": {
+    "description": "Horizontal timeline of a male companion's life."
+  },
+  "siraLifeTimelineShe": "محطات من حياتها",
+  "@siraLifeTimelineShe": {
+    "description": "Horizontal timeline of a female companion's life."
+  },
+  "siraJumpHint": "ينتقل إلى هذا القسم",
+  "@siraJumpHint": {
+    "description": "Screen reader hint on a timeline step."
+  },
+  "siraIdentityCard": "بطاقة تعريف",
+  "@siraIdentityCard": {
+    "description": "Section with a companion's name, kunya and lineage."
+  },
+  "siraSectionLabel": "القسم {number}: {title}",
+  "@siraSectionLabel": {
+    "description": "Screen reader label of a numbered section header.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }
