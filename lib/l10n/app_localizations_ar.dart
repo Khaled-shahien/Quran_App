@@ -4123,4 +4123,80 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get siraSearchCompanions => 'الصحابة';
+
+  @override
+  String get siraForcesTitle => 'القوتان';
+
+  @override
+  String get siraArmyMuslims => 'جيش المسلمين';
+
+  @override
+  String siraArmyOf(String enemy) {
+    return 'جيش $enemy';
+  }
+
+  @override
+  String get siraArmyEnemy => 'جيش العدو';
+
+  @override
+  String get siraVersus => 'مقابل';
+
+  @override
+  String get siraStatHorses => 'الخيل';
+
+  @override
+  String get siraStatCamels => 'الإبل';
+
+  @override
+  String get siraStatMartyrs => 'شهداء المسلمين';
+
+  @override
+  String siraStatKilledOf(String enemy) {
+    return 'قتلى $enemy';
+  }
+
+  @override
+  String siraStatCaptivesOf(String enemy) {
+    return 'أسرى $enemy';
+  }
+
+  @override
+  String get siraStatKilled => 'قتلى العدو';
+
+  @override
+  String get siraStatCaptives => 'أسرى العدو';
+
+  @override
+  String get siraQualifierAbout => 'قرابة';
+
+  @override
+  String get siraQualifierOver => 'أكثر من';
+
+  @override
+  String siraStatQuote(String quote) {
+    return 'في النص: «$quote»';
+  }
+
+  @override
+  String get siraOutcomeFigures => 'حصيلة المعركة';
+
+  @override
+  String get siraDidYouKnow => 'هل تعلم؟';
+
+  @override
+  String get siraLifeTimelineHe => 'محطات من حياته';
+
+  @override
+  String get siraLifeTimelineShe => 'محطات من حياتها';
+
+  @override
+  String get siraJumpHint => 'ينتقل إلى هذا القسم';
+
+  @override
+  String get siraIdentityCard => 'بطاقة تعريف';
+
+  @override
+  String siraSectionLabel(String number, String title) {
+    return 'القسم $number: $title';
+  }
 }

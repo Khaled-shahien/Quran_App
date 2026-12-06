@@ -4164,4 +4164,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get siraSearchCompanions => 'Companions';
+
+  @override
+  String get siraForcesTitle => 'The two armies';
+
+  @override
+  String get siraArmyMuslims => 'The Muslim army';
+
+  @override
+  String siraArmyOf(String enemy) {
+    return 'The army of $enemy';
+  }
+
+  @override
+  String get siraArmyEnemy => 'The enemy army';
+
+  @override
+  String get siraVersus => 'vs';
+
+  @override
+  String get siraStatHorses => 'Horses';
+
+  @override
+  String get siraStatCamels => 'Camels';
+
+  @override
+  String get siraStatMartyrs => 'Muslim martyrs';
+
+  @override
+  String siraStatKilledOf(String enemy) {
+    return 'Killed of $enemy';
+  }
+
+  @override
+  String siraStatCaptivesOf(String enemy) {
+    return 'Captives of $enemy';
+  }
+
+  @override
+  String get siraStatKilled => 'Enemy killed';
+
+  @override
+  String get siraStatCaptives => 'Enemy captives';
+
+  @override
+  String get siraQualifierAbout => 'About';
+
+  @override
+  String get siraQualifierOver => 'More than';
+
+  @override
+  String siraStatQuote(String quote) {
+    return 'In the text: “$quote”';
+  }
+
+  @override
+  String get siraOutcomeFigures => 'The toll';
+
+  @override
+  String get siraDidYouKnow => 'Did you know?';
+
+  @override
+  String get siraLifeTimelineHe => 'Stations of his life';
+
+  @override
+  String get siraLifeTimelineShe => 'Stations of her life';
+
+  @override
+  String get siraJumpHint => 'Moves to this section';
+
+  @override
+  String get siraIdentityCard => 'Profile card';
+
+  @override
+  String siraSectionLabel(String number, String title) {
+    return 'Section $number: $title';
+  }
 }

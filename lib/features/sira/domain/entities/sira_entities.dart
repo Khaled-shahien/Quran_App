@@ -164,6 +164,40 @@ class BattleForces {
   final String? enemy;
 }
 
+/// What a figure in a battle counts.
+enum StatKind { army, horses, camels, martyrs, killed, captives }
+
+/// Which army a figure belongs to.
+enum StatSide { muslims, enemy }
+
+/// How exact a figure is: «قرابة» (about) or «بضعة» over a round number.
+enum StatQualifier { exact, about, over }
+
+/// A number shown on the battle's infographic. [quote] is the wording of
+/// the battle's own text it was read from (the build checks that it is
+/// there), so the number never stands without its words.
+class BattleStat {
+  const BattleStat({
+    required this.kind,
+    required this.side,
+    required this.value,
+    required this.quote,
+    this.qualifier = StatQualifier.exact,
+    this.status = EvidenceStatus.established,
+    this.detail,
+  });
+
+  final StatKind kind;
+  final StatSide side;
+  final int value;
+  final StatQualifier qualifier;
+  final EvidenceStatus status;
+  final String quote;
+
+  /// More of the same text, such as how the number divides.
+  final String? detail;
+}
+
 class Battle {
   const Battle({
     required this.id,
@@ -184,6 +218,7 @@ class Battle {
     this.locationNote,
     this.enemy,
     this.forces,
+    this.stats = const <BattleStat>[],
     this.disputes = const <SiraParagraph>[],
     this.quran = const <QuranExcerpt>[],
     this.hadith = const <HadithExcerpt>[],
@@ -206,6 +241,9 @@ class Battle {
   final BattleMotif motif;
   final String summary;
   final BattleForces? forces;
+
+  /// The figures read from [forces] and [outcome], for the infographic.
+  final List<BattleStat> stats;
   final List<SiraParagraph> background;
   final List<SiraEvent> events;
   final List<BattleFigure> figures;
@@ -219,6 +257,14 @@ class Battle {
   /// Profiles of the companions named among the figures, in order.
   Iterable<String> get companionIds =>
       figures.map((f) => f.companionId).whereType<String>();
+
+  /// The figure of [kind] for [side], if the text gives one.
+  BattleStat? stat(StatKind kind, StatSide side) {
+    for (final BattleStat s in stats) {
+      if (s.kind == kind && s.side == side) return s;
+    }
+    return null;
+  }
 }
 
 /// Browsing filters; a companion may be in several.

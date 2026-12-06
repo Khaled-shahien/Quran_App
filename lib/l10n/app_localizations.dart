@@ -7329,6 +7329,138 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الصحابة'**
   String get siraSearchCompanions;
+
+  /// Infographic section comparing the armies.
+  ///
+  /// In ar, this message translates to:
+  /// **'القوتان'**
+  String get siraForcesTitle;
+
+  /// Label of the Muslim army column.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيش المسلمين'**
+  String get siraArmyMuslims;
+
+  /// Label of the enemy army column.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيش {enemy}'**
+  String siraArmyOf(String enemy);
+
+  /// Enemy army label when the enemy is not named.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيش العدو'**
+  String get siraArmyEnemy;
+
+  /// Between the two army columns.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقابل'**
+  String get siraVersus;
+
+  /// Number of horses.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخيل'**
+  String get siraStatHorses;
+
+  /// Number of camels.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإبل'**
+  String get siraStatCamels;
+
+  /// Number of Muslim martyrs.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهداء المسلمين'**
+  String get siraStatMartyrs;
+
+  /// Number of the enemy killed.
+  ///
+  /// In ar, this message translates to:
+  /// **'قتلى {enemy}'**
+  String siraStatKilledOf(String enemy);
+
+  /// Number of the enemy captured.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسرى {enemy}'**
+  String siraStatCaptivesOf(String enemy);
+
+  /// Number of the enemy killed when unnamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'قتلى العدو'**
+  String get siraStatKilled;
+
+  /// Number captured when the enemy is unnamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسرى العدو'**
+  String get siraStatCaptives;
+
+  /// Before an approximate number.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرابة'**
+  String get siraQualifierAbout;
+
+  /// Before a number the text gives as «…وبضعة».
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر من'**
+  String get siraQualifierOver;
+
+  /// The words a number was read from.
+  ///
+  /// In ar, this message translates to:
+  /// **'في النص: «{quote}»'**
+  String siraStatQuote(String quote);
+
+  /// Heading over the outcome numbers.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصيلة المعركة'**
+  String get siraOutcomeFigures;
+
+  /// Heading of a highlighted fact box.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تعلم؟'**
+  String get siraDidYouKnow;
+
+  /// Horizontal timeline of a male companion's life.
+  ///
+  /// In ar, this message translates to:
+  /// **'محطات من حياته'**
+  String get siraLifeTimelineHe;
+
+  /// Horizontal timeline of a female companion's life.
+  ///
+  /// In ar, this message translates to:
+  /// **'محطات من حياتها'**
+  String get siraLifeTimelineShe;
+
+  /// Screen reader hint on a timeline step.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتقل إلى هذا القسم'**
+  String get siraJumpHint;
+
+  /// Section with a companion's name, kunya and lineage.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة تعريف'**
+  String get siraIdentityCard;
+
+  /// Screen reader label of a numbered section header.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم {number}: {title}'**
+  String siraSectionLabel(String number, String title);
 }
 
 class _AppLocalizationsDelegate

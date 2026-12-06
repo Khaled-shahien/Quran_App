@@ -468,6 +468,71 @@
      "role": "قائد المشركين يومئذ، قُتل في المعركة."
     }
    ],
+   "stats": [
+    {
+     "kind": "army",
+     "side": "muslims",
+     "value": 310,
+     "qualifier": "over",
+     "status": "established",
+     "quote": "ثلاثمائة وبضعة عشر رجلاً",
+     "detail": null
+    },
+    {
+     "kind": "horses",
+     "side": "muslims",
+     "value": 2,
+     "qualifier": null,
+     "status": "established",
+     "quote": "معهم فرسان",
+     "detail": null
+    },
+    {
+     "kind": "camels",
+     "side": "muslims",
+     "value": 70,
+     "qualifier": "about",
+     "status": "established",
+     "quote": "قرابة سبعين بعيراً",
+     "detail": null
+    },
+    {
+     "kind": "army",
+     "side": "enemy",
+     "value": 1000,
+     "qualifier": "about",
+     "status": "established",
+     "quote": "قرابة ألف مقاتل",
+     "detail": null
+    },
+    {
+     "kind": "martyrs",
+     "side": "muslims",
+     "value": 14,
+     "qualifier": null,
+     "status": "established",
+     "quote": "استشهد من المسلمين أربعة عشر رجلاً",
+     "detail": "ستة من المهاجرين وثمانية من الأنصار"
+    },
+    {
+     "kind": "killed",
+     "side": "enemy",
+     "value": 70,
+     "qualifier": null,
+     "status": "established",
+     "quote": "وقُتل من المشركين سبعون",
+     "detail": null
+    },
+    {
+     "kind": "captives",
+     "side": "enemy",
+     "value": 70,
+     "qualifier": null,
+     "status": "established",
+     "quote": "وأُسر سبعون",
+     "detail": null
+    }
+   ],
    "outcome": [
     {
      "text": "انتصر المسلمون انتصاراً حاسماً. استشهد من المسلمين أربعة عشر رجلاً: ستة من المهاجرين وثمانية من الأنصار، وقُتل من المشركين سبعون وأُسر سبعون.",
@@ -885,6 +950,35 @@
      "role": "قاتل حتى استشهد، ووُجد فيه بضع وثمانون ضربة وطعنة."
     }
    ],
+   "stats": [
+    {
+     "kind": "army",
+     "side": "muslims",
+     "value": 700,
+     "qualifier": "about",
+     "status": "established",
+     "quote": "فبقي قرابة سبعمائة",
+     "detail": "خرج قرابة ألف، ثم رجع عبد الله بن أُبيّ بنحو ثلث الجيش"
+    },
+    {
+     "kind": "army",
+     "side": "enemy",
+     "value": 3000,
+     "qualifier": "about",
+     "status": "established",
+     "quote": "قرابة ثلاثة آلاف",
+     "detail": null
+    },
+    {
+     "kind": "martyrs",
+     "side": "muslims",
+     "value": 70,
+     "qualifier": null,
+     "status": "established",
+     "quote": "استشهد من المسلمين سبعون",
+     "detail": null
+    }
+   ],
    "outcome": [
     {
      "text": "استشهد من المسلمين سبعون، ولم تحقق قريش ما خرجت له من استئصال المسلمين أو دخول المدينة، فرجعت إلى مكة.",
@@ -1163,6 +1257,7 @@
      "role": "نقل للنبي ﷺ مقالة رأس المنافقين، فصدقه القرآن."
     }
    ],
+   "stats": [],
    "outcome": [
     {
      "text": "انتصر المسلمون، ودخل كثير من بني المصطلق في الإسلام بعد ذلك.",
@@ -1441,6 +1536,26 @@
      "role": "بعثه النبي ﷺ ليلاً ليأتيه بخبر القوم."
     }
    ],
+   "stats": [
+    {
+     "kind": "army",
+     "side": "muslims",
+     "value": 3000,
+     "qualifier": "about",
+     "status": "established",
+     "quote": "قرابة ثلاثة آلاف",
+     "detail": null
+    },
+    {
+     "kind": "army",
+     "side": "enemy",
+     "value": 10000,
+     "qualifier": "about",
+     "status": "established",
+     "quote": "قرابة عشرة آلاف",
+     "detail": null
+    }
+   ],
    "outcome": [
     {
      "text": "رحل الأحزاب دون أن ينالوا شيئاً، وقُتل نفر قليل من الفريقين.",
@@ -1690,6 +1805,7 @@
      "role": "حكم فيهم، وتوفي بعدها متأثراً بجرحه يوم الخندق."
     }
    ],
+   "stats": [],
    "outcome": [
     {
      "text": "انتهى خطر بني قريظة على المدينة من داخلها، وأمن المسلمون ظهرهم.",
@@ -1947,6 +2063,17 @@
      "role": "قدم من الحبشة بعد فتح خيبر."
     }
    ],
+   "stats": [
+    {
+     "kind": "army",
+     "side": "muslims",
+     "value": 1400,
+     "qualifier": "about",
+     "status": "established",
+     "quote": "نحو ألف وأربعمائة",
+     "detail": "وهم أهل الحديبية"
+    }
+   ],
    "outcome": [
     {
      "text": "فُتحت خيبر، وانتهى خطرها على المسلمين، واتسعت موارد الدولة الإسلامية.",
@@ -2161,6 +2288,17 @@
      "companion": null,
      "name": "عبد الله بن رواحة رضي الله عنه",
      "role": "الأمير الثالث، استشهد."
+    }
+   ],
+   "stats": [
+    {
+     "kind": "army",
+     "side": "muslims",
+     "value": 3000,
+     "qualifier": null,
+     "status": "established",
+     "quote": "ثلاثة آلاف",
+     "detail": null
     }
    ],
    "outcome": [
@@ -2447,6 +2585,17 @@
      "role": "سيد قريش، أسلم ليلة الفتح."
     }
    ],
+   "stats": [
+    {
+     "kind": "army",
+     "side": "muslims",
+     "value": 10000,
+     "qualifier": null,
+     "status": "established",
+     "quote": "عشرة آلاف",
+     "detail": null
+    }
+   ],
    "outcome": [
     {
      "text": "صارت مكة دار إسلام، وطُهّر البيت الحرام من الأصنام، ودخل الناس في دين الله أفواجاً، وقال النبي ﷺ: «لا هجرة بعد الفتح، ولكن جهاد ونية».",
@@ -2699,6 +2848,17 @@
      "role": "قائد هوازن، أسلم بعد ذلك."
     }
    ],
+   "stats": [
+    {
+     "kind": "army",
+     "side": "muslims",
+     "value": 12000,
+     "qualifier": null,
+     "status": "reported",
+     "quote": "اثنا عشر ألفاً",
+     "detail": "على ما ذكره ابن إسحاق"
+    }
+   ],
    "outcome": [
     {
      "text": "انتصر المسلمون، وغنموا غنائم كثيرة، ثم جاء وفد هوازن مسلمين فردّ إليهم النبي ﷺ السبي.",
@@ -2877,6 +3037,7 @@
      "role": "شهدها."
     }
    ],
+   "stats": [],
    "outcome": [
     {
      "text": "رجع المسلمون دون فتح الطائف، ثم قدم وفد ثقيف على النبي ﷺ في السنة التاسعة فأسلموا.",
@@ -3107,6 +3268,17 @@
      "companion": null,
      "name": "كعب بن مالك رضي الله عنه",
      "role": "أحد الثلاثة الذين خُلّفوا، وروى قصته بتمامها."
+    }
+   ],
+   "stats": [
+    {
+     "kind": "army",
+     "side": "muslims",
+     "value": 30000,
+     "qualifier": "about",
+     "status": "reported",
+     "quote": "قرابة ثلاثين ألفاً",
+     "detail": "يذكر أهل السيرة"
     }
    ],
    "outcome": [

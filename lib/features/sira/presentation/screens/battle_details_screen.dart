@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sakina_app/l10n/localization.dart';
 
-import '../../../../core/accessibility/digit_style.dart';
-import '../../../../core/theme/app_design.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/sakina_card.dart';
 import '../../../../core/widgets/sakina_hero_app_bar.dart';
 import '../../../../core/widgets/status_view.dart';
 import '../../domain/entities/sira_entities.dart';
 import '../../domain/entities/sira_item.dart';
 import '../../domain/services/sira_text.dart';
+import '../widgets/sira_infographic.dart';
 import '../widgets/sira_widgets.dart';
 
 /// One battle: key facts, background, timeline, figures, outcome, verses
@@ -76,7 +74,11 @@ class _BattleView extends StatelessWidget {
     final Battle? next = index < catalog.battles.length - 1
         ? catalog.battles[index + 1]
         : null;
-    final BattleForces? forces = battle.forces;
+    final bool ghazwa = battle.kind == BattleKind.ghazwa;
+    final bool hasForces =
+        battle.forces != null ||
+        battle.stats.any((s) => s.kind == StatKind.army);
+    final SiraSectionCounter section = SiraSectionCounter();
     return SiraReadingScaffold(
       key: ValueKey<String>(battle.id),
       title: battle.name,
@@ -86,40 +88,99 @@ class _BattleView extends StatelessWidget {
         SiraShareButton(text: battleShareText(context, catalog, battle)),
       ],
       slivers: <Widget>[
-        SliverToBoxAdapter(child: _BattleHeader(battle: battle)),
         SliverToBoxAdapter(
-          child: SiraBlock(
-            title: l10n.siraBasicInfo,
-            icon: Icons.info_outline_rounded,
-            children: <Widget>[
-              SiraFact(
-                label: l10n.siraFactKind,
-                value: battle.kind == BattleKind.ghazwa
-                    ? l10n.siraKindGhazwaLong
-                    : l10n.siraKindSariyyaLong,
+          child: SiraPosterHeader(
+            emblem: BattleMedallion(motif: battle.motif, size: 88),
+            title: battle.name,
+            summary: battle.summary,
+            chips: <SiraInfoChip>[
+              SiraInfoChip(
+                icon: ghazwa ? Icons.star_rounded : Icons.outlined_flag_rounded,
+                label: ghazwa ? l10n.siraKindGhazwa : l10n.siraKindSariyya,
               ),
-              SiraFact(label: l10n.siraFactDate, value: battle.hijri.label),
-              if (battle.gregorian case final String gregorian)
-                SiraFact(label: l10n.siraFactGregorian, value: gregorian),
-              SiraFact(
-                label: l10n.siraFactLocation,
-                value: <String>[
-                  battle.locationName,
-                  ?battle.locationNote,
-                ].join(arabicComma),
+              SiraInfoChip(
+                icon: Icons.calendar_month_outlined,
+                label: battle.hijri.label,
               ),
-              SiraFact(label: l10n.siraFactPeriod, value: battle.period),
-              if (battle.enemy case final String enemy)
-                SiraFact(label: l10n.siraFactEnemy, value: enemy),
-              if (forces?.muslims case final String muslims)
-                SiraFact(label: l10n.siraFactMuslims, value: muslims),
-              if (forces?.enemy case final String enemy)
-                SiraFact(label: l10n.siraFactEnemyForces, value: enemy),
+              SiraInfoChip(
+                icon: Icons.place_outlined,
+                label: battle.locationName,
+              ),
             ],
           ),
         ),
+        if (battle.altNames.isNotEmpty)
+          SliverToBoxAdapter(
+            child: SiraDidYouKnow(
+              text: l10n.siraAltNames(battle.altNames.join(arabicComma)),
+            ),
+          ),
         SliverToBoxAdapter(
-          child: SiraBlock(
+          child: SiraInfoSection(
+            number: section.next(),
+            title: l10n.siraBasicInfo,
+            icon: Icons.info_outline_rounded,
+            children: <Widget>[
+              SiraFactGrid(
+                facts: <SiraFactTile>[
+                  SiraFactTile(
+                    icon: ghazwa
+                        ? Icons.star_rounded
+                        : Icons.outlined_flag_rounded,
+                    label: l10n.siraFactKind,
+                    value: ghazwa
+                        ? l10n.siraKindGhazwaLong
+                        : l10n.siraKindSariyyaLong,
+                  ),
+                  SiraFactTile(
+                    icon: Icons.calendar_month_outlined,
+                    label: l10n.siraFactDate,
+                    value: battle.hijri.label,
+                  ),
+                  if (battle.gregorian case final String gregorian)
+                    SiraFactTile(
+                      icon: Icons.event_outlined,
+                      label: l10n.siraFactGregorian,
+                      value: gregorian,
+                    ),
+                  SiraFactTile(
+                    icon: Icons.place_outlined,
+                    label: l10n.siraFactLocation,
+                    wide: true,
+                    value: <String>[
+                      battle.locationName,
+                      ?battle.locationNote,
+                    ].join(arabicComma),
+                  ),
+                  SiraFactTile(
+                    icon: Icons.hourglass_bottom_rounded,
+                    label: l10n.siraFactPeriod,
+                    value: battle.period,
+                    wide: true,
+                  ),
+                  if (battle.enemy case final String enemy)
+                    SiraFactTile(
+                      icon: Icons.flag_outlined,
+                      label: l10n.siraFactEnemy,
+                      value: enemy,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (hasForces)
+          SliverToBoxAdapter(
+            child: SiraInfoSection(
+              number: section.next(),
+              title: l10n.siraForcesTitle,
+              icon: Icons.shield_outlined,
+              children: <Widget>[SiraForcesPanel(battle: battle)],
+            ),
+          ),
+        SliverToBoxAdapter(
+          child: SiraInfoSection(
+            number: section.next(),
             title: l10n.siraBackground,
             icon: Icons.history_edu_outlined,
             children: <Widget>[
@@ -129,23 +190,43 @@ class _BattleView extends StatelessWidget {
           ),
         ),
         SliverToBoxAdapter(
-          child: SiraBlock(
+          child: SiraInfoSection(
+            number: section.next(),
             title: l10n.siraTimeline,
             icon: Icons.timeline_rounded,
             children: <Widget>[
               for (int i = 0; i < battle.events.length; i++)
-                _TimelineStep(
+                SiraTimelineStep(
                   number: i + 1,
-                  event: battle.events[i],
-                  catalog: catalog,
+                  title: battle.events[i].title,
                   last: i == battle.events.length - 1,
+                  child: SiraParagraphView(
+                    paragraph: battle.events[i].paragraph,
+                    catalog: catalog,
+                  ),
                 ),
+            ],
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: SiraInfoSection(
+            number: section.next(),
+            title: l10n.siraOutcome,
+            icon: Icons.flag_circle_outlined,
+            children: <Widget>[
+              if (SiraTollGrid.has(battle)) ...<Widget>[
+                SiraTollGrid(battle: battle),
+                const SizedBox(height: AppSpacing.md),
+              ],
+              for (final SiraParagraph p in battle.outcome)
+                SiraParagraphView(paragraph: p, catalog: catalog),
             ],
           ),
         ),
         if (battle.figures.isNotEmpty)
           SliverToBoxAdapter(
-            child: SiraBlock(
+            child: SiraInfoSection(
+              number: section.next(),
               title: l10n.siraFigures,
               icon: Icons.groups_2_outlined,
               children: <Widget>[
@@ -154,30 +235,22 @@ class _BattleView extends StatelessWidget {
               ],
             ),
           ),
-        SliverToBoxAdapter(
-          child: SiraBlock(
-            title: l10n.siraOutcome,
-            icon: Icons.flag_circle_outlined,
-            children: <Widget>[
-              for (final SiraParagraph p in battle.outcome)
-                SiraParagraphView(paragraph: p, catalog: catalog),
-            ],
-          ),
-        ),
         if (battle.quran.isNotEmpty)
           SliverToBoxAdapter(
-            child: SiraBlock(
+            child: SiraInfoSection(
+              number: section.next(),
               title: l10n.siraQuran,
               icon: Icons.menu_book_outlined,
               children: <Widget>[
                 for (final QuranExcerpt q in battle.quran)
-                  QuranExcerptView(excerpt: q),
+                  SiraScrollFrame(child: QuranExcerptView(excerpt: q)),
               ],
             ),
           ),
         if (battle.hadith.isNotEmpty)
           SliverToBoxAdapter(
-            child: SiraBlock(
+            child: SiraInfoSection(
+              number: section.next(),
               title: l10n.siraHadith,
               icon: Icons.format_quote_rounded,
               children: <Widget>[
@@ -188,20 +261,17 @@ class _BattleView extends StatelessWidget {
           ),
         if (battle.lessons.isNotEmpty)
           SliverToBoxAdapter(
-            child: SiraBlock(
+            child: SiraInfoSection(
+              number: section.next(),
               title: l10n.siraLessons,
               icon: Icons.tips_and_updates_outlined,
-              tone: SakinaCardTone.tinted,
-              children: <Widget>[
-                _LessonsNote(),
-                for (final String lesson in battle.lessons)
-                  SiraBullet(text: lesson, icon: Icons.check_rounded),
-              ],
+              children: <Widget>[SiraLessonStrips(lessons: battle.lessons)],
             ),
           ),
         if (battle.disputes.isNotEmpty)
           SliverToBoxAdapter(
-            child: SiraBlock(
+            child: SiraInfoSection(
+              number: section.next(),
               title: l10n.siraDisputes,
               icon: Icons.balance_rounded,
               children: <Widget>[
@@ -212,7 +282,8 @@ class _BattleView extends StatelessWidget {
           ),
         if (battle.sources.isNotEmpty)
           SliverToBoxAdapter(
-            child: SiraBlock(
+            child: SiraInfoSection(
+              number: null,
               title: l10n.siraSources,
               icon: Icons.auto_stories_outlined,
               children: <Widget>[
@@ -225,166 +296,6 @@ class _BattleView extends StatelessWidget {
         ),
         const SliverToBoxAdapter(child: SiraContentNotice()),
       ],
-    );
-  }
-}
-
-class _BattleHeader extends StatelessWidget {
-  const _BattleHeader({required this.battle});
-
-  final Battle battle;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final l10n = l10nOf(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.page,
-        AppSpacing.md,
-        AppSpacing.page,
-        0,
-      ),
-      child: SakinaCard(
-        tone: SakinaCardTone.tinted,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                BattleMedallion(motif: battle.motif, size: 72),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      BattleKindBadge(kind: battle.kind),
-                      const SizedBox(height: AppSpacing.xs),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          battle.name,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: scheme.onSecondary,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        context.digits(battle.hijri.label),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (battle.altNames.isNotEmpty) ...<Widget>[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.siraAltNames(battle.altNames.join(arabicComma)),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSecondary,
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              battle.summary,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                height: 1.8,
-                color: scheme.onSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A numbered step of the battle's timeline.
-class _TimelineStep extends StatelessWidget {
-  const _TimelineStep({
-    required this.number,
-    required this.event,
-    required this.catalog,
-    required this.last,
-  });
-
-  final int number;
-  final SiraEvent event;
-  final SiraCatalog catalog;
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final SakinaDecor decor = SakinaDecor.of(context);
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          ExcludeSemantics(
-            child: SizedBox(
-              width: 32,
-              child: Column(
-                children: <Widget>[
-                  Container(
-                    width: 28,
-                    height: 28,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: scheme.primary,
-                    ),
-                    child: Text(
-                      context.digits(number),
-                      textScaler: TextScaler.noScaling,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onPrimary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  if (!last)
-                    Expanded(child: Container(width: 2, color: decor.accent)),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.ms),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      event.title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  SiraParagraphView(
-                    paragraph: event.paragraph,
-                    catalog: catalog,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -463,23 +374,6 @@ class _FigureTile extends StatelessWidget {
                 ),
               ),
             ),
-    );
-  }
-}
-
-class _LessonsNote extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.ms),
-      child: Text(
-        l10nOf(context).siraLessonsNote,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSecondary,
-          fontStyle: FontStyle.italic,
-        ),
-      ),
     );
   }
 }
