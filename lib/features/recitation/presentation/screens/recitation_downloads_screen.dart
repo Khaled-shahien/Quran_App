@@ -78,6 +78,9 @@ class _RecitationDownloadsScreenState extends State<RecitationDownloadsScreen> {
                           content: Text(
                             l10n.recitationDeleted(l10n.surahTitle(d.surah)),
                           ),
+                          // The file is removed after five seconds, so Undo must
+                          // not stay on screen longer than that.
+                          persist: false,
                           action: SnackBarAction(
                             label: l10n.currentWirdWidgetMessage13,
                             onPressed: () =>

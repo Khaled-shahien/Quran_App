@@ -162,6 +162,7 @@ class _AdhkarList extends StatelessWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(l10n.adhkarResetDone),
+          persist: MediaQuery.accessibleNavigationOf(context),
           action: SnackBarAction(
             label: l10n.currentWirdWidgetMessage13,
             onPressed: () => p.restore(before),

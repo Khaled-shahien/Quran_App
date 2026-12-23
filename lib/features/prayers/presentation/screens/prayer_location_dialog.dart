@@ -235,6 +235,7 @@ void showDeviceLocationOutcome(
     messenger.showSnackBar(
       SnackBar(
         content: Text(error.message),
+        persist: MediaQuery.accessibleNavigationOf(context),
         action: error.needsSettings && access != null
             ? SnackBarAction(
                 label: access == LocationAccessStatus.servicesDisabled

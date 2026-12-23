@@ -219,6 +219,9 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(l10nOf(context).tasbihResetDone),
+        // With an action the default is to stay until dismissed; keep that
+        // for assistive navigation only.
+        persist: MediaQuery.accessibleNavigationOf(context),
         action: SnackBarAction(
           label: l10nOf(context).currentWirdWidgetMessage13,
           onPressed: () => _controller.undoReset(before),
@@ -256,6 +259,7 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(appL10n.tasbeehScreenMessage12((title).toString())),
+            persist: MediaQuery.accessibleNavigationOf(context),
             action: SnackBarAction(
               label: appL10n.currentWirdWidgetMessage13,
               onPressed: () => _controller.restore(removed),
