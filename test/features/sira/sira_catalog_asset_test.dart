@@ -158,6 +158,43 @@ void main() {
     }
   });
 
+  test('every number on an infographic quotes the text of its battle', () {
+    for (final Battle b in catalog.battles) {
+      final List<String> texts = <String>[
+        for (final SiraParagraph p in b.outcome) p.text,
+      ];
+      for (final BattleStat s in b.stats) {
+        final List<String> where = <String>[
+          ...texts,
+          ?(s.side == StatSide.muslims ? b.forces?.muslims : b.forces?.enemy),
+        ];
+        for (final String words in <String>[s.quote, ?s.detail]) {
+          expect(
+            where.any((t) => t.contains(words)),
+            isTrue,
+            reason: '${b.id} ${s.kind.name}: $words',
+          );
+        }
+      }
+    }
+  });
+
+  test('Badr shows the figures its text gives', () {
+    final Battle badr = catalog.battle('badr')!;
+    int? value(StatKind k, StatSide s) => badr.stat(k, s)?.value;
+    expect(value(StatKind.army, StatSide.muslims), 310);
+    expect(
+      badr.stat(StatKind.army, StatSide.muslims)!.qualifier,
+      StatQualifier.over,
+    );
+    expect(value(StatKind.army, StatSide.enemy), 1000);
+    expect(value(StatKind.martyrs, StatSide.muslims), 14);
+    expect(value(StatKind.killed, StatSide.enemy), 70);
+    expect(value(StatKind.captives, StatSide.enemy), 70);
+    // Battles whose text gives no number show none.
+    expect(catalog.battle('qurayza')!.stats, isEmpty);
+  });
+
   test('battle figures and companion battles point at each other', () {
     for (final Battle b in catalog.battles) {
       for (final String id in b.companionIds) {

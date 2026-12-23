@@ -179,6 +179,37 @@ void main() {
       expect(find.textContaining('الدرجة: صحيح'), findsWidgets);
     });
 
+    testWidgets('the infographic shows the armies and the toll in numbers', (
+      tester,
+    ) async {
+      await open(tester, '/sira/battles/badr');
+      // The other names are a highlighted fact under the poster.
+      await reveal(tester, find.text('هل تعلم؟'));
+      expect(find.text('هل تعلم؟'), findsOneWidget);
+      await reveal(tester, find.text('القوتان'));
+      expect(find.text('جيش المسلمين'), findsWidgets);
+      expect(find.text('جيش قريش'), findsOneWidget);
+      expect(find.text('310'), findsOneWidget);
+      expect(find.text('1000'), findsOneWidget);
+      // Each number shows the words it was read from.
+      expect(find.textContaining('في النص: «'), findsWidgets);
+      await reveal(tester, find.text('شهداء المسلمين'));
+      expect(find.text('14'), findsOneWidget);
+      expect(find.text('ستة من المهاجرين وثمانية من الأنصار'), findsOneWidget);
+      await reveal(tester, find.text('أسرى قريش'));
+      expect(find.text('قتلى قريش'), findsOneWidget);
+    });
+
+    testWidgets('sections are numbered ribbons read as headings', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await open(tester, '/sira/battles/badr');
+      await reveal(tester, find.text('معلومات أساسية'));
+      expect(find.bySemanticsLabel('القسم 1: معلومات أساسية'), findsOneWidget);
+      semantics.dispose();
+    });
+
     testWidgets('saving persists and the saved list shows it', (tester) async {
       await open(tester, '/sira/battles/uhud');
       await tester.tap(find.byTooltip('حفظ'));
@@ -241,6 +272,29 @@ void main() {
       expect(find.byKey(const Key('sira-companion-umar')), findsNothing);
     });
 
+    testWidgets('the life timeline moves to the section it names', (
+      tester,
+    ) async {
+      await open(tester, '/sira/companions/umar');
+      await reveal(tester, find.text('محطات من حياته'));
+      expect(find.text('محطات من حياته'), findsOneWidget);
+      final Companion umar = catalog.companion('umar')!;
+      final Finder death = find.text(umar.death!.text);
+      expect(death, findsNothing);
+      final Finder station = find.descendant(
+        of: find.byType(SingleChildScrollView),
+        matching: find.text('الوفاة'),
+      );
+      await tester.dragUntilVisible(
+        station,
+        find.byType(SingleChildScrollView).first,
+        const Offset(300, 0),
+      );
+      await tester.tap(station);
+      await tester.pumpAndSettle();
+      expect(death, findsOneWidget);
+    });
+
     testWidgets('searches by title', (tester) async {
       await open(tester, '/sira/companions');
       await tester.enterText(
@@ -271,8 +325,9 @@ void main() {
     tester,
   ) async {
     await open(tester, '/sira/battles/badr', locale: const Locale('en'));
-    expect(find.text('Key facts'), findsOneWidget);
     expect(find.text(catalog.battle('badr')!.summary), findsOneWidget);
+    await reveal(tester, find.text('Key facts'));
+    expect(find.text('Key facts'), findsOneWidget);
   });
 
   group('accessibility', () {

@@ -23,6 +23,7 @@ Date: 2026-12-05.
 | Quran excerpts (battles) | 16 ranges, copied from `quran_master.json` |
 | Hadith copies | 90 (from 81 distinct HadeethEnc ids), copied from `hadeethenc_library.json` |
 | Books cited | 15 |
+| Numbers shown on the battle infographics | 17 (8 battles), each read from the battle's own text |
 
 The ten battles the brief lists are all present: Badr, Uhud, al-Khandaq,
 Banu Qurayza, Banu al-Mustaliq, Khaybar, the Conquest of Makkah, Hunayn,
@@ -48,7 +49,14 @@ ghazwa/sariyya distinction is shown on real content.
 6. **Disagreements are shown, not resolved silently.** Each battle and most
    companions have a «مسائل فيها خلاف» block. Paragraphs without an
    authenticated chain carry the «رواية في كتب السيرة» badge.
-7. **No likeness of anyone.** Battle emblems are Material icons of places or
+7. **Numbers come from the text.** The infographic shows army sizes and
+   the toll as large figures. Each figure (`stats` in the battle source)
+   carries the exact words it was read from, and the build refuses a figure
+   whose words are not in that battle's forces line or outcome. «قرابة» and
+   «بضعة» are kept as qualifiers («قرابة ١٠٠٠», «أكثر من ٣١٠»), never
+   rounded into an exact count, and the words are shown under each figure.
+   Battles whose text gives no number show none.
+8. **No likeness of anyone.** Battle emblems are Material icons of places or
    objects. Companion emblems are the first letter of the name in Amiri. The
    one Canva image, the home tile, shows a scroll, a palm, a crescent and a
    pennant, with no people.
@@ -66,8 +74,9 @@ ghazwa/sariyya distinction is shown on real content.
 | Hadith text/title/grade/reference equal the library entry; grade صحيح | asset test |
 | Narrated hadith name their narrator near the start | asset test |
 | Verses equal `quran_master.json` (BOM removed) | asset test |
+| Every infographic number quotes its battle's forces line or outcome | build script + asset test |
 | SHA-256 registered; integrity verified | `scripts/verify_content.py` |
-| 12 malformed variants of the catalog are refused | `sira_parser_test.dart` |
+| 15 malformed variants of the catalog are refused | `sira_parser_test.dart` |
 
 ## 4. Corrections made while authoring
 
@@ -103,7 +112,8 @@ ghazwa/sariyya distinction is shown on real content.
 3. Category membership notes, especially «كبار الصحابة», «العلم والرواية»
    and «الشجاعة والقيادة». These are editorial groupings, as their notes
    say.
-4. Hijri dates and approximate Gregorian months.
+4. Hijri dates and approximate Gregorian months, and the numbers on the
+   infographics (army sizes, horses and camels, martyrs, killed, captives).
 5. The lessons, for doctrinal soundness.
 6. Fill `source`, `edition`, `license`, `reviewer`, `approvalDate` and
    `evidenceUrl` in `content_manifest.json` once the review is done.

@@ -78,4 +78,13 @@ void main() {
   rejects('an empty companion name', (d) {
     first(companions(d))['name'] = '';
   });
+  rejects('a figure of an unknown kind', (d) {
+    first(first(battles(d))['stats'] as List)['kind'] = 'swords';
+  });
+  rejects('a figure that is not a positive number', (d) {
+    first(first(battles(d))['stats'] as List)['value'] = 0;
+  });
+  rejects('a figure without the words it was read from', (d) {
+    first(first(battles(d))['stats'] as List).remove('quote');
+  });
 }

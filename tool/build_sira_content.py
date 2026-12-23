@@ -40,6 +40,9 @@ MOTIFS = ('wells', 'mountain', 'trench', 'fortress', 'water', 'banner',
 CATEGORIES = ('ten_promised', 'caliphs', 'mothers', 'senior', 'scholars',
               'leaders', 'women', 'badr')
 DERIVED_CATEGORIES = ('women', 'badr')
+STAT_KINDS = ('army', 'horses', 'camels', 'martyrs', 'killed', 'captives')
+STAT_SIDES = ('muslims', 'enemy')
+STAT_QUALIFIERS = (None, 'about', 'over')
 
 # How each companion is named at the opening of a hadith they narrate
 # ("عن <name>"), after removing diacritics. Checked for role "narrated".
@@ -255,6 +258,8 @@ class Builder:
         if len(listed) != len(set(listed)):
             fail(f'{w}: a companion appears twice in figures')
         forces = b.get('forces')
+        outcome = self.paragraphs(b.get('outcome'), f'{w}.outcome')
+        stats = self.stats(b.get('stats'), forces, outcome, w)
         return {
             'id': bid,
             'kind': b['kind'],
@@ -277,7 +282,8 @@ class Builder:
             'events': [self.event(e, f'{w}.events[{i}]')
                        for i, e in enumerate(b.get('events') or [])],
             'figures': figures,
-            'outcome': self.paragraphs(b.get('outcome'), f'{w}.outcome'),
+            'stats': stats,
+            'outcome': outcome,
             'lessons': texts(b.get('lessons'), f'{w}.lessons'),
             'disputes': self.paragraphs(b.get('disputes'), f'{w}.disputes',
                                         required=False),
@@ -286,6 +292,43 @@ class Builder:
             'sources': [self.cite(s, f'{w}.sources[{i}]')
                         for i, s in enumerate(b.get('sources') or [])],
         }
+
+    def stats(self, value, forces, outcome, w: str) -> list:
+        """Figures shown as numbers. Each one quotes the words it was read
+        from; the quote (and any detail) must appear in the battle's own
+        forces line for that side or in its outcome, so no number stands
+        without its text."""
+        out = []
+        for i, st in enumerate(value or []):
+            sw = f'{w}.stats[{i}]'
+            if st.get('kind') not in STAT_KINDS:
+                fail(f'{sw}: unknown kind {st.get("kind")}')
+            side = st.get('side')
+            if side not in STAT_SIDES:
+                fail(f'{sw}: unknown side {side}')
+            number = st.get('value')
+            if not isinstance(number, int) or number <= 0:
+                fail(f'{sw}: value must be a positive integer')
+            if st.get('qualifier') not in STAT_QUALIFIERS:
+                fail(f'{sw}: unknown qualifier {st.get("qualifier")}')
+            status = st.get('status', 'established')
+            if status not in STATUSES:
+                fail(f'{sw}: unknown status {status}')
+            sources = [p['text'] for p in outcome]
+            if forces and forces.get(side):
+                sources.append(forces[side])
+            quote = text(st.get('quote'), f'{sw}.quote')
+            detail = opt_text(st.get('detail'), f'{sw}.detail')
+            for words in (quote, detail):
+                if words is not None and not any(words in s for s in sources):
+                    fail(f'{sw}: "{words}" is not in the text of the battle')
+            out.append({'kind': st['kind'], 'side': side, 'value': number,
+                        'qualifier': st.get('qualifier'), 'status': status,
+                        'quote': quote, 'detail': detail})
+        seen = [(s['kind'], s['side']) for s in out]
+        if len(seen) != len(set(seen)):
+            fail(f'{w}: a figure is given twice')
+        return out
 
     # --- companions ------------------------------------------------------
 
