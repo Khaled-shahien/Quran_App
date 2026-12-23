@@ -39,6 +39,7 @@ Future<void> requestNotificationPermissionWithFeedback(
     SnackBar(
       content: Text(l10nOf(context).notificationPermissionDeniedMessage),
       // After a refusal the system may not ask again; settings always can.
+      persist: MediaQuery.accessibleNavigationOf(context),
       action: SnackBarAction(
         label: l10nOf(context).permissionIntroOpenSettings,
         onPressed: () async {

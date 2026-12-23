@@ -94,75 +94,93 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
                         child: InkWell(
                           key: const Key('tasbih-tap-area'),
                           onTap: selected == null ? null : _incrementCounter,
-                          child: Center(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.all(AppSpacing.lg),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _CounterRing(
-                                    progress: target > 0
-                                        ? (count / target).clamp(0.0, 1.0)
-                                        : null,
-                                    complete: target > 0 && count >= target,
-                                    // The number gives a small bump on each
-                                    // count, so a tap is seen as well as felt.
-                                    child: TweenAnimationBuilder<double>(
-                                      key: ValueKey<int>(count),
-                                      tween: Tween<double>(begin: 1.1, end: 1),
-                                      duration: AppMotion.of(
-                                        context,
-                                        AppMotion.base,
-                                      ),
-                                      curve: AppMotion.enter,
-                                      builder: (context, scale, child) =>
-                                          Transform.scale(
-                                            scale: scale,
-                                            child: child,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              // On short phones a smaller ring keeps the hint
+                              // under the phrase in view.
+                              final compact = constraints.maxHeight < 320;
+                              return Center(
+                                child: SingleChildScrollView(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.lg,
+                                    vertical: compact
+                                        ? AppSpacing.sm
+                                        : AppSpacing.lg,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      _CounterRing(
+                                        dimension: compact ? 128 : 168,
+                                        progress: target > 0
+                                            ? (count / target).clamp(0.0, 1.0)
+                                            : null,
+                                        complete: target > 0 && count >= target,
+                                        // The number gives a small bump on each
+                                        // count, so a tap is seen as well as felt.
+                                        child: TweenAnimationBuilder<double>(
+                                          key: ValueKey<int>(count),
+                                          tween: Tween<double>(
+                                            begin: 1.1,
+                                            end: 1,
                                           ),
-                                      child: Text(
-                                        context.digits(
-                                          count.toString().padLeft(2, '0'),
-                                        ),
-                                        style: AppTypography.numeral.copyWith(
-                                          fontSize: 56,
-                                          color: scheme.primary,
+                                          duration: AppMotion.of(
+                                            context,
+                                            AppMotion.base,
+                                          ),
+                                          curve: AppMotion.enter,
+                                          builder: (context, scale, child) =>
+                                              Transform.scale(
+                                                scale: scale,
+                                                child: child,
+                                              ),
+                                          child: Text(
+                                            context.digits(
+                                              count.toString().padLeft(2, '0'),
+                                            ),
+                                            style: AppTypography.numeral
+                                                .copyWith(
+                                                  fontSize: 56,
+                                                  color: scheme.primary,
+                                                ),
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.sm),
-                                  Text(
-                                    phraseText,
-                                    textAlign: TextAlign.center,
-                                    style: AppTypography.script.copyWith(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w400,
-                                      color: scheme.onSecondary,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.sm),
-                                  if (target > 0) ...[
-                                    Text(
-                                      l10n.adhkarProgress(
-                                        context.digits(count),
-                                        context.digits(target),
+                                      const SizedBox(height: AppSpacing.sm),
+                                      Text(
+                                        phraseText,
+                                        textAlign: TextAlign.center,
+                                        style: AppTypography.script.copyWith(
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.w400,
+                                          color: scheme.onSecondary,
+                                          height: 1.5,
+                                        ),
                                       ),
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-                                  ],
-                                  const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    l10n.tasbihTapHint,
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                    ),
+                                      const SizedBox(height: AppSpacing.sm),
+                                      if (target > 0) ...[
+                                        Text(
+                                          l10n.adhkarProgress(
+                                            context.digits(count),
+                                            context.digits(target),
+                                          ),
+                                          style: theme.textTheme.bodyMedium,
+                                        ),
+                                      ],
+                                      const SizedBox(height: AppSpacing.xs),
+                                      Text(
+                                        l10n.tasbihTapHint,
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: scheme.onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -219,6 +237,9 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(l10nOf(context).tasbihResetDone),
+        // With an action the default is to stay until dismissed; keep that
+        // for assistive navigation only.
+        persist: MediaQuery.accessibleNavigationOf(context),
         action: SnackBarAction(
           label: l10nOf(context).currentWirdWidgetMessage13,
           onPressed: () => _controller.undoReset(before),
@@ -256,6 +277,7 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(appL10n.tasbeehScreenMessage12((title).toString())),
+            persist: MediaQuery.accessibleNavigationOf(context),
             action: SnackBarAction(
               label: appL10n.currentWirdWidgetMessage13,
               onPressed: () => _controller.restore(removed),
@@ -367,9 +389,11 @@ class _CounterRing extends StatelessWidget {
     required this.child,
     required this.progress,
     required this.complete,
+    required this.dimension,
   });
 
   final Widget child;
+  final double dimension;
 
   /// 0..1, or null when the phrase has no target (the ring stays empty).
   final double? progress;
@@ -380,7 +404,7 @@ class _CounterRing extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final decor = SakinaDecor.of(context);
     return SizedBox.square(
-      dimension: 168,
+      dimension: dimension,
       child: Stack(
         alignment: Alignment.center,
         children: [
