@@ -108,6 +108,22 @@ void resetUndoTests() {
     expect(controller.count, 1);
   });
 
+  testWidgets('the hint is fully visible on a small phone', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_app(await _controller()));
+    await tester.pumpAndSettle();
+
+    final card = find.byKey(const Key('tasbih-tap-area'));
+    final scroll = tester.state<ScrollableState>(
+      find.descendant(of: card, matching: find.byType(Scrollable)),
+    );
+    expect(scroll.position.maxScrollExtent, 0);
+  });
+
   testWidgets('the undo message closes by itself', (tester) async {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1.0;
