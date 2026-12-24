@@ -2,6 +2,8 @@
 
 A modern Islamic Flutter application for Quran reading, prayer times, adhkar/duas, hadith, and daily worship tools.
 
+[![Get it on Google Play](https://img.shields.io/badge/Google_Play-Download-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=io.github.khaledshahien.sakina)
+
 ## Screenshots
 
 Captured from the running app on Android. Source files live in [`store/screenshots/phone/`](store/screenshots/phone/).
