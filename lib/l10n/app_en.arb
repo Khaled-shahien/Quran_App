@@ -1224,5 +1224,94 @@
   "siraLifeTimelineShe": "Stations of her life",
   "siraJumpHint": "Moves to this section",
   "siraIdentityCard": "Profile card",
-  "siraSectionLabel": "Section {number}: {title}"
+  "siraSectionLabel": "Section {number}: {title}",
+  "khatmaPages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@khatmaPages": {
+    "description": "An amount of reading in mushaf pages.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaHizbs": "{count, plural, =1{1 hizb} other{{count} hizbs}}",
+  "@khatmaHizbs": {
+    "description": "An amount of reading in hizbs (half a juz).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaJuzs": "{count} juz",
+  "@khatmaJuzs": {
+    "description": "An amount of reading in juz.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@khatmaDays": {
+    "description": "A number of days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaPlanSummary": "{amount} a day, finishing on {date}",
+  "@khatmaPlanSummary": {
+    "description": "The plan in one sentence.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPerDay": "{amount} a day",
+  "@khatmaPerDay": {
+    "description": "How much is read each day.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaRemaining": "Left: {amount}",
+  "@khatmaRemaining": {
+    "description": "How much of the khatma is still to be read.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaEditPlan": "Edit the plan",
+  "khatmaEditHelp": "What you have read stays. Only the rest is divided again.",
+  "khatmaDaysLeft": "Days left:",
+  "khatmaSavePlan": "Save the plan",
+  "khatmaPlanSaved": "Plan updated",
+  "khatmaKeep": "No, keep it",
+  "khatmaFinishedTitle": "Khatma complete",
+  "khatmaFinishedPeriod": "From {start} to {finish}, in {days}",
+  "@khatmaFinishedPeriod": {
+    "description": "When a finished khatma was read.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "finish": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPast": "Past khatmas"
 }

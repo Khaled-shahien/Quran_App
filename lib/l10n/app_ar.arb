@@ -4939,5 +4939,94 @@
         "type": "String"
       }
     }
-  }
+  },
+  "khatmaPages": "{count, plural, =0{لا صفحات} =1{صفحة واحدة} =2{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}}",
+  "@khatmaPages": {
+    "description": "An amount of reading in mushaf pages.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaHizbs": "{count, plural, =0{لا أحزاب} =1{حزب واحد} =2{حزبان} few{{count} أحزاب} many{{count} حزبًا} other{{count} حزب}}",
+  "@khatmaHizbs": {
+    "description": "An amount of reading in hizbs (half a juz).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaJuzs": "{count, plural, =0{لا أجزاء} =1{جزء واحد} =2{جزءان} few{{count} أجزاء} many{{count} جزءًا} other{{count} جزء}}",
+  "@khatmaJuzs": {
+    "description": "An amount of reading in juz.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaDays": "{count, plural, =0{لا أيام} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "@khatmaDays": {
+    "description": "A number of days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaPlanSummary": "وردك {amount} يوميًا، والختام {date}",
+  "@khatmaPlanSummary": {
+    "description": "The plan in one sentence.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPerDay": "{amount} يوميًا",
+  "@khatmaPerDay": {
+    "description": "How much is read each day.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaRemaining": "المتبقي: {amount}",
+  "@khatmaRemaining": {
+    "description": "How much of the khatma is still to be read.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaEditPlan": "تعديل الخطة",
+  "khatmaEditHelp": "ما قرأته محفوظ، ويتغيّر تقسيم المتبقي فقط.",
+  "khatmaDaysLeft": "الأيام المتبقية:",
+  "khatmaSavePlan": "حفظ الخطة",
+  "khatmaPlanSaved": "تم تحديث الخطة",
+  "khatmaKeep": "لا، أكملها",
+  "khatmaFinishedTitle": "أتممت الختمة",
+  "khatmaFinishedPeriod": "من {start} إلى {finish}، في {days}",
+  "@khatmaFinishedPeriod": {
+    "description": "When a finished khatma was read.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "finish": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPast": "ختماتك السابقة"
 }

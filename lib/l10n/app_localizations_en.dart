@@ -4240,4 +4240,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String siraSectionLabel(String number, String title) {
     return 'Section $number: $title';
   }
+
+  @override
+  String khatmaPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaHizbs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hizbs',
+      one: '1 hizb',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaJuzs(int count) {
+    return '$count juz';
+  }
+
+  @override
+  String khatmaDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaPlanSummary(String amount, String date) {
+    return '$amount a day, finishing on $date';
+  }
+
+  @override
+  String khatmaPerDay(String amount) {
+    return '$amount a day';
+  }
+
+  @override
+  String khatmaRemaining(String amount) {
+    return 'Left: $amount';
+  }
+
+  @override
+  String get khatmaEditPlan => 'Edit the plan';
+
+  @override
+  String get khatmaEditHelp =>
+      'What you have read stays. Only the rest is divided again.';
+
+  @override
+  String get khatmaDaysLeft => 'Days left:';
+
+  @override
+  String get khatmaSavePlan => 'Save the plan';
+
+  @override
+  String get khatmaPlanSaved => 'Plan updated';
+
+  @override
+  String get khatmaKeep => 'No, keep it';
+
+  @override
+  String get khatmaFinishedTitle => 'Khatma complete';
+
+  @override
+  String khatmaFinishedPeriod(String start, String finish, String days) {
+    return 'From $start to $finish, in $days';
+  }
+
+  @override
+  String get khatmaPast => 'Past khatmas';
 }

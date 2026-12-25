@@ -13,7 +13,9 @@ extension _HomeWirdActions on _HomeScreenState {
 
     final int duration = activeKhatma.durationDays;
     final int completed = activeKhatma.completedDays.clamp(0, duration);
-    final int remaining = (duration - completed).clamp(0, duration);
+    final int remaining = activeKhatma.isCompleted
+        ? 0
+        : (duration - completed).clamp(0, duration);
     final List<KhatmaCompletedWird> completedWirds = activeKhatma
         .completedWirds
         .reversed

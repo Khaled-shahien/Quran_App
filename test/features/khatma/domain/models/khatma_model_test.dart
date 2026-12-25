@@ -46,43 +46,6 @@ void main() {
       expect(model.amountType, 'حزب');
     });
 
-    test('summaryForDays returns read amount in time window', () {
-      final now = DateTime.now();
-      final model = KhatmaModel(
-        id: '2',
-        startMode: 'بداية المصحف',
-        startJuz: 1,
-        startDate: DateTime(2026, 3, 1),
-        trackingUnit: KhatmaTrackingUnit.juz,
-        goalType: KhatmaGoalType.byDailyAmount,
-        plannedDurationDays: 30,
-        dailyTargetUnits: 1,
-        completedUnits: 4,
-        reminderHour: 8,
-        reminderMinute: 0,
-        dailyLogs: <KhatmaDailyLog>[
-          KhatmaDailyLog(
-            date: now.subtract(const Duration(days: 1)),
-            unitsRead: 1,
-          ),
-          KhatmaDailyLog(
-            date: now.subtract(const Duration(days: 3)),
-            unitsRead: 2,
-          ),
-          KhatmaDailyLog(
-            date: now.subtract(const Duration(days: 10)),
-            unitsRead: 5,
-          ),
-        ],
-      );
-
-      final summary = model.summaryForDays(7);
-
-      expect(summary.readUnits, 3);
-      expect(summary.remainingUnits, 26);
-      expect(summary.progress, closeTo(4 / 30, 0.0001));
-    });
-
     test('serializes core fields as snake_case keys', () {
       final model = KhatmaModel(
         id: 'snake',

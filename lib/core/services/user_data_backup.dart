@@ -59,6 +59,7 @@ class UserDataBackup {
     'reading_layout', 'reading_night_mode',
     // Quran, khatma, tasbih, favourites
     'bookmark_v2', 'active_khatma_plan', 'saved_wird_position',
+    'completed_khatmas',
     'tasbih_state_v1', 'favorite_verses',
     'recitation_reciter_id', 'recitation_speed',
     'recitation_last_surah', 'recitation_last_ayah',

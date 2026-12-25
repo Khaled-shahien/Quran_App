@@ -7461,6 +7461,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'القسم {number}: {title}'**
   String siraSectionLabel(String number, String title);
+
+  /// An amount of reading in mushaf pages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا صفحات} =1{صفحة واحدة} =2{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}}'**
+  String khatmaPages(int count);
+
+  /// An amount of reading in hizbs (half a juz).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا أحزاب} =1{حزب واحد} =2{حزبان} few{{count} أحزاب} many{{count} حزبًا} other{{count} حزب}}'**
+  String khatmaHizbs(int count);
+
+  /// An amount of reading in juz.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا أجزاء} =1{جزء واحد} =2{جزءان} few{{count} أجزاء} many{{count} جزءًا} other{{count} جزء}}'**
+  String khatmaJuzs(int count);
+
+  /// A number of days.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا أيام} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String khatmaDays(int count);
+
+  /// The plan in one sentence.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك {amount} يوميًا، والختام {date}'**
+  String khatmaPlanSummary(String amount, String date);
+
+  /// How much is read each day.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} يوميًا'**
+  String khatmaPerDay(String amount);
+
+  /// How much of the khatma is still to be read.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي: {amount}'**
+  String khatmaRemaining(String amount);
+
+  /// No description provided for @khatmaEditPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الخطة'**
+  String get khatmaEditPlan;
+
+  /// No description provided for @khatmaEditHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قرأته محفوظ، ويتغيّر تقسيم المتبقي فقط.'**
+  String get khatmaEditHelp;
+
+  /// No description provided for @khatmaDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام المتبقية:'**
+  String get khatmaDaysLeft;
+
+  /// No description provided for @khatmaSavePlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الخطة'**
+  String get khatmaSavePlan;
+
+  /// No description provided for @khatmaPlanSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الخطة'**
+  String get khatmaPlanSaved;
+
+  /// No description provided for @khatmaKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا، أكملها'**
+  String get khatmaKeep;
+
+  /// No description provided for @khatmaFinishedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت الختمة'**
+  String get khatmaFinishedTitle;
+
+  /// When a finished khatma was read.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {start} إلى {finish}، في {days}'**
+  String khatmaFinishedPeriod(String start, String finish, String days);
+
+  /// No description provided for @khatmaPast.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختماتك السابقة'**
+  String get khatmaPast;
 }
 
 class _AppLocalizationsDelegate

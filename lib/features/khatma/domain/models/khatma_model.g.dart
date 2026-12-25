@@ -49,6 +49,7 @@ KhatmaModel _$KhatmaModelFromJson(Map<String, dynamic> json) => KhatmaModel(
   startJuz: json['start_juz'] == null
       ? 1
       : KhatmaModel.parseInt(json['start_juz']),
+  startUnit: KhatmaModel.parseNullableInt(json['start_unit']),
   startDate: KhatmaModel.parseDateTime(json['start_date']),
   trackingUnit:
       $enumDecodeNullable(_$KhatmaTrackingUnitEnumMap, json['tracking_unit']) ??
@@ -95,6 +96,7 @@ Map<String, dynamic> _$KhatmaModelToJson(
   'id': instance.id,
   'start_mode': instance.startMode,
   'start_juz': instance.startJuz,
+  'start_unit': instance.startUnit,
   'start_date': KhatmaModel.dateToJson(instance.startDate),
   'tracking_unit': _$KhatmaTrackingUnitEnumMap[instance.trackingUnit]!,
   'goal_type': _$KhatmaGoalTypeEnumMap[instance.goalType]!,

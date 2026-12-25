@@ -4199,4 +4199,108 @@ class AppLocalizationsAr extends AppLocalizations {
   String siraSectionLabel(String number, String title) {
     return 'القسم $number: $title';
   }
+
+  @override
+  String khatmaPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة',
+      many: '$count صفحة',
+      few: '$count صفحات',
+      two: 'صفحتان',
+      one: 'صفحة واحدة',
+      zero: 'لا صفحات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaHizbs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حزب',
+      many: '$count حزبًا',
+      few: '$count أحزاب',
+      two: 'حزبان',
+      one: 'حزب واحد',
+      zero: 'لا أحزاب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaJuzs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جزء',
+      many: '$count جزءًا',
+      few: '$count أجزاء',
+      two: 'جزءان',
+      one: 'جزء واحد',
+      zero: 'لا أجزاء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+      zero: 'لا أيام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmaPlanSummary(String amount, String date) {
+    return 'وردك $amount يوميًا، والختام $date';
+  }
+
+  @override
+  String khatmaPerDay(String amount) {
+    return '$amount يوميًا';
+  }
+
+  @override
+  String khatmaRemaining(String amount) {
+    return 'المتبقي: $amount';
+  }
+
+  @override
+  String get khatmaEditPlan => 'تعديل الخطة';
+
+  @override
+  String get khatmaEditHelp => 'ما قرأته محفوظ، ويتغيّر تقسيم المتبقي فقط.';
+
+  @override
+  String get khatmaDaysLeft => 'الأيام المتبقية:';
+
+  @override
+  String get khatmaSavePlan => 'حفظ الخطة';
+
+  @override
+  String get khatmaPlanSaved => 'تم تحديث الخطة';
+
+  @override
+  String get khatmaKeep => 'لا، أكملها';
+
+  @override
+  String get khatmaFinishedTitle => 'أتممت الختمة';
+
+  @override
+  String khatmaFinishedPeriod(String start, String finish, String days) {
+    return 'من $start إلى $finish، في $days';
+  }
+
+  @override
+  String get khatmaPast => 'ختماتك السابقة';
 }

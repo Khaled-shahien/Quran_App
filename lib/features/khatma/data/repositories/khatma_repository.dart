@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:sakina_app/core/result/result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../domain/models/completed_khatma.dart';
 import '../../domain/models/khatma_model.dart';
 import '../../domain/models/wird_reading_position.dart';
 import '../../domain/repositories/khatma_repository.dart';
@@ -14,6 +15,7 @@ class KhatmaRepositoryImpl implements KhatmaRepository {
 
   static const String _activeKhatmaKey = 'active_khatma_plan';
   static const String _savedWirdPositionKey = 'saved_wird_position';
+  static const String _completedKhatmasKey = 'completed_khatmas';
   final SharedPreferences prefs;
 
   Result<T?> _read<T>(String key, T Function(Map<String, dynamic>) parse) {
@@ -56,4 +58,27 @@ class KhatmaRepositoryImpl implements KhatmaRepository {
   @override
   Future<Result<void>> clearWirdPosition() =>
       _write(() => prefs.remove(_savedWirdPositionKey));
+
+  @override
+  Result<List<CompletedKhatma>> getCompletedKhatmas() {
+    final Object? stored = prefs.get(_completedKhatmasKey);
+    if (stored == null) return const Success([]);
+    try {
+      return Success([
+        for (final Object? item in jsonDecode(stored as String) as List)
+          ?CompletedKhatma.tryParse(item),
+      ]);
+    } catch (error) {
+      return Err(StorageFailure(cause: error));
+    }
+  }
+
+  @override
+  Future<Result<void>> saveCompletedKhatmas(List<CompletedKhatma> khatmas) =>
+      _write(
+        () => prefs.setString(
+          _completedKhatmasKey,
+          jsonEncode([for (final khatma in khatmas) khatma.toJson()]),
+        ),
+      );
 }
