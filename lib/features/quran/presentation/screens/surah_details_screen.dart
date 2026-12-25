@@ -381,8 +381,13 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
       return false;
     }
 
-    final int safePage = targetPage.clamp(0, _surahPages.length - 1);
-    _setCurrentPage(safePage);
+    // A page of the mushaf, which is not its place in the list: a surah's
+    // first page is 0 there, whatever page it starts on.
+    final int index = _surahPages.indexWhere(
+      (page) => page.verses.any((verse) => verse.pageNumber == targetPage),
+    );
+    if (index < 0) return false;
+    _setCurrentPage(index);
     return true;
   }
 
@@ -714,16 +719,6 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
         : null;
     final _SurahVerseData? currentVerse = verse ?? _currentPageLeadVerse;
 
-    await bookmarkProvider.saveBookmark(
-      surahNumber: widget.surahNumber,
-      surahName: widget.surah.name,
-      pageIndex: _currentSurahPage,
-      // A wird can show other surahs; the bookmark belongs to this one.
-      ayahNumber: currentVerse?.surahNumber == widget.surahNumber
-          ? currentVerse?.verseNumber
-          : null,
-    );
-
     bool savedWirdPosition = false;
     if (_hasUnitRange && currentVerse != null && khatmaProvider != null) {
       savedWirdPosition = await khatmaProvider.saveWirdPosition(
@@ -734,6 +729,22 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
         ayahNumber: currentVerse.verseNumber,
         pageNumber: currentVerse.pageNumber,
         pageIndex: _currentSurahPage,
+      );
+    }
+
+    // The place in the wird is kept with the khatma; the reader's own
+    // bookmark stays where they left it.
+    if (!savedWirdPosition) {
+      await bookmarkProvider.saveBookmark(
+        surahNumber: currentVerse?.surahNumber ?? widget.surahNumber,
+        // A wird can reach past the surah it was opened at.
+        surahName:
+            currentVerse == null ||
+                currentVerse.surahNumber == widget.surahNumber
+            ? widget.surah.name
+            : currentVerse.surahName,
+        pageIndex: _currentSurahPage,
+        ayahNumber: currentVerse?.verseNumber,
       );
     }
 
