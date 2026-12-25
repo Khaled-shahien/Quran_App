@@ -4303,4 +4303,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmaPast => 'ختماتك السابقة';
+
+  @override
+  String get recitationDownloadCancel => 'إلغاء التنزيل';
+
+  @override
+  String get hadithNoResults => 'لا يوجد حديث بهذه الكلمات. جرّب كلمة أخرى.';
 }

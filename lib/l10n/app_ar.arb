@@ -5028,5 +5028,7 @@
       }
     }
   },
-  "khatmaPast": "ختماتك السابقة"
+  "khatmaPast": "ختماتك السابقة",
+  "recitationDownloadCancel": "إلغاء التنزيل",
+  "hadithNoResults": "لا يوجد حديث بهذه الكلمات. جرّب كلمة أخرى."
 }

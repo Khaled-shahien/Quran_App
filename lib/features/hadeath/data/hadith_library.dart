@@ -60,9 +60,7 @@ class HadithLibraryItem {
 class HadithLibrary {
   HadithLibrary._(this.topics, this.items)
     : _byTopic = _index(topics, items),
-      _search = [
-        for (final i in items) SearchText('${i.title}\n${i.hadeeth}'),
-      ];
+      _search = [for (final i in items) SearchText('${i.title}\n${i.hadeeth}')];
 
   static const String path = 'assets/hadeath/hadeethenc_library.json';
   static Future<HadithLibrary>? _loading;

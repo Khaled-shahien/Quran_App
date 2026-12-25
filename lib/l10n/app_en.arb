@@ -1313,5 +1313,7 @@
       }
     }
   },
-  "khatmaPast": "Past khatmas"
+  "khatmaPast": "Past khatmas",
+  "recitationDownloadCancel": "Cancel the download",
+  "hadithNoResults": "No hadith has these words. Try another word."
 }

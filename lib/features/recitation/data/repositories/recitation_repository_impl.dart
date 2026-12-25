@@ -17,7 +17,9 @@ class RecitationRepositoryImpl implements RecitationRepository {
     required QuranCdnRecitationSource remote,
     required DownloadsDirectory downloadsDirectory,
     AssetBundle? bundle,
+    Duration stallTimeout = const Duration(seconds: 30),
   }) : _remote = remote,
+       _stallTimeout = stallTimeout,
        _downloadsDirectory = downloadsDirectory,
        _bundle = bundle ?? rootBundle;
 
@@ -25,6 +27,9 @@ class RecitationRepositoryImpl implements RecitationRepository {
 
   final QuranCdnRecitationSource _remote;
   final DownloadsDirectory _downloadsDirectory;
+
+  /// How long a download may go without receiving anything.
+  final Duration _stallTimeout;
   final AssetBundle _bundle;
   final Map<(int, int), ChapterRecitation> _chapters = {};
   List<RecitationReciter>? _reciters;
@@ -125,7 +130,8 @@ class RecitationRepositoryImpl implements RecitationRepository {
       sink = partial.openWrite();
       var received = 0;
       yield DownloadProgress(received: 0, total: total);
-      await for (final chunk in response.stream) {
+      // A connection that goes quiet fails instead of waiting for ever.
+      await for (final chunk in response.stream.timeout(_stallTimeout)) {
         sink.add(chunk);
         received += chunk.length;
         yield DownloadProgress(received: received, total: total);

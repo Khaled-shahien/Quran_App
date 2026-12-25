@@ -51,9 +51,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final l10n = AppLocalizations.of(
-      tester.element(find.byType(AzkarScreen)),
-    )!;
+    final l10n = AppLocalizations.of(tester.element(find.byType(AzkarScreen)))!;
     for (final category in AzkarCategory.values) {
       expect(category.title(l10n), isNot(category.key));
       opened.clear();

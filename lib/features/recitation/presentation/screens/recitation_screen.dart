@@ -125,17 +125,25 @@ class _SurahRow extends StatelessWidget {
     Widget trailing;
     if (progress != null) {
       final fraction = progress.fraction;
-      trailing = Semantics(
-        label: l10n.recitationDownloading(
-          context.digits(((fraction ?? 0) * 100).round()),
-        ),
-        child: SizedBox.square(
-          dimension: 48,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.ms),
-            child: CircularProgressIndicator(value: fraction, strokeWidth: 3),
+      trailing = Stack(
+        alignment: Alignment.center,
+        children: [
+          Semantics(
+            label: l10n.recitationDownloading(
+              context.digits(((fraction ?? 0) * 100).round()),
+            ),
+            child: SizedBox.square(
+              dimension: 32,
+              child: CircularProgressIndicator(value: fraction, strokeWidth: 3),
+            ),
           ),
-        ),
+          IconButton(
+            tooltip: l10n.recitationDownloadCancel,
+            iconSize: 18,
+            icon: const Icon(Icons.close_rounded),
+            onPressed: () => downloads.cancel(reciterId, surah),
+          ),
+        ],
       );
     } else if (downloaded) {
       trailing = Tooltip(
@@ -211,7 +219,7 @@ class _SurahRow extends StatelessWidget {
     );
     if (ok != true) return;
     final saved = await downloads.start(reciterId, surah);
-    if (!saved) {
+    if (saved == false && messenger.mounted) {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.recitationDownloadFailed)),
       );

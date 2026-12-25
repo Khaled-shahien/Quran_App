@@ -7557,6 +7557,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ختماتك السابقة'**
   String get khatmaPast;
+
+  /// No description provided for @recitationDownloadCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التنزيل'**
+  String get recitationDownloadCancel;
+
+  /// No description provided for @hadithNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد حديث بهذه الكلمات. جرّب كلمة أخرى.'**
+  String get hadithNoResults;
 }
 
 class _AppLocalizationsDelegate

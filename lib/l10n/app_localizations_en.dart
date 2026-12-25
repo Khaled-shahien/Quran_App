@@ -4323,4 +4323,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get khatmaPast => 'Past khatmas';
+
+  @override
+  String get recitationDownloadCancel => 'Cancel the download';
+
+  @override
+  String get hadithNoResults => 'No hadith has these words. Try another word.';
 }

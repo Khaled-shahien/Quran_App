@@ -15,6 +15,7 @@ class RecitationDownloadsController extends ChangeNotifier {
   final RecitationRepository _repository;
   final Map<(int, int), DownloadProgress> _active = {};
   final Map<(int, int), StreamSubscription<DownloadProgress>> _subs = {};
+  final Map<(int, int), Completer<bool?>> _waiting = {};
   List<DownloadedSurah> _downloads = const [];
   final Set<(int, int)> _pendingDelete = {};
   bool _loaded = false;
@@ -47,11 +48,12 @@ class RecitationDownloadsController extends ChangeNotifier {
   Future<Result<int>> sizeOf(int reciterId, int surah) =>
       _repository.downloadSize(reciterId, surah);
 
-  /// Starts a download; completes with true when the file is saved.
-  Future<bool> start(int reciterId, int surah) {
+  /// Starts a download; completes with true when the file is saved, false
+  /// when it could not be, and null when the user cancelled it.
+  Future<bool?> start(int reciterId, int surah) {
     final key = (reciterId, surah);
-    if (_subs.containsKey(key)) return Future.value(false);
-    final done = Completer<bool>();
+    if (_subs.containsKey(key)) return Future.value();
+    final done = _waiting[key] = Completer<bool?>();
     _active[key] = const DownloadProgress(received: 0);
     _notify();
     _subs[key] = _repository
@@ -77,7 +79,15 @@ class RecitationDownloadsController extends ChangeNotifier {
 
   Future<void> cancel(int reciterId, int surah) async {
     final key = (reciterId, surah);
-    await _subs[key]?.cancel();
+    final sub = _subs[key];
+    if (sub == null) return;
+    // Gone from the screen at once. The slot stays taken until the partial
+    // file is deleted, so that a new start cannot write to the same file.
+    _active.remove(key);
+    final done = _waiting.remove(key);
+    if (done != null && !done.isCompleted) done.complete(null);
+    _notify();
+    await sub.cancel();
     _finish(key);
   }
 
@@ -105,6 +115,7 @@ class RecitationDownloadsController extends ChangeNotifier {
   void _finish((int, int) key) {
     _active.remove(key);
     _subs.remove(key);
+    _waiting.remove(key);
     _notify();
   }
 
