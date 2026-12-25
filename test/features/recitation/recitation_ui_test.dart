@@ -78,15 +78,20 @@ void main() {
     tester,
   ) async {
     repository.offline = true;
-    await controller.playSurah(1);
-    await controller.selectReciter(controller.reciters.first);
     await tester.pumpWidget(miniPlayerHost());
-    // No chapter loaded offline, so the bar stays hidden; a loaded surah
-    // that then loses the network shows the message instead.
-    expect(find.text('سورة الفاتحة • الآية 1'), findsNothing);
+    await controller.playSurah(1);
+    await tester.pumpAndSettle();
+    // Nothing could be loaded, and the listener is told so where they tapped.
+    expect(find.text('سورة الفاتحة • الآية 1'), findsOneWidget);
+    expect(find.textContaining('لا يوجد اتصال بالإنترنت'), findsOneWidget);
 
     repository.offline = false;
-    await controller.playSurah(1);
+    await tester.tap(find.byTooltip('إعادة المحاولة'));
+    await tester.pumpAndSettle();
+    expect(controller.isPlaying, isTrue);
+    expect(find.textContaining('لا يوجد اتصال بالإنترنت'), findsNothing);
+
+    // A surah that loses the network part way says the same.
     engine.errors.add(Exception('SocketException: network unreachable'));
     await tester.pump();
     expect(find.textContaining('لا يوجد اتصال بالإنترنت'), findsOneWidget);

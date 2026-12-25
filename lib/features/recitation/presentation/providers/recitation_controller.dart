@@ -148,17 +148,23 @@ class RecitationController extends ChangeNotifier {
   int _resumeAyah = 1;
   bool _wasPlayingBeforeInterruption = false;
   int _loadToken = 0;
+
+  /// What was asked for and is not loaded yet, or could not be loaded.
+  ({int surah, int ayah})? _requested;
   bool _disposed = false;
 
   List<RecitationReciter> get reciters => _reciters;
   RecitationReciter? get reciter => _reciter;
-  int? get surah => _chapter?.surah;
-  int? get currentAyah => _currentAyah;
+
+  /// The surah playing, or the one being opened. Set from the first tap, so a
+  /// slow or failed start is never silent.
+  int? get surah => _requested?.surah ?? _chapter?.surah;
+  int? get currentAyah => _requested?.ayah ?? _currentAyah;
   RecitationStatus get status => _status;
   Failure? get failure => _failure;
   double get speed => _speed;
   RepeatRange? get repeat => _repeat;
-  bool get isActive => _chapter != null && _status != RecitationStatus.idle;
+  bool get isActive => surah != null && _status != RecitationStatus.idle;
   bool get isPlaying => _status == RecitationStatus.playing;
 
   /// Number of ayahs in the playing surah (0 when nothing is loaded).
@@ -190,14 +196,19 @@ class RecitationController extends ChangeNotifier {
 
   /// Plays [surah] from [fromAyah] with the selected reciter.
   Future<void> playSurah(int surah, {int fromAyah = 1}) async {
-    if (_reciter == null) await initialize();
-    final reciter = _reciter;
-    if (reciter == null || _disposed) return;
     final token = ++_loadToken;
+    _requested = (surah: surah, ayah: fromAyah);
     _status = RecitationStatus.loading;
     _failure = null;
     _repeat = null;
     _notify();
+    if (_reciter == null) await initialize();
+    if (_disposed || token != _loadToken) return;
+    final reciter = _reciter;
+    if (reciter == null) {
+      _fail(_failure ?? const UnexpectedFailure());
+      return;
+    }
 
     final chapterResult = await _repository.chapter(reciter.id, surah);
     final sourceResult = await _repository.playableSource(reciter.id, surah);
@@ -227,16 +238,29 @@ class RecitationController extends ChangeNotifier {
         start: chapter.timingOf(ayah)?.from ?? Duration.zero,
       );
       if (_disposed || token != _loadToken) return;
+      _requested = null;
+      // Before play(): saved afterwards, it could put the starting ayah over
+      // the one reached.
+      _remember(surah, ayah);
       await _engine.setSpeed(_speed);
       await _engine.play();
     } catch (error) {
       if (token == _loadToken) _fail(_failureFrom(error));
-      return;
     }
-    _remember(surah, ayah);
   }
 
   Future<void> togglePlay() async {
+    // After an error the engine may still report "playing"; retry first.
+    if (_status == RecitationStatus.error) {
+      final place = _requested;
+      final chapter = _chapter;
+      if (place != null) {
+        await playSurah(place.surah, fromAyah: place.ayah);
+      } else if (chapter != null) {
+        await playSurah(chapter.surah, fromAyah: _currentAyah ?? 1);
+      }
+      return;
+    }
     if (_chapter == null) {
       final resume = resumePoint;
       if (resume != null) {
@@ -244,10 +268,7 @@ class RecitationController extends ChangeNotifier {
       }
       return;
     }
-    // After an error the engine may still report "playing"; retry first.
-    if (_status == RecitationStatus.error) {
-      await playSurah(_chapter!.surah, fromAyah: _currentAyah ?? 1);
-    } else if (_engine.playing) {
+    if (_engine.playing) {
       await _engine.pause();
     } else {
       await _engine.play();
@@ -258,6 +279,7 @@ class RecitationController extends ChangeNotifier {
 
   Future<void> stop() async {
     _loadToken++;
+    _requested = null;
     _repeat = null;
     await _engine.stop();
     _chapter = null;
@@ -433,11 +455,24 @@ class RecitationController extends ChangeNotifier {
         } else {
           _sleepAtSurahEnd = false;
           _status = RecitationStatus.paused;
+          if (chapter != null) unawaited(_rewind(chapter));
           _notify();
         }
       case EngineStatus.idle:
         break;
     }
+  }
+
+  /// Back to the first ayah after the last one. The player still counts as
+  /// playing at the end of a file, so the next tap on play did nothing.
+  Future<void> _rewind(ChapterRecitation chapter) async {
+    final token = _loadToken;
+    await _engine.pause();
+    if (_disposed || token != _loadToken) return;
+    _currentAyah = 1;
+    _remember(chapter.surah, 1);
+    _notify();
+    await _engine.seek(chapter.timingOf(1)?.from ?? Duration.zero);
   }
 
   void _onPlaying(bool playing) {
@@ -481,6 +516,8 @@ class RecitationController extends ChangeNotifier {
   void _fail(Failure failure) {
     _failure = failure;
     _status = RecitationStatus.error;
+    // The surah that was playing must not go on under another one's error.
+    if (_engine.playing) unawaited(_engine.pause());
     _notify();
   }
 

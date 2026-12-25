@@ -144,6 +144,64 @@ void main() {
     expect(restarted.resumePoint, (surah: 1, ayah: 5));
   });
 
+  test('pausing keeps the ayah reached, not the one it started at', () async {
+    final c = await controller();
+    engine.playWaitsForTheEnd = true;
+    final playing = c.playSurah(1);
+    await pumpEventQueue();
+    engine.emitPosition(const Duration(seconds: 45)); // ayah 5
+    await c.pause();
+    await playing;
+    expect(c.resumePoint, (surah: 1, ayah: 5));
+    expect(prefs.getInt('recitation_last_ayah'), 5);
+  });
+
+  test('a surah that ended starts again with one tap', () async {
+    final c = await controller();
+    await c.playSurah(1, fromAyah: 7);
+    engine.status.add(EngineStatus.completed);
+    await pumpEventQueue();
+    expect(c.status, RecitationStatus.paused);
+    expect(engine.playing, isFalse);
+    expect(engine.position, Duration.zero);
+    expect(c.currentAyah, 1);
+
+    await c.togglePlay();
+    expect(engine.playing, isTrue);
+  });
+
+  test('a first start that fails is shown and can be retried', () async {
+    final c = await controller();
+    repository.offline = true;
+    final starting = c.playSurah(36, fromAyah: 3);
+    expect(c.isActive, isTrue, reason: 'loading shows from the first tap');
+    expect((c.surah, c.currentAyah), (36, 3));
+    await starting;
+    expect(c.isActive, isTrue);
+    expect(c.status, RecitationStatus.error);
+    expect(c.surah, 36);
+
+    repository.offline = false;
+    await c.togglePlay();
+    expect(c.isPlaying, isTrue);
+    expect(c.surah, 36);
+  });
+
+  test('a failed change of surah stops the one playing; retry asks for the '
+      'new one', () async {
+    final c = await controller();
+    await c.playSurah(1);
+    repository.offline = true;
+    await c.playSurah(2);
+    expect(engine.playing, isFalse);
+    expect(c.surah, 2);
+
+    repository.offline = false;
+    await c.togglePlay();
+    expect(c.surah, 2);
+    expect(c.isPlaying, isTrue);
+  });
+
   test('pausing for the adhan and resuming afterwards', () async {
     final c = await controller();
     await c.playSurah(1);
