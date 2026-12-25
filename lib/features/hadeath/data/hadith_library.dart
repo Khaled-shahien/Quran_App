@@ -61,7 +61,7 @@ class HadithLibrary {
   HadithLibrary._(this.topics, this.items)
     : _byTopic = _index(topics, items),
       _search = [
-        for (final i in items) NormalizedText('${i.title}\n${i.hadeeth}'),
+        for (final i in items) SearchText('${i.title}\n${i.hadeeth}'),
       ];
 
   static const String path = 'assets/hadeath/hadeethenc_library.json';
@@ -70,7 +70,7 @@ class HadithLibrary {
   final List<HadithTopic> topics;
   final List<HadithLibraryItem> items;
   final Map<int, List<int>> _byTopic;
-  final List<NormalizedText> _search;
+  final List<SearchText> _search;
 
   static Future<HadithLibrary> load({AssetBundle? bundle}) {
     if (bundle != null) return _read(bundle);

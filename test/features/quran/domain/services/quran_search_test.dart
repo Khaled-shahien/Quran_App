@@ -79,12 +79,14 @@ void main() {
     });
   });
 
-  test(
-    'the index normalises the whole Quran exactly like the search box',
-    () async {
+  group('the whole Quran', () {
+    late Map<int, List<AyahEntity>> source;
+    late QuranSearchIndex index;
+
+    setUpAll(() async {
       TestWidgetsFlutterBinding.ensureInitialized();
       final surahs = await QuranMasterAsset.load();
-      final source = {
+      source = {
         for (final s in surahs)
           s['number'] as int: [
             for (final ayah
@@ -92,15 +94,105 @@ void main() {
               a0(ayah),
           ],
       };
-      final index = QuranSearchIndex(source);
-      expect(index.length, 6236);
-      final expected = [
-        for (final list in source.values)
-          for (final ayah in list) normalizeArabicSearch(ayah.text),
-      ];
-      expect(index.normalizedTexts.toList(), expected);
-    },
-  );
+      index = QuranSearchIndex(source);
+    });
+
+    test('has every ayah', () => expect(index.length, 6236));
+
+    // The words as people type them; the mushaf spells each differently.
+    for (final (query, surah, ayah) in [
+      ('العالمين', 1, 2),
+      ('مالك يوم الدين', 1, 4),
+      ('الصراط المستقيم', 1, 6),
+      ('ذلك الكتاب لا ريب فيه', 2, 2),
+      ('الصلاة', 2, 3),
+      ('الصلوة', 2, 3),
+      ('الصلاه', 2, 3),
+      ('الزكاة', 2, 43),
+      ('الربا', 2, 275),
+      ('الحياة الدنيا', 2, 85),
+      ('إبراهيم', 2, 124),
+      ('ابراهيم', 14, 35),
+      ('إسرائيل', 2, 40),
+      ('داوود', 2, 251),
+      ('داود', 2, 251),
+      ('يا أيها الذين آمنوا', 2, 104),
+      ('ياأيها الناس', 2, 21),
+      ('يا قوم', 2, 54),
+      ('الإنسان', 103, 2),
+      ('السماوات والأرض', 2, 33),
+      ('الليل', 92, 1),
+      ('الملائكة', 2, 31),
+      ('للملائكة', 2, 30),
+      ('القرآن', 2, 185),
+      ('سبحان', 17, 1),
+      ('الشيطان', 2, 36),
+      ('هؤلاء', 2, 31),
+      ('أولئك', 2, 5),
+      ('يسألونك', 2, 189),
+      ('شيئا', 2, 48),
+      ('رؤوف', 2, 143),
+      ('مسؤولا', 17, 34),
+      ('آدم', 2, 31),
+      ('هدانا', 7, 43),
+      ('موسى', 2, 51),
+      ('رحمة الله', 2, 218),
+      ('النبيين', 2, 61),
+      ('الرحمن', 55, 1),
+      ('الله لا إله إلا هو', 2, 255),
+    ]) {
+      test('finds "$query" in $surah:$ayah', () {
+        final hits = index.search(query);
+        expect(
+          hits.any(
+            (r) => r.surahNumber == surah && r.ayah.numberInSurah == ayah,
+          ),
+          isTrue,
+          reason: '${hits.length} ayahs found',
+        );
+      });
+    }
+
+    test('every ayah is found by its own words, typed plain or copied', () {
+      for (final MapEntry(key: surah, value: ayahs) in source.entries) {
+        for (final ayah in ayahs) {
+          for (final query in [ayah.text, normalizeArabicSearch(ayah.text)]) {
+            expect(
+              SearchText(ayah.text).find(query)?.rank,
+              QuranMatchRank.word,
+              reason: '$surah:${ayah.numberInSurah} "$query"',
+            );
+          }
+        }
+      }
+    });
+
+    test('a written alif is still needed: كتاب is not كتب', () {
+      final hits = index.search('كتاب');
+      final kutiba = source[2]!.firstWhere((a) => a.numberInSurah == 183);
+      expect(hits.map((r) => r.ayah), isNot(contains(kutiba)));
+      expect(index.search('لا يوجد مثل هذه العبارة'), isEmpty);
+    });
+
+    test('a highlight covers whole letters with their marks', () {
+      final mark = RegExp(r'^[\u064B-\u065F\u0670\u06D6-\u06ED]');
+      for (final query in ['موسى', 'العالمين', 'الصلاة', 'آدم', 'الليل']) {
+        for (final r in index.search(query)) {
+          expect(mark.hasMatch(r.ayah.text.substring(r.start)), isFalse);
+          expect(mark.hasMatch(r.ayah.text.substring(r.end)), isFalse);
+        }
+      }
+    });
+
+    test('a search over the whole Quran stays quick', () {
+      final watch = Stopwatch()..start();
+      for (final query in ['ا', 'الله', 'يا', 'العالمين', 'والذين آمنوا']) {
+        index.search(query);
+      }
+      // About 40 ms each at worst on a slow machine; the limit is generous.
+      expect(watch.elapsedMilliseconds, lessThan(2500));
+    });
+  });
 }
 
 AyahEntity a0(Map<String, dynamic> json) => AyahEntity(
