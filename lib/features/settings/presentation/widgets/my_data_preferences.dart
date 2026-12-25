@@ -84,7 +84,8 @@ class MyDataPreferences extends StatelessWidget {
   /// Runs [work] in another isolate behind a "one moment" dialog, so key
   /// derivation never freezes the screen.
   Future<T> _busy<T>(BuildContext context, Future<T> work) async {
-    final navigator = Navigator.of(context);
+    // Where showDialog puts it: this screen has a navigator of its own.
+    final navigator = Navigator.of(context, rootNavigator: true);
     final String working = l10nOf(context).myDataWorking;
     unawaited(
       showDialog<void>(

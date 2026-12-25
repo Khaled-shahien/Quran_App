@@ -144,6 +144,43 @@ void main() {
     expect(prefs.getString('theme_mode'), 'dark');
   });
 
+  testWidgets('the "one moment" dialog closes when settings has a navigator '
+      'of its own', (tester) async {
+    // As in the app: the settings tab sits inside the shell's navigator, and
+    // dialogs open on the one above it.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+              body: MyDataPreferences(
+                files: files,
+                backup: backup,
+                restart: () async => restarts++,
+                cipherCost: (memoryKiB: 64, iterations: 1, parallelism: 1),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('حفظ نسخة من بياناتي'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('passphrase')),
+      'correct horse',
+    );
+    await tester.enterText(
+      find.byKey(const Key('passphrase-repeat')),
+      'correct horse',
+    );
+    await tester.tap(find.byKey(const Key('passphrase-ok')));
+    await waitFor(tester, () => files.savedBytes != null);
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(MyDataPreferences), findsOneWidget);
+  });
+
   testWidgets('a foreign file is refused without changes', (tester) async {
     files.picked = '{"format":"other"}';
     await pump(tester);
