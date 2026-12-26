@@ -15,6 +15,14 @@ extension AdhanLabels on AppLocalizations {
     DailyPrayer.isha => prayerTimesWidgetMessage12,
   };
 
+  /// `05:12 PM`, as every prayer time is shown.
+  String prayerClock(DateTime time) {
+    final int hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
+    return '${hour.toString().padLeft(2, '0')}:'
+        '${time.minute.toString().padLeft(2, '0')} '
+        '${time.hour >= 12 ? alarmMenuItemMessage2 : alarmMenuItemMessage3}';
+  }
+
   String alertMode(PrayerAlertMode m) => switch (m) {
     PrayerAlertMode.adhan => prayerAlertModeAdhan,
     PrayerAlertMode.sound => prayerAlertModeSound,

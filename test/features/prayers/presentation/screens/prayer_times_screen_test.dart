@@ -108,6 +108,11 @@ class DelayedPrayerTimesRepository implements PrayerTimesRepository {
   }
 }
 
+class _MiddayClock implements PrayerTimesClock {
+  @override
+  DateTime now() => DateTime(2026, 3, 24, 13);
+}
+
 class FlakyPrayerTimesRepository implements PrayerTimesRepository {
   int calls = 0;
 
@@ -251,6 +256,12 @@ void main() {
     expect(find.text('الفجر'), findsOneWidget);
     expect(find.text('الظهر'), findsOneWidget);
     expect(find.textContaining('05:00'), findsAtLeastNWidgets(1));
+    expect(find.byKey(const Key('night-times')), findsOneWidget);
+    // The day's times come before how they were calculated.
+    expect(
+      tester.getTopLeft(find.text('مواقيت اليوم')).dy,
+      lessThan(tester.getTopLeft(find.byIcon(Icons.refresh_rounded)).dy),
+    );
     expect(repository.calls, greaterThanOrEqualTo(1));
   });
 
@@ -363,6 +374,8 @@ void main() {
         latitude: 30,
         longitude: 31,
       ),
+      // By day: before Fajr yesterday's times are read as well.
+      clock: _MiddayClock(),
     );
 
     await tester.pumpWidget(

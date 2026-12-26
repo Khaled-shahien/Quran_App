@@ -1,3 +1,4 @@
+import 'package:sakina_app/features/prayers/presentation/prayer_labels.dart';
 import 'package:sakina_app/features/practice_log/presentation/weekly_reflection_card.dart';
 import 'package:sakina_app/features/settings/presentation/providers/simple_mode_controller.dart';
 import 'package:sakina_app/features/onboarding/presentation/widgets/simple_home.dart';
@@ -9,6 +10,10 @@ import 'package:sakina_app/core/widgets/geometric_pattern.dart';
 import 'package:sakina_app/core/accessibility/digit_style.dart';
 import 'dart:async';
 import 'package:sakina_app/l10n/localization.dart';
+import 'package:flutter/foundation.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:sakina_app/core/constants/app_links.dart';
+import 'package:sakina_app/core/widgets/external_link_confirmation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';

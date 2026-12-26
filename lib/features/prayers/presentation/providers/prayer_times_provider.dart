@@ -1,3 +1,4 @@
+import 'package:sakina_app/features/prayers/domain/night_times.dart';
 import 'dart:math';
 import 'package:sakina_app/features/prayers/domain/iqama.dart';
 import 'package:sakina_app/features/prayers/data/services/local_prayer_notification_scheduler.dart';
@@ -175,8 +176,8 @@ class PrayerTimesProvider extends ChangeNotifier {
   /// Tomorrow's times, so the next prayer after Isha (Fajr) is known.
   PrayerTimesEntity? _tomorrowPrayerTimes;
 
-  /// Yesterday's times, kept only where Isha comes after midnight: it is
-  /// then still ahead in the first minutes of the new day.
+  /// Yesterday's times, kept until today's Fajr: its night goes on until
+  /// then, and where Isha comes after midnight it is still ahead.
   PrayerTimesEntity? _yesterdayPrayerTimes;
   int _requestId = 0;
 
@@ -849,14 +850,13 @@ class PrayerTimesProvider extends ChangeNotifier {
             adjustments: adjustments,
           )).valueOrNull;
       final tomorrow = await on(1);
+      final DateTime? fajr = _scheduleOf(today, date)[DailyPrayer.fajr];
+      final yesterday = fajr != null && fajr.isAfter(_clock.now())
+          ? await on(-1)
+          : null;
       if (_disposed || requestId != _requestId) return;
       _tomorrowPrayerTimes = tomorrow;
-      final DateTime? isha = _scheduleOf(today, date)[DailyPrayer.isha];
-      if (isha != null && isha.day != date.day) {
-        final yesterday = await on(-1);
-        if (_disposed || requestId != _requestId) return;
-        _yesterdayPrayerTimes = yesterday;
-      }
+      _yesterdayPrayerTimes = yesterday;
     }
     switch (result) {
       case Success(:final value):
@@ -1071,6 +1071,39 @@ class PrayerTimesProvider extends ChangeNotifier {
           prayerTimes: times,
           date: date,
         );
+
+  /// The night now running, or the coming one during the day, in the prayer
+  /// place's wall clock. Null until the days around it are known.
+  NightTimes? get night {
+    final date = loadedDate;
+    if (date == null) return null;
+    DateTime? of(PrayerTimesEntity? times, int offset, DailyPrayer prayer) =>
+        _scheduleOf(
+          times,
+          DateTime(date.year, date.month, date.day + offset),
+        )[prayer];
+    final DateTime now = _clock.now();
+    for (final (maghrib, fajr) in [
+      (
+        of(_yesterdayPrayerTimes, -1, DailyPrayer.maghrib),
+        of(_prayerTimes, 0, DailyPrayer.fajr),
+      ),
+      (
+        of(_prayerTimes, 0, DailyPrayer.maghrib),
+        of(_tomorrowPrayerTimes, 1, DailyPrayer.fajr),
+      ),
+    ]) {
+      if (maghrib == null || fajr == null || !fajr.isAfter(now)) continue;
+      if (!fajr.isAfter(maghrib)) return null;
+      final NightTimes night = nightTimes(maghrib: maghrib, fajr: fajr);
+      final String? zone = _prayerTimes?.timezone;
+      return (
+        middle: prayerWallTime(night.middle, zone),
+        lastThird: prayerWallTime(night.lastThird, zone),
+      );
+    }
+    return null;
+  }
 
   /// The next of the five prayers from now: today's, yesterday's Isha where
   /// it comes after midnight, or tomorrow's Fajr after Isha. [wallTime] is

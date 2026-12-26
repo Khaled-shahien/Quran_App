@@ -3,14 +3,6 @@ part of '../home_screen.dart';
 class _PrayerTimeHeader extends StatelessWidget {
   const _PrayerTimeHeader();
 
-  static String _clock(DateTime t) {
-    final period = t.hour >= 12
-        ? appL10n.alarmMenuItemMessage2
-        : appL10n.alarmMenuItemMessage3;
-    final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
-    return '$h:${t.minute.toString().padLeft(2, '0')} $period';
-  }
-
   static String _duration(Duration d) {
     final minutes = d.inMinutes.clamp(0, 24 * 60);
     final h = minutes ~/ 60;
@@ -38,7 +30,9 @@ class _PrayerTimeHeader extends StatelessWidget {
           countdown = l10n.homeTimeLeft(
             context.digits(_duration(next.remaining)),
           );
-          at = l10n.homeAtTime(context.digits(_clock(next.wallTime)));
+          at = l10n.homeAtTime(
+            context.digits(appL10n.prayerClock(next.wallTime)),
+          );
         } else {
           title = provider.needsLocation
               ? l10n.choosePrayerLocation
@@ -76,7 +70,7 @@ class _PrayerTimeHeader extends StatelessWidget {
                         : l10n.homeNextPrayerSemantics(
                             next.name,
                             context.digits(_duration(next.remaining)),
-                            context.digits(_clock(next.wallTime)),
+                            context.digits(appL10n.prayerClock(next.wallTime)),
                           ),
                     excludeSemantics: true,
                     child: SafeArea(

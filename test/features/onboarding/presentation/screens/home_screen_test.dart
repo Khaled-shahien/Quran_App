@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:sakina_app/core/constants/app_links.dart';
 import 'package:sakina_app/features/prayers/domain/prayer_time_adjustments.dart';
 import 'package:sakina_app/features/prayers/domain/prayer_calculation_policy.dart';
 import 'package:flutter/material.dart';
@@ -290,9 +292,21 @@ void main() {
     expect(find.text('قم بدعم التطبيق'), findsNothing);
     expect(find.text('الختمة الحالية'), findsOneWidget);
   });
-  testWidgets('unavailable drawer items show the coming soon message', (
-    tester,
-  ) async {
+  testWidgets('contact, share and rate lead somewhere', (tester) async {
+    final shared = <Object?>[];
+    const share = MethodChannel('dev.fluttercommunity.plus/share');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(share, (
+      call,
+    ) async {
+      shared.add((call.arguments as Map)['text']);
+      return 'done';
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        share,
+        null,
+      ),
+    );
     await tester.pumpWidget(await buildHome());
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.segment));
@@ -300,23 +314,23 @@ void main() {
     final scrollable = find
         .descendant(of: find.byType(Drawer), matching: find.byType(Scrollable))
         .first;
-    const message = 'هذه الميزة ستتوفر قريباً إن شاء الله';
-    for (final title in [
-      'الإتصال بنا',
-      'تابعنا على تويتر',
-      'تابعنا على انستقرام',
-      'انشر التطبيق',
-      'قيم تطبيق سكينة',
-    ]) {
+    Future<void> tapItem(String title) async {
       final item = find.text(title);
       await tester.scrollUntilVisible(item, 200, scrollable: scrollable);
       await tester.pumpAndSettle();
       await tester.tap(item);
-      await tester.pump();
-      expect(find.text(message), findsOneWidget, reason: title);
-      await tester.pumpAndSettle(const Duration(seconds: 5));
-      expect(find.text(message), findsNothing, reason: title);
+      await tester.pumpAndSettle();
     }
+
+    for (final title in ['تواصل معنا', 'قيم تطبيق سكينة']) {
+      await tapItem(title);
+      // Leaving the app is always the user's decision.
+      expect(find.text('رابط خارجي'), findsOneWidget, reason: title);
+      await tester.tap(find.text('إلغاء'));
+      await tester.pumpAndSettle();
+    }
+    await tapItem('انشر التطبيق');
+    expect(shared.single, contains(AppLinks.playStore));
     expect(tester.takeException(), isNull);
   });
 

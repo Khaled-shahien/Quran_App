@@ -497,7 +497,12 @@ void main() {
 
       await provider.fetchTodayForCurrentLocation(calculationMethod: 4);
 
-      expect(repository.dates, [DateTime(2026, 3, 24), DateTime(2026, 3, 25)]);
+      // Before Fajr the night that began yesterday is still running.
+      expect(repository.dates, [
+        DateTime(2026, 3, 24),
+        DateTime(2026, 3, 25),
+        DateTime(2026, 3, 23),
+      ]);
       expect(repository.lastLatitude, closeTo(21.3891, 0.0001));
       expect(repository.lastLongitude, closeTo(39.8579, 0.0001));
       expect(repository.lastCalculationMethod, 4);
@@ -517,6 +522,7 @@ void main() {
       DateTime(2026, 3, 21),
       DateTime(2026, 4, 1),
       DateTime(2026, 4, 2),
+      DateTime(2026, 3, 31), // the night before Fajr
     ]);
   });
 }

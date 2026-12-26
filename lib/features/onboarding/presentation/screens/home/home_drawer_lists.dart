@@ -3,10 +3,6 @@ part of '../home_screen.dart';
 /// Settings and favourites lists shown in the home side menu.
 extension _HomeDrawerLists on _HomeScreenState {
   Widget _buildSettingsList() {
-    void showComingSoon() {
-      _showOverlayMessage(appL10n.homeScreenMessage24);
-    }
-
     final Color iconColor = Theme.of(context).colorScheme.primary;
 
     return ListView(
@@ -134,30 +130,30 @@ extension _HomeDrawerLists on _HomeScreenState {
         _buildMoreMenuItem(
           title: appL10n.homeScreenMessage52,
           leadingIcon: Icon(Icons.mail_outline_rounded, color: iconColor),
-          onTap: showComingSoon,
-        ),
-        _buildMoreMenuItem(
-          title: appL10n.homeScreenMessage54,
-          leadingIcon: Icon(Icons.alternate_email_rounded, color: iconColor),
-          onTap: showComingSoon,
-        ),
-        _buildMoreMenuItem(
-          title: appL10n.homeScreenMessage55,
-          leadingIcon: Icon(Icons.photo_camera_outlined, color: iconColor),
-          onTap: showComingSoon,
+          onTap: () => _openAppLink(AppLinks.support),
         ),
         _buildMoreMenuItem(
           title: appL10n.homeScreenMessage56,
           leadingIcon: Icon(Icons.share_outlined, color: iconColor),
-          onTap: showComingSoon,
+          onTap: () => SharePlus.instance.share(
+            ShareParams(text: appL10n.shareAppText(AppLinks.playStore)),
+          ),
         ),
-        _buildMoreMenuItem(
-          title: appL10n.homeScreenMessage58,
-          leadingIcon: Icon(Icons.thumb_up_alt_outlined, color: iconColor),
-          onTap: showComingSoon,
-        ),
+        if (defaultTargetPlatform == TargetPlatform.android)
+          _buildMoreMenuItem(
+            title: appL10n.homeScreenMessage58,
+            leadingIcon: Icon(Icons.thumb_up_alt_outlined, color: iconColor),
+            onTap: () => _openAppLink(AppLinks.playStore),
+          ),
       ],
     );
+  }
+
+  Future<void> _openAppLink(String url) async {
+    final outcome = await openExternalLinkWithConsent(context, url);
+    if (outcome == ExternalLinkOutcome.failed && mounted) {
+      _showOverlayMessage(appL10n.articleCardMessage1);
+    }
   }
 
   Widget _buildFavoritesList() {

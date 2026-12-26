@@ -183,6 +183,21 @@ void nextPrayerTests() {
       expect(provider.getCurrentAndNextPrayer()['nextTime'], isNot('--:--'));
     });
 
+    // Maghrib 18:00 and Fajr 05:00 in the fake times: eleven hours.
+    test('the night is the one now running until Fajr', () async {
+      expect(provider.night!.middle.day, 5);
+      expect(provider.night!.middle.hour, 23);
+      expect(provider.night!.lastThird.day, 6);
+      expect(provider.night!.lastThird.hour, 1);
+
+      clock.value = DateTime.utc(2026, 11, 5, 23); // 01:00 the next day
+      await provider.fetchTodayForCurrentLocation();
+      expect(provider.night!.lastThird.day, 6);
+
+      clock.value = DateTime.utc(2026, 11, 6, 4); // 06:00, after Fajr
+      expect(provider.night!.lastThird.day, 7);
+    });
+
     test('an Isha after midnight stays next until it comes', () async {
       final late = PrayerTimesProvider(
         repository: _CapturingRepository(isha: '00:24'),

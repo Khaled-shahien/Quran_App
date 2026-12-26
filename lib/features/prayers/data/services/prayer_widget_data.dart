@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -142,7 +143,7 @@ abstract final class PrayerWidgetData {
           ),
         ),
       );
-      await refresh();
+      unawaited(refresh());
     } catch (error) {
       debugPrint('Prayer widget data not written: $error');
     }
@@ -161,10 +162,9 @@ abstract final class PrayerWidgetData {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     try {
       await _channel.invokeMethod<void>('update');
-    } on MissingPluginException {
-      // Background isolate: the widget updates on its own schedule.
-    } on PlatformException {
-      // No widget placed, or the launcher refused; nothing to do.
+    } catch (_) {
+      // No widget placed, the launcher refused, or the background isolate,
+      // where the widget redraws on its own schedule. Nothing to do.
     }
   }
 }
