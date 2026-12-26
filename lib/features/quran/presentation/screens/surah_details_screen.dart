@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:sakina_app/core/accessibility/digit_style.dart';
 import 'package:sakina_app/core/utils/arabic_text.dart';
+import 'package:sakina_app/core/utils/surah_names.dart';
 import 'package:sakina_app/l10n/localization.dart';
 import 'dart:developer' as developer;
 
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +18,7 @@ import '../../domain/entities/surah_entity.dart';
 import '../../domain/services/basmala.dart';
 import '../../domain/services/reader_layout.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/keep_screen_on.dart';
 import '../../../../core/widgets/status_view.dart';
 import '../../../../core/accessibility/app_text_scale.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -124,6 +127,10 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
   bool _isLoading = true;
   String? _error;
 
+  /// The surah after this one, offered at its end. Null inside a wird, and
+  /// after the last surah.
+  ({int number, String name})? _nextSurah;
+
   late PageController _pageController;
   int _currentSurahPage = 0;
 
@@ -131,6 +138,7 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
   double _lineHeight = 1.95;
   bool _showVerseMarkers = true;
   bool _immersiveMode = false;
+  bool _keepScreenOn = true;
   ReaderLayout _layout = ReaderLayout.continuous;
 
   /// The mushaf-page block the scrolling layouts open at. It changes only
@@ -210,6 +218,7 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
     _lineHeight = ReadingPreferences.lineHeight(prefs);
     _showVerseMarkers = prefs.getBool(ReadingPreferences.markersKey) ?? true;
     _layout = ReaderLayout.parse(prefs.get(ReadingPreferences.layoutKey));
+    _keepScreenOn = ReadingPreferences.keepScreenOn(prefs);
   }
 
   /// Optional so the reader also works where no player is provided.
@@ -619,7 +628,21 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
           ], (verses[page.first].verseNumber - 1).clamp(0, 9999)),
       ];
 
+      final Map<String, dynamic>? following = widget.rangeFromUnit != null
+          ? null
+          : quran
+                .where((item) => item['number'] == widget.surahNumber + 1)
+                .firstOrNull;
+
       setState(() {
+        _nextSurah = following == null
+            ? null
+            : (
+                number: widget.surahNumber + 1,
+                name: AppLanguage.code == 'ar'
+                    ? surahNameAr(widget.surahNumber + 1) ?? ''
+                    : following['englishName']?.toString() ?? '',
+              );
         _surahPages = paginatedVerses;
         _isLoading = false;
       });
@@ -654,7 +677,7 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
     final Color pageBorder = theme.colorScheme.outlineVariant;
     final bool paged = _layout == ReaderLayout.pages;
 
-    return Scaffold(
+    final Widget page = Scaffold(
       backgroundColor: paperColor,
       appBar: _immersiveMode ? null : _buildAppBar(theme),
       body: SafeArea(
@@ -670,11 +693,26 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
                 color: SakinaDecor.of(context).accent,
               ),
             Expanded(child: _buildBodyContent(textColor: textColor)),
-            if (!_immersiveMode && paged && _surahPages.length > 1)
+            if (!_immersiveMode &&
+                paged &&
+                (_surahPages.length > 1 || _nextSurah != null))
               _buildBottomNavigation(theme, pageSurface, pageBorder),
           ],
         ),
       ),
+    );
+    return KeepScreenOn(enabled: _keepScreenOn, child: page);
+  }
+
+  /// Opens the next surah at its first verse, in place of this one, so that
+  /// going back returns to where reading was opened from.
+  void _openNextSurah() {
+    final next = _nextSurah;
+    if (next == null) return;
+    playFeedback(context, FeedbackEvent.selection);
+    context.pushReplacement(
+      '/quran/surah/${next.number}',
+      extra: <String, dynamic>{'initialAyahNumber': 1},
     );
   }
 
@@ -892,6 +930,25 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
+                    if (KeepScreenOn.isSupported)
+                      SwitchListTile(
+                        key: const Key('reader-keep-screen-on'),
+                        value: _keepScreenOn,
+                        onChanged: (value) {
+                          setState(() => _keepScreenOn = value);
+                          _prefs?.setBool(
+                            ReadingPreferences.keepScreenOnKey,
+                            value,
+                          );
+                          setLocalState(() {});
+                        },
+                        title: Text(
+                          l10nOf(context).readerKeepScreenOn,
+                          textAlign: TextAlign.start,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(l10nOf(context).readerKeepScreenOnHint),
+                      ),
                     SwitchListTile(
                       value: _immersiveMode,
                       onChanged: (value) {

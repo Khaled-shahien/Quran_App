@@ -1349,12 +1349,6 @@ abstract class AppLocalizations {
   /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
   ///
   /// In ar, this message translates to:
-  /// **'هذه الميزة ستتوفر قريباً إن شاء الله'**
-  String get homeScreenMessage24;
-
-  /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
-  ///
-  /// In ar, this message translates to:
   /// **'الخصوصية ومصادر المحتوى'**
   String get homeScreenMessage25;
 
@@ -1517,26 +1511,8 @@ abstract class AppLocalizations {
   /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
   ///
   /// In ar, this message translates to:
-  /// **'الإتصال بنا'**
+  /// **'تواصل معنا'**
   String get homeScreenMessage52;
-
-  /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
-  ///
-  /// In ar, this message translates to:
-  /// **'mailto:contact@quranapp.com?subject=تطبيق سكينة - تواصل'**
-  String get homeScreenMessage53;
-
-  /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
-  ///
-  /// In ar, this message translates to:
-  /// **'تابعنا على تويتر'**
-  String get homeScreenMessage54;
-
-  /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
-  ///
-  /// In ar, this message translates to:
-  /// **'تابعنا على انستقرام'**
-  String get homeScreenMessage55;
 
   /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
   ///
@@ -7593,6 +7569,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{latitude}° (لا تشرق الشمس أو لا تغرب عندك هذه الأيام، فنستخدم أقرب مكان فيه شروق وغروب)'**
   String prayerExplainPolarValue(String latitude);
+
+  /// No description provided for @readerSurahEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهاية السورة'**
+  String get readerSurahEnd;
+
+  /// No description provided for @readerNextSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة التالية: {name}'**
+  String readerNextSurah(String name);
+
+  /// No description provided for @readerKeepScreenOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبقاء الشاشة مضاءة'**
+  String get readerKeepScreenOn;
+
+  /// No description provided for @readerKeepScreenOnHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أثناء القراءة، وحتى عشر دقائق بلا لمس الشاشة.'**
+  String get readerKeepScreenOnHint;
+
+  /// No description provided for @nightTimesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الليل من المغرب إلى الفجر'**
+  String get nightTimesTitle;
+
+  /// No description provided for @nightMiddle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتصف الليل'**
+  String get nightMiddle;
+
+  /// No description provided for @nightLastThird.
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية الثلث الأخير'**
+  String get nightLastThird;
+
+  /// No description provided for @shareAppText.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق سكينة: القرآن الكريم والأذكار ومواقيت الصلاة\n{link}'**
+  String shareAppText(String link);
 }
 
 class _AppLocalizationsDelegate

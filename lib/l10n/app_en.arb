@@ -208,7 +208,6 @@
   "homeScreenMessage21": "The saved bookmark could not be opened",
   "homeScreenMessage22": "The surah of the bookmark was not found",
   "homeScreenMessage23": "Something went wrong opening the bookmark",
-  "homeScreenMessage24": "This feature is coming soon, God willing",
   "homeScreenMessage25": "Privacy and content sources",
   "homeScreenMessage26": "Bookmark",
   "homeScreenMessage27": "Library",
@@ -237,9 +236,6 @@
   "homeScreenMessage50": "Language settings",
   "homeScreenMessage51": "Choose the app''s language in Settings.",
   "homeScreenMessage52": "Contact us",
-  "homeScreenMessage53": "mailto:contact@quranapp.com?subject=Sakina - contact",
-  "homeScreenMessage54": "Follow us on Twitter",
-  "homeScreenMessage55": "Follow us on Instagram",
   "homeScreenMessage56": "Share the app",
   "homeScreenMessage57": "Sakina - a complete Islamic app. Get it now!\n(app link coming soon)",
   "homeScreenMessage58": "Rate Sakina",
@@ -1329,5 +1325,27 @@
   },
   "@fajrWakeUntilSunrise": {
     "description": "%s is replaced on the alarm screen with the minutes."
+  },
+  "readerSurahEnd": "End of the surah",
+  "readerNextSurah": "Next surah: {name}",
+  "@readerNextSurah": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readerKeepScreenOn": "Keep the screen on",
+  "readerKeepScreenOnHint": "While reading, and for up to ten minutes without a touch.",
+  "nightTimesTitle": "The night, from Maghrib to Fajr",
+  "nightMiddle": "Midnight",
+  "nightLastThird": "Last third begins",
+  "shareAppText": "Sakina: the Quran, adhkar and prayer times\n{link}",
+  "@shareAppText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -69,12 +69,29 @@ extension _SurahReaderPage on _SurahDetailsScreenState {
       anchor: _anchor,
       padding: _readingPadding,
       onTopItemChanged: _onPageChanged,
-      itemBuilder: (context, index) => _buildPageBlock(
-        _surahPages[index],
-        style,
-        // The last block needs no marker below it.
-        pageMarker: index < _surahPages.length - 1,
-      ),
+      itemBuilder: (context, index) {
+        final bool last = index == _surahPages.length - 1;
+        final Widget block = _buildPageBlock(
+          _surahPages[index],
+          style,
+          // The last block needs no marker below it.
+          pageMarker: !last,
+        );
+        return last ? _withSurahEnd(block) : block;
+      },
+    );
+  }
+
+  /// [block], the last of the surah, followed by the way to the next one.
+  Widget _withSurahEnd(Widget block) {
+    final next = _nextSurah;
+    if (next == null) return block;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        block,
+        _SurahEnd(nextName: next.name, onNext: _openNextSurah),
+      ],
     );
   }
 
@@ -238,7 +255,7 @@ extension _SurahReaderPage on _SurahDetailsScreenState {
           surah: verse.surahNumber,
           ayah: verse.verseNumber,
         ));
-        return Column(
+        final Widget row = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ..._headersFor(verse, style),
@@ -260,6 +277,7 @@ extension _SurahReaderPage on _SurahDetailsScreenState {
               ),
           ],
         );
+        return index == verses.length - 1 ? _withSurahEnd(row) : row;
       },
     );
   }

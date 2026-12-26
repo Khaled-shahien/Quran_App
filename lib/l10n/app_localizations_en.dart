@@ -710,9 +710,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeScreenMessage23 => 'Something went wrong opening the bookmark';
 
   @override
-  String get homeScreenMessage24 => 'This feature is coming soon, God willing';
-
-  @override
   String get homeScreenMessage25 => 'Privacy and content sources';
 
   @override
@@ -795,16 +792,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeScreenMessage52 => 'Contact us';
-
-  @override
-  String get homeScreenMessage53 =>
-      'mailto:contact@quranapp.com?subject=Sakina - contact';
-
-  @override
-  String get homeScreenMessage54 => 'Follow us on Twitter';
-
-  @override
-  String get homeScreenMessage55 => 'Follow us on Instagram';
 
   @override
   String get homeScreenMessage56 => 'Share the app';
@@ -4344,5 +4331,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String prayerExplainPolarValue(String latitude) {
     return '$latitude° (the sun does not rise or set at your place these days, so the nearest place where it does is used)';
+  }
+
+  @override
+  String get readerSurahEnd => 'End of the surah';
+
+  @override
+  String readerNextSurah(String name) {
+    return 'Next surah: $name';
+  }
+
+  @override
+  String get readerKeepScreenOn => 'Keep the screen on';
+
+  @override
+  String get readerKeepScreenOnHint =>
+      'While reading, and for up to ten minutes without a touch.';
+
+  @override
+  String get nightTimesTitle => 'The night, from Maghrib to Fajr';
+
+  @override
+  String get nightMiddle => 'Midnight';
+
+  @override
+  String get nightLastThird => 'Last third begins';
+
+  @override
+  String shareAppText(String link) {
+    return 'Sakina: the Quran, adhkar and prayer times\n$link';
   }
 }

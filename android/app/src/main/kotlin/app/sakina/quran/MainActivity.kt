@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.WindowManager
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -18,6 +19,7 @@ class MainActivity : AudioServiceActivity() {
     private var qiblaChannel: EventChannel? = null
     private var permissionsChannel: MethodChannel? = null
     private var widgetChannel: MethodChannel? = null
+    private var screenChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -47,6 +49,19 @@ class MainActivity : AudioServiceActivity() {
         widgetChannel?.setMethodCallHandler { call, result ->
             if (call.method == "update") {
                 PrayerTimesWidget.updateAll(applicationContext)
+                result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
+        screenChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sakina/screen")
+        screenChannel?.setMethodCallHandler { call, result ->
+            if (call.method == "keepOn") {
+                if (call.arguments == true) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
                 result.success(null)
             } else {
                 result.notImplemented()
@@ -98,6 +113,8 @@ class MainActivity : AudioServiceActivity() {
         permissionsChannel = null
         widgetChannel?.setMethodCallHandler(null)
         widgetChannel = null
+        screenChannel?.setMethodCallHandler(null)
+        screenChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

@@ -56,7 +56,7 @@ class UserDataBackup {
     'theme_mode', 'app_design', 'ui_text_size', 'digit_style',
     'hijri_offset_days', 'feedback_haptics_enabled', 'feedback_sounds_enabled',
     'reading_font_size', 'reading_line_height', 'reading_verse_markers',
-    'reading_layout', 'reading_night_mode',
+    'reading_layout', 'reading_night_mode', 'reading_keep_screen_on',
     // Quran, khatma, tasbih, favourites
     'bookmark_v2', 'active_khatma_plan', 'saved_wird_position',
     'completed_khatmas',

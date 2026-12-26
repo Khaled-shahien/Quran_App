@@ -698,9 +698,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeScreenMessage23 => 'حدث خطأ أثناء فتح الفاصل';
 
   @override
-  String get homeScreenMessage24 => 'هذه الميزة ستتوفر قريباً إن شاء الله';
-
-  @override
   String get homeScreenMessage25 => 'الخصوصية ومصادر المحتوى';
 
   @override
@@ -783,17 +780,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'اللغة الحالية للتطبيق هي العربية. سيتم دعم لغات إضافية لاحقاً بإذن الله.';
 
   @override
-  String get homeScreenMessage52 => 'الإتصال بنا';
-
-  @override
-  String get homeScreenMessage53 =>
-      'mailto:contact@quranapp.com?subject=تطبيق سكينة - تواصل';
-
-  @override
-  String get homeScreenMessage54 => 'تابعنا على تويتر';
-
-  @override
-  String get homeScreenMessage55 => 'تابعنا على انستقرام';
+  String get homeScreenMessage52 => 'تواصل معنا';
 
   @override
   String get homeScreenMessage56 => 'انشر التطبيق';
@@ -4324,5 +4311,34 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String prayerExplainPolarValue(String latitude) {
     return '$latitude° (لا تشرق الشمس أو لا تغرب عندك هذه الأيام، فنستخدم أقرب مكان فيه شروق وغروب)';
+  }
+
+  @override
+  String get readerSurahEnd => 'نهاية السورة';
+
+  @override
+  String readerNextSurah(String name) {
+    return 'السورة التالية: $name';
+  }
+
+  @override
+  String get readerKeepScreenOn => 'إبقاء الشاشة مضاءة';
+
+  @override
+  String get readerKeepScreenOnHint =>
+      'أثناء القراءة، وحتى عشر دقائق بلا لمس الشاشة.';
+
+  @override
+  String get nightTimesTitle => 'الليل من المغرب إلى الفجر';
+
+  @override
+  String get nightMiddle => 'منتصف الليل';
+
+  @override
+  String get nightLastThird => 'بداية الثلث الأخير';
+
+  @override
+  String shareAppText(String link) {
+    return 'تطبيق سكينة: القرآن الكريم والأذكار ومواقيت الصلاة\n$link';
   }
 }

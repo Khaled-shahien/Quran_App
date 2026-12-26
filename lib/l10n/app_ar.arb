@@ -943,10 +943,6 @@
   "@homeScreenMessage23": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
-  "homeScreenMessage24": "هذه الميزة ستتوفر قريباً إن شاء الله",
-  "@homeScreenMessage24": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
   "homeScreenMessage25": "الخصوصية ومصادر المحتوى",
   "@homeScreenMessage25": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
@@ -1055,20 +1051,8 @@
   "@homeScreenMessage51": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
-  "homeScreenMessage52": "الإتصال بنا",
+  "homeScreenMessage52": "تواصل معنا",
   "@homeScreenMessage52": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage53": "mailto:contact@quranapp.com?subject=تطبيق سكينة - تواصل",
-  "@homeScreenMessage53": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage54": "تابعنا على تويتر",
-  "@homeScreenMessage54": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage55": "تابعنا على انستقرام",
-  "@homeScreenMessage55": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
   "homeScreenMessage56": "انشر التطبيق",
@@ -5038,6 +5022,28 @@
   "@prayerExplainPolarValue": {
     "placeholders": {
       "latitude": {
+        "type": "String"
+      }
+    }
+  },
+  "readerSurahEnd": "نهاية السورة",
+  "readerNextSurah": "السورة التالية: {name}",
+  "@readerNextSurah": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readerKeepScreenOn": "إبقاء الشاشة مضاءة",
+  "readerKeepScreenOnHint": "أثناء القراءة، وحتى عشر دقائق بلا لمس الشاشة.",
+  "nightTimesTitle": "الليل من المغرب إلى الفجر",
+  "nightMiddle": "منتصف الليل",
+  "nightLastThird": "بداية الثلث الأخير",
+  "shareAppText": "تطبيق سكينة: القرآن الكريم والأذكار ومواقيت الصلاة\n{link}",
+  "@shareAppText": {
+    "placeholders": {
+      "link": {
         "type": "String"
       }
     }

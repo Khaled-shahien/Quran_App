@@ -15,6 +15,11 @@ class ReadingPreferences {
   /// continuous | pages | verses; see `ReaderLayout`.
   static const layoutKey = 'reading_layout';
 
+  static const keepScreenOnKey = 'reading_keep_screen_on';
+
+  static bool keepScreenOn(SharedPreferences prefs) =>
+      prefs.getBool(keepScreenOnKey) ?? true;
+
   static double fontSize(SharedPreferences prefs) =>
       (prefs.getDouble(fontKey) ?? 28).clamp(22, 38);
   static double lineHeight(SharedPreferences prefs) =>
