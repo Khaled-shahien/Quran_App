@@ -8,6 +8,8 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/geometric_pattern.dart';
 import '../../../../core/widgets/pressable.dart';
+import 'package:sakina_app/features/duas/domain/azkar_category.dart';
+import '../azkar_categories.dart';
 
 /// The adhkar categories: morning and evening first, then the rest.
 class AzkarScreen extends StatelessWidget {
@@ -16,15 +18,11 @@ class AzkarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = l10nOf(context);
-    final categories = <(String, IconData)>[
-      (l10n.azkarScreenMessage3, Icons.nights_stay_outlined),
-      (l10n.azkarScreenMessage4, Icons.accessibility_new_rounded),
-      (l10n.azkarScreenMessage5, Icons.wb_twilight_rounded),
-      (l10n.azkarScreenMessage6, Icons.mosque_outlined),
-      (l10n.azkarScreenMessage7, Icons.star_outline_rounded),
-      (l10n.azkarScreenMessage8, Icons.menu_book_outlined),
-      (l10n.azkarScreenMessage9, Icons.flight_takeoff_rounded),
-      (l10n.azkarScreenMessage10, Icons.back_hand_outlined),
+    final categories = [
+      for (final category in AzkarCategory.values)
+        if (category != AzkarCategory.morning &&
+            category != AzkarCategory.evening)
+          category,
     ];
     final textScale = MediaQuery.textScalerOf(context).scale(1);
 
@@ -45,15 +43,13 @@ class AzkarScreen extends StatelessWidget {
                 ),
                 sliver: SliverList.list(
                   children: [
-                    _FeaturedCategory(
-                      title: l10n.azkarScreenMessage1,
-                      icon: Icons.wb_sunny_outlined,
+                    const _FeaturedCategory(
+                      category: AzkarCategory.morning,
                       night: false,
                     ),
                     const SizedBox(height: AppSpacing.ms),
-                    _FeaturedCategory(
-                      title: l10n.azkarScreenMessage2,
-                      icon: Icons.nightlight_outlined,
+                    const _FeaturedCategory(
+                      category: AzkarCategory.evening,
                       night: true,
                     ),
                     const SizedBox(height: AppSpacing.ms),
@@ -62,7 +58,7 @@ class AzkarScreen extends StatelessWidget {
                         leading: const Icon(Icons.shield_moon_outlined),
                         title: Text(l10n.hisnTitle),
                         subtitle: Text(l10n.hisnEntrySubtitle),
-                        trailing: const Icon(Icons.chevron_left_rounded),
+                        trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => context.push('/duas/hisn'),
                       ),
                     ),
@@ -84,10 +80,8 @@ class AzkarScreen extends StatelessWidget {
                     mainAxisExtent: 72 + 44 * textScale,
                   ),
                   itemCount: categories.length,
-                  itemBuilder: (context, index) => _CategoryCard(
-                    title: categories[index].$1,
-                    icon: categories[index].$2,
-                  ),
+                  itemBuilder: (context, index) =>
+                      _CategoryCard(category: categories[index]),
                 ),
               ),
             ],
@@ -98,20 +92,15 @@ class AzkarScreen extends StatelessWidget {
   }
 }
 
-void _open(BuildContext context, String title) {
-  context.push('/azkar/details', extra: {'categoryName': title});
+void _open(BuildContext context, AzkarCategory category) {
+  context.push('/azkar/details', extra: {'categoryName': category.key});
 }
 
 /// Morning and evening adhkar: the two most used, shown large.
 class _FeaturedCategory extends StatelessWidget {
-  const _FeaturedCategory({
-    required this.title,
-    required this.icon,
-    required this.night,
-  });
+  const _FeaturedCategory({required this.category, required this.night});
 
-  final String title;
-  final IconData icon;
+  final AzkarCategory category;
 
   /// Evening uses the deeper feature colour; morning the lighter gradient.
   final bool night;
@@ -121,6 +110,7 @@ class _FeaturedCategory extends StatelessWidget {
     final decor = SakinaDecor.of(context);
     final theme = Theme.of(context);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final title = category.title(l10nOf(context));
 
     return ClipRRect(
       borderRadius: AppRadius.hero,
@@ -144,7 +134,7 @@ class _FeaturedCategory extends StatelessWidget {
               ),
             ),
             Pressable(
-              onTap: () => _open(context, title),
+              onTap: () => _open(context, category),
               borderRadius: AppRadius.hero,
               semanticLabel: l10nOf(context).azkarScreenMessage11(title),
               child: ConstrainedBox(
@@ -164,7 +154,11 @@ class _FeaturedCategory extends StatelessWidget {
                           color: decor.onFeature.withValues(alpha: 0.14),
                           borderRadius: AppRadius.card,
                         ),
-                        child: Icon(icon, size: 28, color: decor.onFeature),
+                        child: Icon(
+                          category.icon,
+                          size: 28,
+                          color: decor.onFeature,
+                        ),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -194,19 +188,19 @@ class _FeaturedCategory extends StatelessWidget {
 }
 
 class _CategoryCard extends StatelessWidget {
-  const _CategoryCard({required this.title, required this.icon});
+  const _CategoryCard({required this.category});
 
-  final String title;
-  final IconData icon;
+  final AzkarCategory category;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final title = category.title(l10nOf(context));
 
     return Pressable(
-      onTap: () => _open(context, title),
+      onTap: () => _open(context, category),
       color: scheme.secondary,
       semanticLabel: l10nOf(context).azkarScreenMessage11(title),
       child: Padding(
@@ -222,7 +216,7 @@ class _CategoryCard extends StatelessWidget {
                 color: scheme.surface,
                 borderRadius: AppRadius.controls,
               ),
-              child: Icon(icon, size: 24, color: scheme.primary),
+              child: Icon(category.icon, size: 24, color: scheme.primary),
             ),
             const Spacer(),
             Text(

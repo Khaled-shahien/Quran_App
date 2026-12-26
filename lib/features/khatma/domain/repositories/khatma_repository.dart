@@ -1,5 +1,6 @@
 import 'package:sakina_app/core/result/result.dart';
 
+import '../models/completed_khatma.dart';
 import '../models/khatma_model.dart';
 import '../models/wird_reading_position.dart';
 
@@ -14,4 +15,8 @@ abstract interface class KhatmaRepository {
   Result<WirdReadingPosition?> getSavedWirdPosition();
   Future<Result<void>> saveWirdPosition(WirdReadingPosition position);
   Future<Result<void>> clearWirdPosition();
+
+  /// Khatmas read to the end, the latest first.
+  Result<List<CompletedKhatma>> getCompletedKhatmas();
+  Future<Result<void>> saveCompletedKhatmas(List<CompletedKhatma> khatmas);
 }

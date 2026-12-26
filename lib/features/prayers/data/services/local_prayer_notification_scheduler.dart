@@ -89,18 +89,6 @@ class LocalPrayerNotificationScheduler implements PrayerNotificationScheduler {
     required DateTime date,
   }) async {
     await _claim();
-    final bool notificationsEnabled =
-        _prefs.getBool(prayerNotificationsEnabledPreferenceKey) ?? true;
-
-    if (!notificationsEnabled) {
-      await _notificationGateway.cancelAllPrayerNotifications();
-      developer.log(
-        'Prayer notifications disabled by user preference',
-        name: 'sakina_app.prayer_notifications',
-      );
-      return;
-    }
-
     final Map<DailyPrayer, DateTime> schedule = buildPrayerSchedule(
       prayerTimes: prayerTimes,
       date: date,
@@ -117,19 +105,27 @@ class LocalPrayerNotificationScheduler implements PrayerNotificationScheduler {
     }
 
     // Read on every schedule so background reschedules use current choices.
+    // With prayer alerts off the day is still planned: adhkar reminders
+    // after Fajr and Asr, wird parts and the Fajr alarm have switches of
+    // their own.
     await _notificationGateway.scheduleAllPrayersForDate(
       prayerTimes: schedule,
-      settings: AdhanSettingsStore(_prefs).read(),
-      sunrise: _parsePrayerTime(
-        prayerTimes.sunrise,
-        date,
-        prayerTimes.timezone,
+      settings: AdhanSettingsStore(_prefs).read().copyWith(
+        muted:
+            !(_prefs.getBool(prayerNotificationsEnabledPreferenceKey) ?? true),
       ),
+      sunrise: _instantOf(prayerTimes.sunrise, date, prayerTimes, true),
     );
     await _onScheduled?.call();
   }
 
-  /// Parses a day's API timings without mutating pending notifications.
+  /// The instants of one day's five prayers.
+  ///
+  /// The entity holds wall-clock times only. Noon always falls on [date],
+  /// so a Maghrib or Isha that reads earlier than Dhuhr is after midnight
+  /// (Isha in June in northern Spain, both in Reykjavik) and belongs to the
+  /// next calendar day. A Fajr or sunrise that reads later is before
+  /// midnight (June in Vorkuta, on Moscow time) and belongs to the last.
   static Map<DailyPrayer, DateTime> buildPrayerSchedule({
     required PrayerTimesEntity prayerTimes,
     required DateTime date,
@@ -137,10 +133,11 @@ class LocalPrayerNotificationScheduler implements PrayerNotificationScheduler {
     final Map<DailyPrayer, DateTime> schedule = <DailyPrayer, DateTime>{};
 
     void addPrayer(DailyPrayer prayer, String? rawTime) {
-      final DateTime? parsed = _parsePrayerTime(
+      final DateTime? parsed = _instantOf(
         rawTime,
         date,
-        prayerTimes.timezone,
+        prayerTimes,
+        prayer == DailyPrayer.fajr,
       );
       if (parsed == null) {
         developer.log(
@@ -160,6 +157,26 @@ class LocalPrayerNotificationScheduler implements PrayerNotificationScheduler {
     addPrayer(DailyPrayer.isha, prayerTimes.isha);
 
     return schedule;
+  }
+
+  /// [rawTime] on the day whose Dhuhr falls on [date]: before that Dhuhr in
+  /// the [morning], after it otherwise.
+  static DateTime? _instantOf(
+    String? rawTime,
+    DateTime date,
+    PrayerTimesEntity times,
+    bool morning,
+  ) {
+    DateTime? on(int offset) => _parsePrayerTime(
+      rawTime,
+      DateTime(date.year, date.month, date.day + offset),
+      times.timezone,
+    );
+    final DateTime? noon = _parsePrayerTime(times.dhuhr, date, times.timezone);
+    final DateTime? parsed = on(0);
+    if (noon == null || parsed == null) return parsed;
+    if (morning) return parsed.isAfter(noon) ? on(-1) : parsed;
+    return parsed.isBefore(noon) ? on(1) : parsed;
   }
 
   static DateTime? _parsePrayerTime(

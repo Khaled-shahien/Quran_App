@@ -2,6 +2,7 @@ import 'package:sakina_app/l10n/localization.dart';
 import 'dart:math' as math;
 
 import 'package:json_annotation/json_annotation.dart';
+import 'package:sakina_app/features/quran/domain/services/quran_divisions.dart';
 
 part 'khatma_model.g.dart';
 
@@ -39,6 +40,16 @@ extension KhatmaTrackingUnitX on KhatmaTrackingUnit {
       case KhatmaTrackingUnit.juz:
         return 30;
     }
+  }
+
+  /// The first unit of [juz].
+  int firstUnitOfJuz(int juz) {
+    final int number = juz.clamp(1, 30);
+    return switch (this) {
+      KhatmaTrackingUnit.page => juzStartPages[number - 1],
+      KhatmaTrackingUnit.hizb => (number - 1) * 2 + 1,
+      KhatmaTrackingUnit.juz => number,
+    };
   }
 
   static KhatmaTrackingUnit fromStorage(String? value) {
@@ -97,18 +108,6 @@ class KhatmaDailyLog {
   Map<String, dynamic> toJson() => _$KhatmaDailyLogToJson(this);
 }
 
-class KhatmaReportSummary {
-  final double readUnits;
-  final double remainingUnits;
-  final double progress;
-
-  const KhatmaReportSummary({
-    required this.readUnits,
-    required this.remainingUnits,
-    required this.progress,
-  });
-}
-
 @JsonSerializable(fieldRename: FieldRename.snake)
 class KhatmaCompletedWird {
   @JsonKey(fromJson: KhatmaModel.parseInt, defaultValue: 1)
@@ -146,6 +145,11 @@ class KhatmaModel {
 
   @JsonKey(fromJson: parseInt, defaultValue: 1)
   final int startJuz;
+
+  /// The first unit to read. Null in plans saved before it was stored; those
+  /// keep the page they were started with (see [startUnitIndex]).
+  @JsonKey(fromJson: parseNullableInt)
+  final int? startUnit;
 
   @JsonKey(fromJson: parseDateTime, toJson: dateToJson)
   final DateTime startDate;
@@ -200,6 +204,7 @@ class KhatmaModel {
     required this.reminderHour,
     required this.reminderMinute,
     this.isCompleted = false,
+    this.startUnit,
     this.nextSurahNumber,
     this.nextAyahNumber,
     this.nextPageNumber,
@@ -227,6 +232,7 @@ class KhatmaModel {
     String? id,
     String? startMode,
     int? startJuz,
+    int? startUnit,
     DateTime? startDate,
     KhatmaTrackingUnit? trackingUnit,
     KhatmaGoalType? goalType,
@@ -246,6 +252,7 @@ class KhatmaModel {
       id: id ?? this.id,
       startMode: startMode ?? this.startMode,
       startJuz: startJuz ?? this.startJuz,
+      startUnit: startUnit ?? this.startUnit,
       startDate: startDate ?? this.startDate,
       trackingUnit: trackingUnit ?? this.trackingUnit,
       goalType: goalType ?? this.goalType,
@@ -266,6 +273,11 @@ class KhatmaModel {
   int get totalUnits => trackingUnit.totalUnits;
 
   int get startUnitIndex {
+    final int? stored = startUnit;
+    if (stored != null) return stored.clamp(1, totalUnits);
+    // The rule older plans were counted with. It is up to two pages off, but
+    // their progress was recorded from it, so correcting it here would skip
+    // or repeat pages in a khatma already under way.
     final int clampedJuz = startJuz.clamp(1, 30);
     switch (trackingUnit) {
       case KhatmaTrackingUnit.page:
@@ -310,7 +322,7 @@ class KhatmaModel {
       case KhatmaTrackingUnit.hizb:
         return ((currentUnitIndex - 1) ~/ 2) + 1;
       case KhatmaTrackingUnit.page:
-        return ((currentUnitIndex - 1) ~/ 20) + 1;
+        return juzOfPage(currentUnitIndex);
     }
   }
 
@@ -325,34 +337,82 @@ class KhatmaModel {
       return dailyTargetUnits;
     }
 
-    final DateTime now = DateTime.now();
-    final int daysPassed =
-        DateTime(now.year, now.month, now.day)
-            .difference(
-              DateTime(startDate.year, startDate.month, startDate.day),
-            )
-            .inDays +
-        1;
-
-    final int daysLeft = math.max(1, plannedDurationDays - (daysPassed - 1));
-    return remainingUnits / daysLeft;
+    return remainingUnits / daysToCome;
   }
 
-  double get expectedCompletedUnitsToday {
+  /// Whole calendar days since the khatma started, counted in UTC: a day the
+  /// clocks change on is an hour short and would not count otherwise.
+  int get daysSinceStart {
     final DateTime now = DateTime.now();
-    final int daysPassed =
-        DateTime(now.year, now.month, now.day)
-            .difference(
-              DateTime(startDate.year, startDate.month, startDate.day),
-            )
-            .inDays +
-        1;
-    final int elapsed = daysPassed.clamp(0, durationDays);
-    return math.min(plannedUnits.toDouble(), elapsed * dailyTargetUnits);
+    return DateTime.utc(now.year, now.month, now.day)
+        .difference(
+          DateTime.utc(startDate.year, startDate.month, startDate.day),
+        )
+        .inDays;
   }
 
-  bool get isBehindSchedule =>
-      completedUnits + 0.001 < expectedCompletedUnitsToday;
+  /// Days left of a plan by duration, today included.
+  int get daysLeft => math.max(1, plannedDurationDays - daysSinceStart);
+
+  /// Days left for the wirds still to come: from today, or from tomorrow once
+  /// [isTodayRead]. What the card, the reminder and the plan sheet ask for is
+  /// counted from it, so they agree with [wirdsAhead].
+  int get daysToCome => math.max(1, daysLeft - (isTodayRead ? 1 : 0));
+
+  /// Days a plan takes when the day's wird is always read in whole units.
+  static int daysToFinish({
+    required int units,
+    required KhatmaGoalType goalType,
+    required int durationDays,
+    required double dailyTarget,
+  }) => goalType == KhatmaGoalType.byDuration
+      ? math.max(1, math.min(units, durationDays))
+      : math.max(1, (units / dailyTarget.ceil()).ceil());
+
+  /// Wirds still to read with the plan as it is now, whatever was read under
+  /// an earlier one.
+  int get wirdsLeft => isCompleted
+      ? 0
+      : daysToFinish(
+          units: remainingUnits.ceil(),
+          goalType: goalType,
+          durationDays: daysToCome,
+          dailyTarget: dailyTargetUnits,
+        );
+
+  /// Whether a wird was finished today, so the next one is tomorrow's.
+  bool get isTodayRead {
+    final DateTime? at = lastCompletedWird?.completedAt;
+    final DateTime now = DateTime.now();
+    return at != null &&
+        at.year == now.year &&
+        at.month == now.month &&
+        at.day == now.day;
+  }
+
+  /// The units of each wird still to read, one a day. The first is today's,
+  /// or tomorrow's once [isTodayRead].
+  List<({int fromUnit, int toUnit})> get wirdsAhead {
+    if (remainingUnits <= 0) return const [];
+    final List<({int fromUnit, int toUnit})> ahead = [];
+    var from = currentUnitIndex;
+    for (var days = wirdsLeft; days > 0 && from <= totalUnits; days--) {
+      final int units = goalType == KhatmaGoalType.byDuration
+          ? ((totalUnits - from + 1) / days).ceil()
+          : dailyTargetUnits.ceil();
+      final int to = math.min(from + units - 1, totalUnits);
+      ahead.add((fromUnit: from, toUnit: to));
+      from = to + 1;
+    }
+    return ahead;
+  }
+
+  /// When the last wird was read; null while the khatma is under way.
+  DateTime? get finishedOn =>
+      isCompleted ? lastCompletedWird?.completedAt : null;
+
+  /// Whole units in today's wird.
+  int get todayUnits => todayToUnit - todayFromUnit + 1;
 
   int get todayFromUnit => currentUnitIndex;
 
@@ -360,32 +420,6 @@ class KhatmaModel {
     if (remainingUnits <= 0) return currentUnitIndex;
     final int target = recommendedDailyTarget.ceil();
     return (currentUnitIndex + target - 1).clamp(currentUnitIndex, totalUnits);
-  }
-
-  KhatmaReportSummary summaryForDays(int days) {
-    final DateTime now = DateTime.now();
-    final DateTime startWindow = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    ).subtract(Duration(days: days - 1));
-    double readInWindow = 0;
-    for (final log in dailyLogs) {
-      final DateTime dateOnly = DateTime(
-        log.date.year,
-        log.date.month,
-        log.date.day,
-      );
-      if (!dateOnly.isBefore(startWindow)) {
-        readInWindow += log.unitsRead;
-      }
-    }
-
-    return KhatmaReportSummary(
-      readUnits: readInWindow,
-      remainingUnits: remainingUnits,
-      progress: progress,
-    );
   }
 
   KhatmaCompletedWird? get lastCompletedWird {
@@ -463,6 +497,7 @@ class KhatmaModel {
           readValue('start_mode', 'startMode')?.toString() ??
           appL10n.appRouterMessage4,
       'start_juz': (readValue('start_juz', 'startJuz') as num?)?.toInt() ?? 1,
+      'start_unit': json['start_unit'],
       'start_date': parseDateTime(
         readValue('start_date', 'startDate'),
       ).toIso8601String(),

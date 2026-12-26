@@ -7,6 +7,7 @@ import 'package:sakina_app/core/theme/app_spacing.dart';
 import 'package:sakina_app/l10n/localization.dart';
 
 import '../providers/recitation_controller.dart';
+import '../recitation_labels.dart';
 
 /// Audio-first listening for blind and low-vision users: one large area
 /// that says where playback is (announced as it changes), swipes or
@@ -25,11 +26,16 @@ class RecitationListenScreen extends StatelessWidget {
     final bool busy =
         c.status == RecitationStatus.loading ||
         c.status == RecitationStatus.buffering;
+    final bool failed = c.status == RecitationStatus.error;
     final String where = surah == null
         ? l10n.listenModeNothing
-        : context.digits(
-            l10n.listenModeNowPlaying(c.surahName(surah), '${ayah ?? 1}'),
-          );
+        : [
+            context.digits(
+              l10n.listenModeNowPlaying(c.surahName(surah), '${ayah ?? 1}'),
+            ),
+            // Said here too: the small player below is easy to miss.
+            if (failed) l10n.recitationFailure(c.failure),
+          ].join('\n');
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.listenModeTitle)),
@@ -161,6 +167,7 @@ class RecitationListenScreen extends StatelessWidget {
     final picked = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (context) => SafeArea(
         child: SizedBox(

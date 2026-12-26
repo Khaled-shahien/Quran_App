@@ -5,6 +5,7 @@ import 'package:sakina_app/core/services/notification_style.dart';
 import 'package:sakina_app/features/prayers/domain/adhan_voices.dart';
 import 'package:sakina_app/features/prayers/domain/after_adhan.dart';
 import 'package:sakina_app/features/prayers/domain/entities/adhan_settings.dart';
+import 'package:sakina_app/features/prayers/domain/iqama.dart';
 import 'package:sakina_app/features/prayers/domain/services/prayer_alert_planner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -46,6 +47,56 @@ void main() {
       expect(windows.first.start, DateTime(2026, 11, 18, 11, 45));
       expect(windows.first.end, DateTime(2026, 11, 18, 12, 5));
       expect(windows.last.start, DateTime(2026, 11, 18, 18, 23));
+    });
+
+    // Do Not Disturb used to begin before the alert, which was then silent.
+    test('wait for the iqama alert to be heard', () {
+      final windows = planQuietWindows(
+        times: times,
+        alerts: const AdhanSettings(),
+        after: const AfterAdhanSettings(quietMinutes: 20),
+        now: DateTime(2026, 11, 18, 11),
+        iqama: const IqamaSettings(
+          minutes: {DailyPrayer.dhuhr: 20, DailyPrayer.asr: 10},
+          alertMinutes: 5,
+        ),
+      );
+      // Dhuhr 11:40, alert at 11:55; Asr 14:35, alert at 14:40.
+      expect(windows[0].start, DateTime(2026, 11, 18, 11, 56));
+      expect(windows[0].end, DateTime(2026, 11, 18, 12, 5));
+      expect(windows[1].start, DateTime(2026, 11, 18, 14, 41));
+    });
+
+    test('an iqama alert after the quiet period does not take it away', () {
+      ({DateTime start, DateTime end}) dhuhr({
+        required int quiet,
+        required int iqama,
+        required int alert,
+      }) => planQuietWindows(
+        times: times,
+        alerts: const AdhanSettings(),
+        after: AfterAdhanSettings(quietMinutes: quiet),
+        now: DateTime(2026, 11, 18, 11),
+        iqama: IqamaSettings(
+          minutes: {DailyPrayer.dhuhr: iqama},
+          alertMinutes: alert,
+        ),
+      ).first;
+      DateTime at(int minute) => DateTime(2026, 11, 18, 11, 40 + minute);
+
+      // Quiet from 5 to 20 minutes after Dhuhr; alert at 25, 20 and 19.
+      expect(dhuhr(quiet: 15, iqama: 30, alert: 5), (
+        start: at(5),
+        end: at(20),
+      ));
+      expect(dhuhr(quiet: 15, iqama: 25, alert: 5), (
+        start: at(5),
+        end: at(19),
+      ));
+      expect(dhuhr(quiet: 15, iqama: 24, alert: 5), (
+        start: at(5),
+        end: at(18),
+      ));
     });
   });
 

@@ -14,6 +14,9 @@ class StatusView extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.actionSemanticLabel,
+    this.actionIcon = Icons.refresh_rounded,
+    this.secondaryLabel,
+    this.onSecondary,
   });
 
   /// A load failure with a retry button.
@@ -25,7 +28,10 @@ class StatusView extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.actionSemanticLabel,
-  }) : icon = Icons.error_outline;
+  }) : icon = Icons.error_outline,
+       actionIcon = Icons.refresh_rounded,
+       secondaryLabel = null,
+       onSecondary = null;
 
   final IconData icon;
   final String message;
@@ -36,6 +42,11 @@ class StatusView extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final String? actionSemanticLabel;
+  final IconData actionIcon;
+
+  /// Another way forward, for people who do not want the first one.
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -88,10 +99,14 @@ class StatusView extends StatelessWidget {
                 label: actionSemanticLabel,
                 child: FilledButton.icon(
                   onPressed: onAction,
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: Icon(actionIcon),
                   label: Text(actionLabel!),
                 ),
               ),
+            ],
+            if (secondaryLabel != null && onSecondary != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
             ],
           ],
         ),

@@ -56,9 +56,10 @@ class UserDataBackup {
     'theme_mode', 'app_design', 'ui_text_size', 'digit_style',
     'hijri_offset_days', 'feedback_haptics_enabled', 'feedback_sounds_enabled',
     'reading_font_size', 'reading_line_height', 'reading_verse_markers',
-    'reading_layout', 'reading_night_mode',
+    'reading_layout', 'reading_night_mode', 'reading_keep_screen_on',
     // Quran, khatma, tasbih, favourites
     'bookmark_v2', 'active_khatma_plan', 'saved_wird_position',
+    'completed_khatmas',
     'tasbih_state_v1', 'favorite_verses',
     'recitation_reciter_id', 'recitation_speed',
     'recitation_last_surah', 'recitation_last_ayah',
@@ -133,22 +134,74 @@ class UserDataBackup {
   /// Checks [raw] without changing anything.
   BackupSummary inspect(String raw) {
     final _Parsed parsed = _parse(raw);
+    // Verses marked on the home page live among the preferences, but to the
+    // reader they are saved verses like the others.
+    final int? marked = _markedVerses(parsed.preferences['favorite_verses']);
     return BackupSummary(
       exportedAt: parsed.exportedAt,
-      preferenceCount: parsed.preferences.length,
-      savedVerses: parsed.rows['saved_verses']?.length ?? 0,
+      preferenceCount: parsed.preferences.length - (marked == null ? 0 : 1),
+      savedVerses: (parsed.rows['saved_verses']?.length ?? 0) + (marked ?? 0),
       notes: parsed.rows['verse_notes']?.length ?? 0,
     );
   }
 
+  static int? _markedVerses(Object? value) {
+    if (value is! String) return null;
+    try {
+      final Object? list = jsonDecode(value);
+      return list is List ? list.length : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
   /// Replaces the user's data with the backup's. Prayer alerts must be
-  /// rescheduled afterwards (the app restarts).
+  /// rescheduled afterwards (the app restarts). When it cannot finish, what
+  /// was there before is put back and the error is thrown.
   Future<void> restore(String raw) async {
     final _Parsed parsed = _parse(raw);
-    for (final String key in _prefs.getKeys().where(isUserKey).toList()) {
-      if (!parsed.preferences.containsKey(key)) await _prefs.remove(key);
+    await _allOrNothing(() async {
+      for (final tables in _tables) {
+        await tables.replaceAll(parsed.rows);
+      }
+      await _writePreferences(parsed.preferences);
+    });
+  }
+
+  /// Runs [change], or leaves everything as it was. The databases are read
+  /// first: one that cannot be opened stops here, with nothing touched.
+  Future<void> _allOrNothing(Future<void> Function() change) async {
+    final rows = <String, List<Map<String, Object?>>>{
+      for (final tables in _tables) ...await tables.exportRows(),
+    };
+    final Map<String, Object> preferences = {
+      for (final String key in _prefs.getKeys().where(isUserKey))
+        key: switch (_prefs.get(key)!) {
+          final List<Object?> list => list.cast<String>().toList(),
+          final Object value => value,
+        },
+    };
+    try {
+      await change();
+    } catch (_) {
+      for (final tables in _tables) {
+        try {
+          await tables.replaceAll(rows);
+        } catch (_) {
+          // Its own change was undone by its transaction.
+        }
+      }
+      await _writePreferences(preferences);
+      rethrow;
     }
-    for (final MapEntry(:key, :value) in parsed.preferences.entries) {
+  }
+
+  /// Makes the user's preferences exactly [preferences].
+  Future<void> _writePreferences(Map<String, Object> preferences) async {
+    for (final String key in _prefs.getKeys().where(isUserKey).toList()) {
+      if (!preferences.containsKey(key)) await _prefs.remove(key);
+    }
+    for (final MapEntry(:key, :value) in preferences.entries) {
       switch (value) {
         case final bool v:
           await _prefs.setBool(key, v);
@@ -162,22 +215,17 @@ class UserDataBackup {
           await _prefs.setStringList(key, v);
       }
     }
-    for (final tables in _tables) {
-      await tables.replaceAll(parsed.rows);
-    }
   }
 
   /// Removes the user's data (the listed keys and every saved verse and
   /// note). Device state such as onboarding stays, so the app does not
   /// ask for permissions again.
-  Future<void> erase() async {
-    for (final String key in _prefs.getKeys().where(isUserKey).toList()) {
-      await _prefs.remove(key);
-    }
+  Future<void> erase() => _allOrNothing(() async {
     for (final tables in _tables) {
       await tables.clear();
     }
-  }
+    await _writePreferences(const {});
+  });
 
   _Parsed _parse(String raw) {
     final Object? decoded;

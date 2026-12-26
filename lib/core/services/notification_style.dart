@@ -1,3 +1,4 @@
+import 'package:sakina_app/features/prayers/presentation/prayer_labels.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:sakina_app/l10n/localization.dart';
 
@@ -204,16 +205,8 @@ List<DarwinNotificationCategory> darwinNotificationCategories() => [
 ];
 
 /// [time] as the clock reads it, e.g. `04:52 ص`, in the user's digits.
-String formatNotificationTime(DateTime time, DigitStyle digits) {
-  final int hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
-  final String period = time.hour >= 12
-      ? appL10n.alarmMenuItemMessage2
-      : appL10n.alarmMenuItemMessage3;
-  final String text =
-      '${hour.toString().padLeft(2, '0')}:'
-      '${time.minute.toString().padLeft(2, '0')} $period';
-  return applyDigitStyle(text, digits);
-}
+String formatNotificationTime(DateTime time, DigitStyle digits) =>
+    applyDigitStyle(appL10n.prayerClock(time), digits);
 
 String? _threadFor(SakinaNotificationKind kind) => switch (kind) {
   SakinaNotificationKind.adhkar => 'sakina.adhkar',

@@ -19,13 +19,27 @@ class HadeathScreen extends StatefulWidget {
 }
 
 class _HadeathScreenState extends State<HadeathScreen> {
+  /// Kept here: the field itself is dropped when it scrolls out of view.
+  final TextEditingController _search = TextEditingController();
+
   @override
   void initState() {
     super.initState();
     // Load Ahadeth when screen initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<HadeathProvider>().loadAhadeth();
+      if (!mounted) return;
+      // The provider outlives the screen; an old search must not hide
+      // hadith behind an empty field.
+      context.read<HadeathProvider>()
+        ..search('')
+        ..loadAhadeth();
     });
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
   }
 
   @override
@@ -82,18 +96,39 @@ class _HadeathScreenState extends State<HadeathScreen> {
             return SliverPadding(
               padding: const EdgeInsets.all(AppSpacing.md),
               sliver: SliverList.builder(
-                itemCount: visible.length + 1,
+                itemCount: visible.isEmpty ? 2 : visible.length + 1,
                 itemBuilder: (context, row) {
                   if (row == 0) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.md),
                       child: TextField(
                         key: const Key('hadith-search'),
+                        controller: _search,
                         decoration: InputDecoration(
                           labelText: l10nOf(context).hadithSearch,
                           prefixIcon: const Icon(Icons.search),
+                          suffixIcon: provider.query.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: l10nOf(context).siraClearSearch,
+                                  icon: const Icon(Icons.close_rounded),
+                                  onPressed: () {
+                                    _search.clear();
+                                    provider.search('');
+                                  },
+                                ),
                         ),
                         onChanged: provider.search,
+                      ),
+                    );
+                  }
+                  if (visible.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Text(
+                        l10nOf(context).hadithNoResults,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge,
                       ),
                     );
                   }

@@ -101,7 +101,10 @@ class JustAudioRecitationEngine implements RecitationAudioEngine {
   }
 
   @override
-  Future<void> play() => _player.play();
+  Future<void> play() async {
+    // The library's future completes only when playback pauses or ends.
+    unawaited(_player.play().catchError(_errors.add));
+  }
 
   @override
   Future<void> pause() => _player.pause();

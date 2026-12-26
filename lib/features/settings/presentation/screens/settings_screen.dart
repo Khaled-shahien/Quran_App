@@ -133,6 +133,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           );
                         }
                         await alarm.toggle(enabled);
+                        // Reminders tied to a prayer are planned with the
+                        // prayer alerts.
+                        if (context.mounted &&
+                            (alarm.type == 'morning' ||
+                                alarm.type == 'evening')) {
+                          await replanAnchoredReminders(context);
+                        }
                       },
                     ),
                     if (alarm.enabled &&

@@ -14,10 +14,13 @@ class AdhanPlatform {
     required this.requestExact,
     required this.scheduleTest,
     this.requestNotifications,
+    this.notificationsAllowed,
+    this.openNotifications,
     this.quietAccess,
     this.openQuietAccess,
     this.fullScreenAllowed,
     this.openFullScreen,
+    this.cancelSnooze,
   });
 
   /// Re-plans today's alerts with the new settings.
@@ -30,6 +33,13 @@ class AdhanPlatform {
   /// where no permission is needed.
   final Future<bool> Function()? requestNotifications;
 
+  /// Whether the system shows the app's notifications; null where unknown.
+  final Future<bool?> Function()? notificationsAllowed;
+
+  /// Lets the user allow them again: the system dialog, or its settings page
+  /// once the dialog is no longer shown.
+  final Future<void> Function()? openNotifications;
+
   /// Do Not Disturb access, and opening the system page that grants it.
   final Future<bool?> Function()? quietAccess;
   final Future<void> Function()? openQuietAccess;
@@ -37,6 +47,9 @@ class AdhanPlatform {
   /// Full-screen alarms (Android 14+ lets the user withdraw them).
   final Future<bool?> Function()? fullScreenAllowed;
   final Future<void> Function()? openFullScreen;
+
+  /// Forgets a snoozed Fajr alarm.
+  final Future<void> Function()? cancelSnooze;
 }
 
 class AdhanSettingsController extends ChangeNotifier {
@@ -57,6 +70,7 @@ class AdhanSettingsController extends ChangeNotifier {
   AfterAdhanSettings _after;
   bool? _quietAccess;
   bool? _fullScreenAllowed;
+  bool? _notificationsAllowed;
 
   /// The quiet period and Fajr wake alarm; null where not offered.
   AfterAdhanSettings? get afterAdhan => _afterStore == null ? null : _after;
@@ -64,12 +78,20 @@ class AdhanSettingsController extends ChangeNotifier {
   /// Null where unknown or not applicable.
   bool? get quietAccess => _quietAccess;
   bool? get fullScreenAllowed => _fullScreenAllowed;
+  bool? get notificationsAllowed => _notificationsAllowed;
 
-  /// Re-reads the two system permissions (on open and on return).
+  /// Re-reads the system permissions (on open and on return).
   Future<void> refreshAfterAdhanAccess() async {
     _quietAccess = await _platform.quietAccess?.call();
     _fullScreenAllowed = await _platform.fullScreenAllowed?.call();
+    _notificationsAllowed = await _platform.notificationsAllowed?.call();
     _notify();
+  }
+
+  Future<void> openNotifications() async {
+    await _platform.openNotifications?.call();
+    await refreshAfterAdhanAccess();
+    if (_notificationsAllowed == true) await _platform.reschedule();
   }
 
   Future<void> openQuietAccess() async => _platform.openQuietAccess?.call();
@@ -84,8 +106,20 @@ class AdhanSettingsController extends ChangeNotifier {
     return _updateAfter(_after.copyWith(quietMinutes: minutes));
   }
 
-  Future<void> setFajrWake(bool on) =>
-      _updateAfter(_after.copyWith(fajrWake: on));
+  /// Turning the alarm on asks for notifications, without which it cannot
+  /// ring. Exact timing is asked for by the screen, which first says why.
+  Future<void> setFajrWake(bool on) async {
+    await _updateAfter(
+      _after.copyWith(fajrWake: on),
+      beforePlanning: on ? _askForNotifications : _platform.cancelSnooze,
+    );
+  }
+
+  Future<void> _askForNotifications() async {
+    await _platform.requestNotifications?.call();
+    _exactAllowed = await _platform.canScheduleExact();
+    await refreshAfterAdhanAccess();
+  }
 
   Future<void> setSnoozeMinutes(int minutes) {
     if (!AfterAdhanSettings.snoozeOptions.contains(minutes)) {
@@ -94,12 +128,16 @@ class AdhanSettingsController extends ChangeNotifier {
     return _updateAfter(_after.copyWith(snoozeMinutes: minutes));
   }
 
-  Future<void> _updateAfter(AfterAdhanSettings next) async {
+  Future<void> _updateAfter(
+    AfterAdhanSettings next, {
+    Future<void> Function()? beforePlanning,
+  }) async {
     final store = _afterStore;
     if (store == null) return;
     _after = next;
     _notify();
     await store.write(next);
+    await beforePlanning?.call();
     await _platform.reschedule();
   }
 

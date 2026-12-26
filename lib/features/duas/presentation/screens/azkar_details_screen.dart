@@ -14,17 +14,21 @@ import '../widgets/dhikr_text_block.dart';
 
 import 'package:provider/provider.dart';
 import '../../../../core/widgets/pulse_loader.dart';
+import 'package:sakina_app/features/duas/domain/azkar_category.dart';
+import '../azkar_categories.dart';
 import '../providers/azkar_provider.dart';
 
 class AzkarDetailsScreen extends StatelessWidget {
+  /// The category's name in the content ([AzkarCategory.key]).
   final String categoryName;
 
   const AzkarDetailsScreen({super.key, required this.categoryName});
 
   @override
   Widget build(BuildContext context) {
+    final TextDirection ui = Directionality.of(context);
     return SakinaHeroScaffold(
-      title: categoryName,
+      title: azkarCategoryTitle(l10nOf(context), categoryName),
       slivers: [
         Directionality(
           textDirection: TextDirection.rtl,
@@ -69,7 +73,11 @@ class AzkarDetailsScreen extends StatelessWidget {
                 listen: false,
               );
               if (prefs == null) {
-                return _AdhkarList(items: category.items, progress: null);
+                return _AdhkarList(
+                  items: category.items,
+                  progress: null,
+                  ui: ui,
+                );
               }
               return ChangeNotifierProvider<AdhkarProgressController>(
                 key: ValueKey(categoryName),
@@ -79,8 +87,11 @@ class AzkarDetailsScreen extends StatelessWidget {
                   items: category.items,
                 ),
                 child: Consumer<AdhkarProgressController>(
-                  builder: (context, progress, _) =>
-                      _AdhkarList(items: category.items, progress: progress),
+                  builder: (context, progress, _) => _AdhkarList(
+                    items: category.items,
+                    progress: progress,
+                    ui: ui,
+                  ),
                 ),
               );
             },
@@ -92,10 +103,17 @@ class AzkarDetailsScreen extends StatelessWidget {
 }
 
 class _AdhkarList extends StatelessWidget {
-  const _AdhkarList({required this.items, required this.progress});
+  const _AdhkarList({
+    required this.items,
+    required this.progress,
+    required this.ui,
+  });
 
   final List<AzkarItemModel> items;
   final AdhkarProgressController? progress;
+
+  /// The direction of the app's own words; the adhkar run from the right.
+  final TextDirection ui;
 
   @override
   Widget build(BuildContext context) {
@@ -112,40 +130,45 @@ class _AdhkarList extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.ms),
               // Wraps instead of overflowing with large system text.
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: AppSpacing.sm,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Text(
-                      p.allComplete
-                          ? l10n.adhkarCompleted(p.category)
-                          : l10n.adhkarTapToCount,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: p.allComplete
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurfaceVariant,
-                        fontWeight: p.allComplete ? FontWeight.bold : null,
+              child: Directionality(
+                textDirection: ui,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.sm,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: Text(
+                        p.allComplete
+                            ? l10n.adhkarCompleted(
+                                azkarCategoryTitle(l10n, p.category),
+                              )
+                            : l10n.adhkarTapToCount,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: p.allComplete
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurfaceVariant,
+                          fontWeight: p.allComplete ? FontWeight.bold : null,
+                        ),
                       ),
                     ),
-                  ),
-                  TextButton.icon(
-                    onPressed: p.completedItems == 0 && !_anyProgress(p)
-                        ? null
-                        : () => _reset(context, p),
-                    icon: const Icon(Icons.restart_alt_rounded),
-                    label: Text(l10n.adhkarReset),
-                  ),
-                ],
+                    TextButton.icon(
+                      onPressed: p.completedItems == 0 && !_anyProgress(p)
+                          ? null
+                          : () => _reset(context, p),
+                      icon: const Icon(Icons.restart_alt_rounded),
+                      label: Text(l10n.adhkarReset),
+                    ),
+                  ],
+                ),
               ),
             );
           }
           final item = items[index - 1];
-          return _AzkarItemCard(item: item, progress: p);
+          return _AzkarItemCard(item: item, progress: p, ui: ui);
         },
       ),
     );
@@ -176,7 +199,13 @@ class _AzkarItemCard extends StatelessWidget {
   final AzkarItemModel item;
   final AdhkarProgressController? progress;
 
-  const _AzkarItemCard({required this.item, required this.progress});
+  final TextDirection ui;
+
+  const _AzkarItemCard({
+    required this.item,
+    required this.progress,
+    required this.ui,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -258,6 +287,7 @@ class _AzkarItemCard extends StatelessWidget {
                             context.digits(done),
                             context.digits(total),
                           ),
+                    textDirection: ui,
                     style: theme.textTheme.titleSmall,
                   ),
                 ],
@@ -316,7 +346,13 @@ class _AzkarItemCard extends StatelessWidget {
                   );
                   if (finishedItem && p.allComplete) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.adhkarCompleted(p.category))),
+                      SnackBar(
+                        content: Text(
+                          l10n.adhkarCompleted(
+                            azkarCategoryTitle(l10n, p.category),
+                          ),
+                        ),
+                      ),
                     );
                   }
                 },

@@ -93,7 +93,7 @@ void main() {
     expect(find.text('البقرة'), findsOneWidget);
     expect(find.text('مكية'), findsOneWidget);
     expect(find.text('مدنية'), findsOneWidget);
-    expect(find.text('7 آية'), findsOneWidget);
+    expect(find.text('7 آيات'), findsOneWidget);
   });
 
   testWidgets('shows error state and retry button when load fails', (

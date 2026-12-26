@@ -170,6 +170,7 @@ void main() {
     var notifications = 0;
     provider.addListener(() => notifications++);
     final save = provider.selectLocation(21.4, 39.8, 'مكة', 4);
+    await pumpEventQueue();
     scheduler.cancellations.single.completeError(StateError('cancel failed'));
     await save;
     expect(provider.prayerTimes, same(previous));
@@ -179,6 +180,7 @@ void main() {
     expect(repository.lastLatitude, 30);
     expect(notifications, 2);
     final retry = provider.selectLocation(21.4, 39.8, 'مكة', 4);
+    await pumpEventQueue();
     scheduler.cancellations.last.complete();
     await retry;
     expect(provider.hasError, isFalse);
@@ -220,7 +222,9 @@ void main() {
     );
   }
 
-  test('late cancellation failure cannot overwrite newer success', () async {
+  // Alert changes run one after the other, so the older choice always
+  // finishes its cancellation first.
+  test('a failed older choice cannot overwrite the newer one', () async {
     final scheduler = PendingCancellationScheduler();
     final provider = PrayerTimesProvider(
       repository: FakePrayerTimesRepository(),
@@ -229,10 +233,12 @@ void main() {
     addTearDown(provider.dispose);
     final older = provider.selectLocation(30, 31, 'القاهرة', 5);
     final newer = provider.selectLocation(21.4, 39.8, 'مكة', 4);
+    await pumpEventQueue();
+    scheduler.cancellations.single.completeError(StateError('failure'));
+    await older;
+    await pumpEventQueue();
     scheduler.cancellations.last.complete();
     await newer;
-    scheduler.cancellations.first.completeError(StateError('late failure'));
-    await older;
     expect(provider.locationLabel, 'مكة');
     expect(provider.hasError, isFalse);
     expect(provider.hasData, isTrue);
@@ -328,7 +334,7 @@ void main() {
   });
 
   test(
-    'latest manual selection wins when cancellation finishes late',
+    'latest manual selection wins while an older one is still saving',
     () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -343,10 +349,12 @@ void main() {
 
       final older = provider.selectLocation(30, 31, 'Cairo', 5);
       final newer = provider.selectLocation(21.4, 39.8, 'Makkah', 4);
+      await pumpEventQueue();
+      scheduler.cancellations.single.complete();
+      await older;
+      await pumpEventQueue();
       scheduler.cancellations[1].complete();
       await newer;
-      scheduler.cancellations[0].complete();
-      await older;
 
       expect(repository.lastLatitude, 21.4);
       expect(provider.locationLabel, 'Makkah');
@@ -372,6 +380,34 @@ void main() {
       expect(repository.lastLatitude, isNull);
     },
   );
+  test('opening a prayer screen while a new place is saved keeps it', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final scheduler = PendingCancellationScheduler();
+    final provider = PrayerTimesProvider(
+      repository: FakePrayerTimesRepository(),
+      preferences: prefs,
+      notificationScheduler: scheduler,
+      nearestCity: (_, _) async => null,
+    );
+    addTearDown(provider.dispose);
+    final first = provider.selectLocation(30, 31, 'Cairo', 5);
+    await pumpEventQueue();
+    scheduler.cancellations.single.complete();
+    await first;
+
+    final save = provider.selectLocation(21.4, 39.8, 'Makkah', 4);
+    await pumpEventQueue();
+    // A screen loads today's times again before the save has finished.
+    final reload = provider.fetchTodayForCurrentLocation();
+    await pumpEventQueue();
+    scheduler.cancellations.last.complete();
+    await save;
+    await reload;
+
+    expect(provider.locationLabel, 'Makkah');
+    expect(prefs.getDouble('prayer_latitude'), 21.4);
+  });
   test('unconfigured location never silently requests Cairo', () async {
     final repository = FakePrayerTimesRepository();
     final provider = PrayerTimesProvider(repository: repository);
@@ -461,7 +497,12 @@ void main() {
 
       await provider.fetchTodayForCurrentLocation(calculationMethod: 4);
 
-      expect(repository.dates, [DateTime(2026, 3, 24), DateTime(2026, 3, 25)]);
+      // Before Fajr the night that began yesterday is still running.
+      expect(repository.dates, [
+        DateTime(2026, 3, 24),
+        DateTime(2026, 3, 25),
+        DateTime(2026, 3, 23),
+      ]);
       expect(repository.lastLatitude, closeTo(21.3891, 0.0001));
       expect(repository.lastLongitude, closeTo(39.8579, 0.0001));
       expect(repository.lastCalculationMethod, 4);
@@ -481,6 +522,7 @@ void main() {
       DateTime(2026, 3, 21),
       DateTime(2026, 4, 1),
       DateTime(2026, 4, 2),
+      DateTime(2026, 3, 31), // the night before Fajr
     ]);
   });
 }

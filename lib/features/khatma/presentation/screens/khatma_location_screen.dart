@@ -139,7 +139,8 @@ class _KhatmaLocationScreenState extends State<KhatmaLocationScreen> {
                       '/khatma/duration',
                       extra: {
                         'startMode': _selectedStartMode,
-                        'startJuz': _selectedJuz,
+                        // The picker keeps its juz when it is hidden again.
+                        'startJuz': customJuz ? _selectedJuz : 1,
                       },
                     );
                   },

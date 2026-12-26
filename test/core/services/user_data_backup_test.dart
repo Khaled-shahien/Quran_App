@@ -2,10 +2,27 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina_app/core/database/app_database.dart';
+import 'package:sakina_app/core/database/user_data_tables.dart';
 import 'package:sakina_app/core/services/user_data_backup.dart';
 import 'package:sakina_app/features/quran/data/repositories/verse_library_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+/// The last table to be written, on a phone with no space left.
+class _FullDisk implements UserDataTables {
+  bool full = false;
+
+  @override
+  Future<Map<String, List<Map<String, Object?>>>> exportRows() async =>
+      const {};
+
+  @override
+  Future<int> replaceAll(Map<String, List<Map<String, Object?>>> rows) async =>
+      full ? throw StateError('disk full') : 0;
+
+  @override
+  Future<void> clear() async => full ? throw StateError('disk full') : null;
+}
 
 void main() {
   sqfliteFfiInit();
@@ -90,6 +107,57 @@ void main() {
     expect(prefs.getBool('onboarding_complete'), isTrue, reason: 'untouched');
     expect((await library.savedVerses()).single.label, 'الكرسي');
     expect((await library.notes()).single.body, 'الحمد لله');
+  });
+
+  test('verses marked on the home page count as saved verses', () async {
+    final int settings = backup.inspect(await backup.export()).preferenceCount;
+    await prefs.setString(
+      'favorite_verses',
+      jsonEncode([
+        {'arabic': 'a'},
+        {'arabic': 'b'},
+      ]),
+    );
+    final BackupSummary summary = backup.inspect(await backup.export());
+    expect(summary.savedVerses, 3);
+    expect(summary.preferenceCount, settings);
+  });
+
+  group('storage that fails half way', () {
+    late _FullDisk disk;
+    setUp(() {
+      disk = _FullDisk();
+      backup = UserDataBackup(
+        prefs: prefs,
+        library: library,
+        otherTables: [disk],
+      );
+    });
+
+    Future<Map<String, Object?>> everything() async => {
+      for (final key in prefs.getKeys()) key: prefs.get(key),
+      'verses': await library.exportRows(),
+    };
+
+    test('a restore that cannot finish changes nothing', () async {
+      final Map<String, dynamic> other =
+          jsonDecode(await backup.export()) as Map<String, dynamic>;
+      (other['preferences'] as Map)
+        ..['theme_mode'] = 'light'
+        ..remove('adhkar_progress_v1_1');
+      (other['database'] as Map)['saved_verses'] = <Object>[];
+      final before = await everything();
+      disk.full = true;
+      await expectLater(backup.restore(jsonEncode(other)), throwsStateError);
+      expect(await everything(), before);
+    });
+
+    test('nor does erasing', () async {
+      final before = await everything();
+      disk.full = true;
+      await expectLater(backup.erase(), throwsStateError);
+      expect(await everything(), before);
+    });
   });
 
   test('foreign, damaged or newer files change nothing', () async {

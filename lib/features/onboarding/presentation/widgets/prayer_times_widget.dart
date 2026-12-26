@@ -12,6 +12,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/pulse_loader.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../prayers/presentation/prayer_labels.dart';
 import '../../../prayers/presentation/providers/prayer_times_provider.dart';
 
 class PrayerTimesWidget extends StatefulWidget {
@@ -346,20 +347,10 @@ class _PrayerTimesWidgetState extends State<PrayerTimesWidget> {
       };
     }
 
-    final timeRemaining = next.remaining.isNegative
-        ? Duration.zero
-        : next.remaining;
-    final hoursStr = timeRemaining.inHours.toString();
-    final minutesStr = (timeRemaining.inMinutes % 60).toString();
-
-    final String remainingText = timeRemaining.inHours > 0
-        ? appL10n.prayerTimesWidgetMessage15(hoursStr, minutesStr)
-        : appL10n.prayerTimesWidgetMessage16(minutesStr);
-
     return {
       'name': next.name,
       'time': _formatTimeForDisplay(next.wallTime),
-      'remaining': remainingText,
+      'remaining': appL10n.durationLeft(next.remaining),
     };
   }
 

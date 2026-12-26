@@ -226,11 +226,8 @@ class _PrayerPreferencesState extends State<PrayerPreferences> {
               if (context.mounted) {
                 await requestNotificationPermissionWithFeedback(context);
               }
-              await prayer.refresh();
-            } else {
-              await NotificationService.instance.prayers
-                  .cancelAllPrayerNotifications();
             }
+            await prayer.replanAlerts();
           },
         ),
         RadioGroup<AsrMadhab>(

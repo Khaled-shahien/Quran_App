@@ -12,6 +12,7 @@ import 'scheduling_generation.dart';
 import '../../features/prayers/data/repositories/prayer_times_repository_impl.dart';
 import '../../features/prayers/data/services/local_prayer_notification_scheduler.dart';
 import '../../features/prayers/data/services/prayer_replenishment_service.dart';
+import '../../features/prayers/data/services/prayer_widget_data.dart';
 
 const String kRescheduleAlarmsTaskName = 'reschedule_alarms';
 const String kRescheduleAlarmsPeriodicUniqueName =
@@ -90,13 +91,16 @@ Future<void> _updateRemindersFromSettings(SharedPreferences prefs) async {
   );
 }
 
-Future<void> _replenishPrayers(SharedPreferences prefs, int generation) =>
-    PrayerReplenishmentService(
-      preferences: prefs,
-      repository: PrayerTimesRepositoryImpl(),
-      scheduler: LocalPrayerNotificationScheduler(prefs: prefs),
-      expectedGeneration: generation,
-    ).replenish();
+Future<void> _replenishPrayers(SharedPreferences prefs, int generation) async {
+  final repository = PrayerTimesRepositoryImpl();
+  await PrayerReplenishmentService(
+    preferences: prefs,
+    repository: repository,
+    scheduler: LocalPrayerNotificationScheduler(prefs: prefs),
+    expectedGeneration: generation,
+  ).replenish();
+  await PrayerWidgetData.update(prefs: prefs, repository: repository);
+}
 
 /// Reschedules daily reminders and the next prayer days from saved settings.
 ///

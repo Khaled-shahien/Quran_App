@@ -438,6 +438,7 @@ class AppTheme {
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.dialog),
         elevation: 0,
         barrierColor: Colors.black.withValues(alpha: 0.45),
+        iconColor: p.primary,
         titleTextStyle: AppTypography.titleLarge.copyWith(color: p.text),
         contentTextStyle: AppTypography.bodyMedium.copyWith(color: p.body),
         actionsPadding: const EdgeInsets.fromLTRB(

@@ -45,7 +45,9 @@ abstract final class NotificationTiming {
       ? AndroidScheduleMode.inexactAllowWhileIdle
       : AndroidScheduleMode.exactAllowWhileIdle;
 
-  /// The next wall-clock [hour]:[minute] at least two minutes after [now].
+  /// The next wall-clock [hour]:[minute] after [now]. The few seconds of
+  /// margin are for the scheduling itself; more would skip today's reminder
+  /// whenever the app happens to reschedule shortly before it.
   /// Calendar arithmetic keeps the time correct across a daylight-saving
   /// change, which adding 24 hours would shift by an hour.
   static tz.TZDateTime nextDailyOccurrence(
@@ -61,7 +63,7 @@ abstract final class NotificationTiming {
       hour,
       minute,
     );
-    if (!today.isBefore(now.add(const Duration(minutes: 2)))) return today;
+    if (today.isAfter(now.add(const Duration(seconds: 5)))) return today;
     return tz.TZDateTime(
       now.location,
       now.year,

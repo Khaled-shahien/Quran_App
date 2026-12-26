@@ -1,3 +1,10 @@
+import 'entities/adhan_settings.dart';
+
+/// The calendar day a day's prayers belong to. Isha can fall after midnight,
+/// so the ids must not follow the date of each prayer.
+DateTime prayerDayOf(Map<DailyPrayer, DateTime> times) =>
+    times[DailyPrayer.dhuhr] ?? times.values.first;
+
 /// Seven bounded day slots keep adjacent days from replacing each other.
 /// The three-day replenishment window never overlaps a slot with itself.
 int prayerNotificationId(int legacyId, DateTime date) =>

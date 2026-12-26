@@ -28,6 +28,42 @@ void main() {
     );
   });
 
+  testWidgets('dates follow the chosen digits too', (tester) async {
+    // Flutter writes Arabic dates with Arabic-Indic digits by itself.
+    Future<String> date(DigitStyle style) async {
+      late String shown;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DigitStyleScope(
+            style: style,
+            child: Builder(
+              builder: (context) {
+                shown = context.dateDigits(
+                  MaterialLocalizations.of(
+                    context,
+                  ).formatShortDate(DateTime(2027, 1, 24)),
+                );
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return shown;
+    }
+
+    expect(await date(DigitStyle.western), '24 يناير 2027');
+    expect(
+      await date(DigitStyle.arabic),
+      '${arabic0123456789[2]}${arabic0123456789[4]} يناير '
+      '${[2, 0, 2, 7].map((i) => arabic0123456789[i]).join()}',
+    );
+  });
+
   test('style defaults to western and is remembered', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

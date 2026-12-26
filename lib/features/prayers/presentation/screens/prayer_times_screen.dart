@@ -1,3 +1,5 @@
+import 'package:sakina_app/core/navigation/page_in_front.dart';
+import 'package:sakina_app/core/services/location_access_service.dart';
 import 'package:sakina_app/features/prayers/domain/entities/adhan_settings.dart';
 import 'package:sakina_app/features/prayers/domain/iqama.dart';
 import 'package:sakina_app/features/prayers/presentation/widgets/iqama_sheet.dart';
@@ -6,7 +8,6 @@ import 'package:sakina_app/features/prayers/presentation/widgets/prayer_calculat
 import 'package:sakina_app/core/widgets/sakina_hero_app_bar.dart';
 import 'package:sakina_app/core/theme/app_motion.dart';
 import 'package:sakina_app/core/theme/app_spacing.dart';
-import 'package:sakina_app/core/theme/app_typography.dart';
 import 'package:sakina_app/core/widgets/geometric_pattern.dart';
 import 'package:sakina_app/core/widgets/section_header.dart';
 import 'package:sakina_app/core/widgets/status_view.dart';
@@ -18,6 +19,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../l10n/app_localizations_ar.dart';
 import 'prayer_location_dialog.dart';
 import '../../../onboarding/presentation/widgets/notification_permission_dialog.dart';
+import 'package:sakina_app/features/prayers/domain/night_times.dart';
+import 'package:sakina_app/features/prayers/presentation/prayer_labels.dart';
 import '../../domain/prayer_calculation_policy.dart';
 import 'package:flutter/material.dart';
 
@@ -96,6 +99,23 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   AppLocalizations get l10n =>
       AppLocalizations.of(context) ?? AppLocalizationsAr();
 
+  void _chooseLocation() =>
+      showPrayerLocationDialog(context, context.read<PrayerTimesProvider>());
+
+  Future<void> _useDeviceLocation() async {
+    final provider = context.read<PrayerTimesProvider>();
+    final ModalRoute<Object?>? page = ModalRoute.of(context);
+    await provider.useDeviceLocation();
+    if (!mounted) return;
+    showDeviceLocationOutcome(context, provider);
+    // A slow lookup may end after another page was opened.
+    if (provider.hasData &&
+        provider.lastLocationError == null &&
+        isPageInFront(page)) {
+      await promptForNotificationPermissionOnce(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return SakinaHeroScaffold(
@@ -114,23 +134,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         IconButton(
           tooltip: l10nOf(context).prayerTimesScreenMessage1,
           icon: const Icon(Icons.edit_location_alt_outlined),
-          onPressed: () => showPrayerLocationDialog(
-            context,
-            context.read<PrayerTimesProvider>(),
-          ),
+          onPressed: _chooseLocation,
         ),
         IconButton(
           tooltip: l10nOf(context).prayerTimesScreenMessage2,
           icon: const Icon(Icons.my_location_rounded),
-          onPressed: () async {
-            final provider = context.read<PrayerTimesProvider>();
-            await provider.useDeviceLocation();
-            if (!context.mounted) return;
-            showDeviceLocationOutcome(context, provider);
-            if (provider.hasData && provider.lastLocationError == null) {
-              await promptForNotificationPermissionOnce(context);
-            }
-          },
+          onPressed: _useDeviceLocation,
         ),
       ],
       slivers: [
@@ -173,7 +182,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               );
             }
 
-            if (provider.hasError) {
+            // Without a place, "try again" leads nowhere: the ways to set one
+            // stay, with what went wrong.
+            final PrayerLocationException? refused = provider.lastLocationError;
+            if (provider.hasError && refused == null) {
               return SliverFillRemaining(
                 hasScrollBody: false,
                 child: StatusView.error(
@@ -197,11 +209,30 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               );
             }
 
+            final LocationAccessStatus? access = refused?.access;
+            final bool inSettings =
+                access != null && (refused?.needsSettings ?? false);
             return SliverFillRemaining(
               hasScrollBody: false,
               child: StatusView(
                 icon: Icons.location_on_outlined,
                 message: l10n.choosePrayerLocation,
+                detail:
+                    refused?.message ??
+                    l10nOf(context).permissionIntroLocationBody,
+                actionIcon: inSettings
+                    ? Icons.settings_outlined
+                    : Icons.my_location_rounded,
+                actionLabel: !inSettings
+                    ? l10nOf(context).permissionIntroEnableLocation
+                    : access == LocationAccessStatus.servicesDisabled
+                    ? l10nOf(context).permissionIntroOpenLocationSettings
+                    : l10nOf(context).permissionIntroOpenSettings,
+                onAction: inSettings
+                    ? () => LocationAccessService().openSettings(access)
+                    : _useDeviceLocation,
+                secondaryLabel: l10nOf(context).permissionIntroChooseCity,
+                onSecondary: _chooseLocation,
               ),
             );
           },
@@ -212,21 +243,36 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
   Widget _buildPrayerTimesContent(PrayerTimesProvider provider) {
     final prayerTimes = provider.getMainPrayerTimes();
-    final now = context.read<PrayerTimesProvider>().locationNow;
+    final now = provider.locationNow;
     final formattedDate = '${now.day}/${now.month}/${now.year}';
     final text = Theme.of(context).textTheme;
 
-    // Scrolls with the page, under the collapsing header.
+    // Scrolls with the page, under the collapsing header. What people open
+    // the screen for comes first; how it was calculated comes after it.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const SizedBox(height: AppSpacing.sm),
+        _buildNextPrayerCard(),
+        if (provider.suggestedMethod case final int suggested?)
+          _MethodSuggestionCard(provider: provider, suggested: suggested),
+        SectionHeader(
+          title: l10n.todayPrayerTimes,
+          trailing: Text(context.digits(formattedDate), style: text.bodySmall),
+        ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            AppSpacing.sm,
-            AppSpacing.page,
-            AppSpacing.xs,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildPrayerTimesList(prayerTimes),
+              if (provider.night case final night?) _NightTimesCard(night),
+            ],
           ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
           child: Column(
             children: [
               Text(
@@ -240,24 +286,20 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
               ),
+              if (provider.prayerTimes?.isCached == true)
+                Text(
+                  appL10n.prayerTimesScreenMessage6(
+                    provider.prayerTimes!.isStale
+                        ? appL10n.prayerTimesScreenMessage5
+                        : appL10n.prayerTimesScreenMessage4,
+                    provider.prayerTimes!.fetchedAt.toString(),
+                  ),
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall,
+                ),
             ],
           ),
         ),
-        if (provider.prayerTimes?.isCached == true)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Text(
-              appL10n.prayerTimesScreenMessage6(
-                (provider.prayerTimes!.isStale
-                        ? appL10n.prayerTimesScreenMessage5
-                        : appL10n.prayerTimesScreenMessage4)
-                    .toString(),
-                (provider.prayerTimes!.fetchedAt).toString(),
-              ),
-              textAlign: TextAlign.center,
-              style: text.bodySmall,
-            ),
-          ),
         Wrap(
           alignment: WrapAlignment.center,
           children: [
@@ -274,41 +316,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
           ],
         ),
-        if (provider.suggestedMethod case final int suggested?)
-          _MethodSuggestionCard(provider: provider, suggested: suggested),
-        // Next Prayer Card
-        _buildNextPrayerCard(prayerTimes),
-        SectionHeader(
-          title: l10n.todayPrayerTimes,
-          trailing: Text(context.digits(formattedDate), style: text.bodySmall),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                appL10n.notificationServiceMessage5,
-                style: text.labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.ms),
-              _buildPrayerTimesList(prayerTimes),
-            ],
-          ),
-        ),
         const SizedBox(height: AppSpacing.lg),
       ],
     );
   }
 
-  Widget _buildNextPrayerCard(Map<String, String> prayerTimes) {
-    final nextPrayerInfo = _getNextPrayer(prayerTimes);
-    final nextPrayerName = nextPrayerInfo['name'] as String;
-    final nextPrayerTime = context.digits(nextPrayerInfo['time'] as String);
-    final timeRemaining = context.digits(nextPrayerInfo['remaining'] as String);
-
+  Widget _buildNextPrayerCard() {
+    final (:name, :time, :remaining) = _nextPrayerText();
     final decor = SakinaDecor.of(context);
     final text = Theme.of(context).textTheme;
     return Padding(
@@ -332,66 +346,63 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  children: [
-                    // Next Prayer Label
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        appL10n.prayerTimesWidgetMessage6,
-                        style: text.labelLarge?.copyWith(
-                          color: decor.onFeatureMuted,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    // Prayer Name and Time
-                    Text(
-                      appL10n.prayerTimesScreenMessage8(
-                        (nextPrayerName).toString(),
-                      ),
-                      textAlign: TextAlign.center,
-                      style: text.displayMedium?.copyWith(
-                        color: decor.onFeature,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.ms),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.md,
-                      children: [
-                        Text(
-                          nextPrayerTime,
-                          style: AppTypography.numeral.copyWith(
-                            color: decor.onFeature,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
+                // The time goes under the name when large text leaves no
+                // room beside it.
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.md,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            appL10n.prayerTimesWidgetMessage6,
+                            style: text.labelLarge?.copyWith(
+                              color: decor.onFeatureMuted,
+                            ),
                           ),
-                        ),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              appL10n.prayerTimesWidgetMessage7,
-                              style: text.labelMedium?.copyWith(
-                                color: decor.onFeatureMuted,
-                              ),
+                          Text(
+                            appL10n.prayerTimesScreenMessage8(name),
+                            style: text.headlineMedium?.copyWith(
+                              color: decor.onFeature,
+                              fontWeight: FontWeight.w800,
                             ),
-                            Text(
-                              timeRemaining,
-                              style: text.titleMedium?.copyWith(
-                                color: decor.onFeature,
-                              ),
+                          ),
+                        ],
+                      ),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.digits(time),
+                            style: text.headlineSmall?.copyWith(
+                              color: decor.onFeature,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
+                          ),
+                          Text(
+                            context.digits(remaining),
+                            style: text.titleMedium?.copyWith(
+                              color: decor.onFeatureMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -411,8 +422,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       'Isha': appL10n.prayerTimesWidgetMessage12,
     };
 
-    final nextPrayerInfo = _getNextPrayer(prayerTimes);
-    final currentPrayerName = nextPrayerInfo['name'] as String;
+    final String currentPrayerName = _nextPrayerText().name;
     final IqamaSettings iqama = context.read<PrayerTimesProvider>().iqama;
     const prayers = {
       'Fajr': DailyPrayer.fajr,
@@ -531,39 +541,84 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     );
   }
 
-  /// Get next prayer information
-  Map<String, dynamic> _getNextPrayer(Map<String, String> prayerTimes) {
+  ({String name, String time, String remaining}) _nextPrayerText() {
     final next = context.read<PrayerTimesProvider>().nextPrayer;
     if (next == null) {
-      return {
-        'name': appL10n.prayerTimesWidgetMessage13,
-        'time': '--:--',
-        'remaining': appL10n.prayerTimesScreenMessage9,
-      };
+      return (
+        name: appL10n.prayerTimesWidgetMessage13,
+        time: '--:--',
+        remaining: appL10n.prayerTimesScreenMessage9,
+      );
     }
-
-    final timeRemaining = next.remaining.isNegative
-        ? Duration.zero
-        : next.remaining;
-    final hoursStr = timeRemaining.inHours.toString();
-    final minutesStr = (timeRemaining.inMinutes % 60).toString();
-
-    final String remainingText = timeRemaining.inHours > 0
-        ? appL10n.prayerTimesWidgetMessage15(hoursStr, minutesStr)
-        : appL10n.prayerTimesWidgetMessage16(minutesStr);
-
-    return {
-      'name': next.name,
-      'time': _formatTimeForDisplay(next.wallTime),
-      'remaining': remainingText,
-    };
+    return (
+      name: next.name,
+      time: appL10n.prayerClock(next.wallTime),
+      remaining: appL10n.homeTimeLeft(appL10n.durationLeft(next.remaining)),
+    );
   }
+}
 
-  /// Format time for display
-  String _formatTimeForDisplay(DateTime time) {
-    final hours = time.hour.toString().padLeft(2, '0');
-    final minutes = time.minute.toString().padLeft(2, '0');
-    return '$hours:$minutes';
+/// The middle of the night and the start of its last third.
+class _NightTimesCard extends StatelessWidget {
+  const _NightTimesCard(this.night);
+
+  final NightTimes night;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    final ThemeData theme = Theme.of(context);
+    Widget time(String label, DateTime at) => MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: theme.textTheme.bodySmall),
+          Text(
+            context.digits(l10n.prayerClock(at)),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+    return Card(
+      key: const Key('night-times'),
+      margin: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.nightlight_outlined,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    l10n.nightTimesTitle,
+                    style: theme.textTheme.labelLarge,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.xl,
+              runSpacing: AppSpacing.sm,
+              children: [
+                time(l10n.nightMiddle, night.middle),
+                time(l10n.nightLastThird, night.lastThird),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

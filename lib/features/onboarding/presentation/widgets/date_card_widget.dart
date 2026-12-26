@@ -43,12 +43,11 @@ class _DateCardWidgetState extends State<DateCardWidget>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Optional so the card still works where settings are not provided.
-    final int offset =
+    _hijriOffsetDays =
         Provider.of<SettingsProvider?>(context)?.hijriOffsetDays ?? 0;
-    if (offset != _hijriOffsetDays) {
-      _hijriOffsetDays = offset;
-      _refresh();
-    }
+    // Also after a change of language: the names of the days follow it.
+    Localizations.localeOf(context);
+    _refresh();
   }
 
   void _refresh() {

@@ -1,3 +1,4 @@
+import 'package:sakina_app/core/navigation/page_in_front.dart';
 import 'package:sakina_app/core/theme/app_spacing.dart';
 import 'package:sakina_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import '../../data/prayer_city_catalog.dart';
 import '../../domain/prayer_calculation_policy.dart';
 import '../../domain/prayer_city.dart';
 import '../../domain/prayer_location_source.dart';
+import '../prayer_labels.dart';
 import '../providers/prayer_times_provider.dart';
 
 /// Lets the user choose the active prayer location: a listed city, typed
@@ -25,6 +27,10 @@ Future<void> showPrayerLocationDialog(
   final PrayerCityCatalog catalog = PrayerCityCatalog.bundled;
   await catalog.cities();
   if (!context.mounted) return;
+  // What follows the dialog cannot rely on the caller: the keyboard may push
+  // its settings row off the screen.
+  final BuildContext host = Navigator.of(context).context;
+  final ModalRoute<Object?>? page = ModalRoute.of(context);
   final name = TextEditingController(
     text: provider.selectedCoordinates == null ? '' : provider.locationLabel,
   );
@@ -64,9 +70,8 @@ Future<void> showPrayerLocationDialog(
                   const SizedBox(height: AppSpacing.ms),
                 ],
                 Autocomplete<PrayerCity>(
-                  displayStringForOption: (city) => l10nOf(
-                    context,
-                  ).prayerLocationDialogMessage2(city.name, city.country),
+                  displayStringForOption: (city) =>
+                      city.labelIn(l10nOf(context)),
                   optionsBuilder: (value) => catalog.search(value.text),
                   optionsViewBuilder: (context, onSelected, options) =>
                       _CityOptions(options: options, onSelected: onSelected),
@@ -83,9 +88,7 @@ Future<void> showPrayerLocationDialog(
                         ),
                       ),
                   onSelected: (city) {
-                    name.text = l10nOf(
-                      context,
-                    ).prayerLocationDialogMessage2(city.name, city.country);
+                    name.text = city.labelIn(l10nOf(context));
                     latitude.text = city.latitude.toString();
                     longitude.text = city.longitude.toString();
                     final zone = city.timeZone;
@@ -97,6 +100,7 @@ Future<void> showPrayerLocationDialog(
                 const SizedBox(height: AppSpacing.ms),
                 Text(l10nOf(context).prayerLocationDialogMessage4),
                 Text(l10nOf(context).prayerLocationDialogMessage5),
+                const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: name,
                   decoration: InputDecoration(
@@ -207,15 +211,19 @@ Future<void> showPrayerLocationDialog(
     );
   } else if (useDevice) {
     await provider.useDeviceLocation();
-    if (context.mounted) showDeviceLocationOutcome(context, provider);
+    if (host.mounted) showDeviceLocationOutcome(host, provider);
   }
   // Wait until the dialog's reverse transition releases its text fields.
   await Future<void>.delayed(const Duration(milliseconds: 300));
   name.dispose();
   latitude.dispose();
   longitude.dispose();
-  if (promptForReminders && provider.hasData && context.mounted) {
-    await promptForNotificationPermissionOnce(context);
+  // A slow lookup may end after the user moved on: do not ask over that page.
+  if (promptForReminders &&
+      provider.hasData &&
+      host.mounted &&
+      isPageInFront(page)) {
+    await promptForNotificationPermissionOnce(host);
   }
 }
 
@@ -320,8 +328,8 @@ String? _coordinateError(String? input, double max) {
       : null;
 }
 
-/// Search results: the Arabic name with its country, and the Latin name
-/// underneath so a name taken from GeoNames can be recognised.
+/// Search results: the name with its country, and the name in the other
+/// script underneath so a name taken from GeoNames can be recognised.
 class _CityOptions extends StatelessWidget {
   const _CityOptions({required this.options, required this.onSelected});
 
@@ -344,19 +352,20 @@ class _CityOptions extends StatelessWidget {
             itemCount: cities.length,
             itemBuilder: (context, index) {
               final PrayerCity city = cities[index];
-              final bool showLatin =
-                  city.englishName.isNotEmpty && city.englishName != city.name;
+              // In Arabic the Latin name goes underneath, in English the
+              // Arabic one.
+              final l10n = l10nOf(context);
+              final bool arabic = l10n.localeName == 'ar';
+              final String other = arabic ? city.englishName : city.name;
               return ListTile(
                 dense: true,
-                title: Text(
-                  l10nOf(
-                    context,
-                  ).prayerLocationDialogMessage2(city.name, city.country),
-                ),
-                subtitle: showLatin
+                title: Text(city.labelIn(l10n)),
+                subtitle: other.isNotEmpty && other != city.nameIn(l10n)
                     ? Text(
-                        city.englishName,
-                        textDirection: TextDirection.ltr,
+                        other,
+                        textDirection: arabic
+                            ? TextDirection.ltr
+                            : TextDirection.rtl,
                         textAlign: TextAlign.end,
                       )
                     : null,

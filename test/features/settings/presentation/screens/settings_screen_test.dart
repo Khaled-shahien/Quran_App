@@ -195,4 +195,57 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
+
+  // They go with the prayer alerts, which used to be planned again only when
+  // the app was next opened.
+  testWidgets('a reminder tied to Fajr is planned again when switched', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('morning_alarm_enabled', true);
+    final repository = prayer.FakePrayerTimesRepository();
+    final prayerTimes = PrayerTimesProvider(repository: repository);
+    await prayerTimes.fetchPrayerTimes(DateTime(2026, 11, 5), 30, 31);
+    final planned = repository.dates.length;
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => SettingsProvider(
+              prefs: prefs,
+              alarmScheduler: fakes.FakeAlarmScheduler(),
+              rescheduleTaskService: fakes.FakeRescheduleTaskService(),
+            ),
+          ),
+          ChangeNotifierProvider(create: (_) => ThemeProvider(prefs: prefs)),
+          ChangeNotifierProvider(create: (_) => TextSizeController(prefs)),
+          ChangeNotifierProvider(create: (_) => DigitStyleController(prefs)),
+          ChangeNotifierProvider(
+            create: (_) => FeedbackService(preferences: prefs),
+          ),
+          ChangeNotifierProvider.value(value: prayerTimes),
+        ],
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final item = find.byWidgetPredicate(
+      (w) => w is AlarmMenuItem && w.alarmType == 'morning',
+    );
+    await tester.scrollUntilVisible(
+      item,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    final toggle = find.descendant(of: item, matching: find.byType(Switch));
+    tester.widget<Switch>(toggle).onChanged!(false);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    expect(repository.dates.length, greaterThan(planned));
+  });
 }

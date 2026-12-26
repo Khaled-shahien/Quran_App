@@ -65,6 +65,7 @@ class _ReaderNavButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   const _ReaderNavButton({
+    super.key,
     required this.tooltip,
     required this.icon,
     required this.onPressed,

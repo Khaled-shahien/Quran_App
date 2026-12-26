@@ -26,6 +26,7 @@ import '../di/service_locator.dart';
 import '../result/result.dart';
 import '../router/fade_slide_route.dart';
 import '../widgets/pulse_loader.dart';
+import 'package:sakina_app/features/duas/domain/azkar_category.dart';
 import '../../features/duas/presentation/screens/azkar_details_screen.dart';
 import '../../features/duas/presentation/screens/azkar_screen.dart';
 import '../../features/duas/presentation/screens/duas_screen.dart';
@@ -331,14 +332,14 @@ final GoRouter appRouter = GoRouter(
       path: '/duas/morning',
       pageBuilder: (context, state) => _fadePage(
         state,
-        const AzkarDetailsScreen(categoryName: 'أذكار الصباح'),
+        AzkarDetailsScreen(categoryName: AzkarCategory.morning.key),
       ),
     ),
     GoRoute(
       path: '/duas/evening',
       pageBuilder: (context, state) => _fadePage(
         state,
-        const AzkarDetailsScreen(categoryName: 'أذكار المساء'),
+        AzkarDetailsScreen(categoryName: AzkarCategory.evening.key),
       ),
     ),
     GoRoute(

@@ -2,10 +2,12 @@ import 'package:sakina_app/core/result/result.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:sakina_app/core/theme/app_design.dart';
 import 'package:sakina_app/features/islamic_guide/domain/entities/guide_entities.dart';
 import 'package:sakina_app/features/islamic_guide/domain/repositories/islamic_guide_repository.dart';
 import 'package:sakina_app/features/islamic_guide/presentation/providers/islamic_guide_provider.dart';
 import 'package:sakina_app/features/islamic_guide/presentation/screens/islamic_guide_screen.dart';
+import 'package:sakina_app/l10n/app_localizations.dart';
 
 const List<GuideBlock> _filler = <GuideBlock>[
   GuideBlock(label: 'قومه', text: 'نص تجريبي'),
@@ -138,5 +140,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('يونس عليه السلام'), findsOneWidget);
+  });
+
+  testWidgets('in English the Arabic pages still run from the right', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ChangeNotifierProvider<IslamicGuideProvider>(
+        create: (_) =>
+            IslamicGuideProvider(repository: _FakeRepository())..load(),
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: IslamicGuideScreen(initialSectionId: 'pillars'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    TextDirection at(Finder f) => Directionality.of(tester.element(f));
+    expect(at(find.text('أركان الإسلام والإيمان')), TextDirection.rtl);
+    expect(at(find.text('الشهادتان')), TextDirection.rtl);
+    expect(at(find.textContaining('awaits review')), TextDirection.ltr);
+    // The tabs sit on the dark header: brown on brown could not be read.
+    final BuildContext tab = tester.element(find.text('الأنبياء والرسل'));
+    final Color header = SakinaDecor.of(tab).heroColors.first;
+    final Color label = Color.alphaBlend(
+      DefaultTextStyle.of(tab).style.color!,
+      header,
+    );
+    final double contrast =
+        (label.computeLuminance() + 0.05) / (header.computeLuminance() + 0.05);
+    expect(contrast, greaterThan(4.5));
   });
 }

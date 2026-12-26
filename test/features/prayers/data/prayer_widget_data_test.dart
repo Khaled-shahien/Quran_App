@@ -40,50 +40,89 @@ void main() {
   test('encode keeps order, instants and display labels', () {
     final data = PrayerWidgetData.encode(
       place: 'القاهرة، مصر',
-      hijri: '٧ جمادى الآخرة ١٤٤٨هـ',
-      prayers: [
+      days: [
         (
-          prayer: DailyPrayer.fajr,
-          name: 'الفجر',
-          at: DateTime.utc(2026, 11, 18, 2, 50),
-          label: '04:50',
+          hijri: '٧ جمادى الآخرة ١٤٤٨هـ',
+          prayers: [
+            (
+              prayer: DailyPrayer.fajr,
+              name: 'الفجر',
+              at: DateTime.utc(2026, 11, 18, 2, 50),
+              label: '4:50',
+            ),
+          ],
         ),
       ],
     );
-    final p = (data['prayers'] as List).single as Map;
+    final day = (data['days'] as List).single as Map;
+    final p = (day['prayers'] as List).single as Map;
     expect(p['id'], 'fajr');
     expect(p['at'], DateTime.utc(2026, 11, 18, 2, 50).millisecondsSinceEpoch);
-    expect(data['hijri'], isNotNull);
+    expect(day['hijri'], isNotNull);
   });
 
-  test('a successful fetch writes today and tomorrow for the widget', () async {
-    SharedPreferences.setMockInitialValues({'digit_style': 'arabic'});
-    final prefs = await SharedPreferences.getInstance();
-    final provider = PrayerTimesProvider(
-      repository: _Repository(),
-      preferences: prefs,
-      nearestCity: (_, _) async => null,
-    );
-    addTearDown(provider.dispose);
-    await provider.selectLocation(
-      30.0444,
-      31.2357,
-      'القاهرة',
-      5,
-      timeZone: 'Africa/Cairo',
-    );
-    // Written without blocking the fetch.
-    for (var i = 0; i < 20 && !prefs.containsKey(PrayerWidgetData.key); i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
-    final decoded =
+  group('after a place is chosen', () {
+    late SharedPreferences prefs;
+    late PrayerTimesProvider provider;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({'digit_style': 'arabic'});
+      prefs = await SharedPreferences.getInstance();
+      provider = PrayerTimesProvider(
+        repository: _Repository(),
+        preferences: prefs,
+        nearestCity: (_, _) async => null,
+      );
+      addTearDown(provider.dispose);
+      await provider.selectLocation(
+        30.0444,
+        31.2357,
+        'القاهرة',
+        5,
+        timeZone: 'Africa/Cairo',
+      );
+    });
+
+    Map<String, dynamic> written() =>
         jsonDecode(prefs.getString(PrayerWidgetData.key)!)
             as Map<String, dynamic>;
-    final prayers = decoded['prayers'] as List;
-    expect(prayers, hasLength(10));
-    expect(decoded['place'], 'القاهرة');
-    expect((prayers.first as Map)['label'], '٠٤:٥٠');
-    final ats = [for (final p in prayers) (p as Map)['at'] as int];
-    expect(ats, orderedEquals([...ats]..sort()));
+
+    // It used to hold two days, so a widget went blank when the app was not
+    // opened for longer.
+    test('two weeks of days are written in order', () {
+      final days = (written()['days'] as List).cast<Map<String, dynamic>>();
+      expect(days, hasLength(PrayerWidgetData.days));
+      expect(written()['place'], 'القاهرة');
+      final prayers = [
+        for (final day in days) ...(day['prayers'] as List).cast<Map>(),
+      ];
+      expect(prayers, hasLength(PrayerWidgetData.days * 5));
+      expect(prayers.first['label'], '٤:٥٠');
+      expect(prayers[1]['label'], '١١:٤٠');
+      expect(prayers[2]['label'], '٢:٣٥');
+      final ats = [for (final p in prayers) p['at'] as int];
+      expect(ats, orderedEquals([...ats]..sort()));
+    });
+
+    test('each day has its own Hijri date', () {
+      final days = (written()['days'] as List).cast<Map<String, dynamic>>();
+      final dates = {for (final day in days) day['hijri']};
+      expect(dates, hasLength(days.length));
+      expect(dates.contains(null), isFalse);
+    });
+
+    test('a background run writes the same from the saved settings', () async {
+      final before = written();
+      await prefs.remove(PrayerWidgetData.key);
+      await PrayerWidgetData.update(prefs: prefs, repository: _Repository());
+      expect(written(), before);
+    });
+
+    test('without a place nothing is written', () async {
+      await prefs.remove('prayer_latitude');
+      await prefs.remove(PrayerWidgetData.key);
+      await PrayerWidgetData.update(prefs: prefs, repository: _Repository());
+      expect(prefs.containsKey(PrayerWidgetData.key), isFalse);
+    });
   });
 }

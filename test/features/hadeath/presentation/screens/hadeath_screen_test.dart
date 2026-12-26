@@ -66,6 +66,41 @@ void main() {
     );
   }
 
+  testWidgets('a search can find nothing, be cleared, and is not kept', (
+    tester,
+  ) async {
+    final provider = HadeathProvider(
+      repository: FakeHadeathRepository(
+        onGetAll: () async => const [
+          HadeathEntity(title: 'النية', content: ['إنما الأعمال']),
+          HadeathEntity(title: 'الصدق', content: ['عليكم بالصدق']),
+        ],
+      ),
+    );
+    Widget screen(Key key) => ChangeNotifierProvider.value(
+      value: provider,
+      child: MaterialApp(home: HadeathScreen(key: key)),
+    );
+    await tester.pumpWidget(screen(const ValueKey(1)));
+    await tester.pumpAndSettle();
+    final field = find.byKey(const Key('hadith-search'));
+    await tester.enterText(field, 'كلمة');
+    await tester.pump();
+    expect(find.text('لا يوجد حديث بهذه الكلمات. جرّب كلمة أخرى.'), findsOne);
+
+    await tester.tap(find.byTooltip('مسح البحث'));
+    await tester.pump();
+    expect(find.text('النية'), findsOne);
+
+    await tester.enterText(field, 'الصدق');
+    await tester.pump();
+    expect(find.text('النية'), findsNothing);
+    // Left and opened again: everything is there.
+    await tester.pumpWidget(screen(const ValueKey(2)));
+    await tester.pumpAndSettle();
+    expect(find.text('النية'), findsOne);
+  });
+
   testWidgets('shows loader then renders ahadeth list', (tester) async {
     final completer = Completer<List<HadeathEntity>>();
     final repo = FakeHadeathRepository(onGetAll: () => completer.future);

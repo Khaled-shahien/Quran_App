@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'anchored_reminders.dart';
+import 'daily_reminder_notifications.dart';
 import 'notification_content.dart';
 import 'notification_service.dart';
 import 'notification_style.dart';
@@ -142,17 +143,22 @@ class PrayerAlertNotifications {
     DateTime? sunrise,
   }) async {
     if (prayerTimes.isEmpty) return;
-    final date = prayerTimes.values.first;
-    for (final prayer in DailyPrayer.values) {
-      final legacyId = prayerBaseId(prayer);
-      await _core.cancelNotification(legacyId);
-      await _core.cancelNotification(prayerNotificationId(legacyId, date));
-      await _core.cancelNotification(
-        prayerReminderNotificationId(legacyId, date),
-      );
-    }
-    await _core.cancelNotification(AnchoredReminders.morningId(date));
-    await _core.cancelNotification(AnchoredReminders.eveningId(date));
+    final date = prayerDayOf(prayerTimes);
+    final DateTime localDay = date.toLocal();
+    // Whatever is planned below replaces its own id; this takes away what
+    // the current settings no longer ask for.
+    await _core.cancelPending([
+      for (final prayer in DailyPrayer.values) ...[
+        prayerBaseId(prayer),
+        prayerNotificationId(prayerBaseId(prayer), date),
+        prayerReminderNotificationId(prayerBaseId(prayer), date),
+        wirdPortionNotificationId(localDay, prayer),
+        iqamaNotificationId(localDay, prayer),
+      ],
+      AnchoredReminders.morningId(date),
+      AnchoredReminders.eveningId(date),
+      if (settings.muted) prayerWindowEndingNotificationId,
+    ]);
 
     final names = <DailyPrayer, String>{
       for (final prayer in prayerTimes.keys) prayer: appL10n.prayerName(prayer),
@@ -164,7 +170,7 @@ class PrayerAlertNotifications {
     final AfterAdhanSettings after = AfterAdhanSettingsStore(prefs).read();
     final bool android =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
-    final bool wake =
+    final bool wakeWanted =
         android &&
         wakesForFajr(
           after: after,
@@ -172,6 +178,7 @@ class PrayerAlertNotifications {
           sunrise: sunrise,
           now: now,
         );
+    final bool wake = wakeWanted && await _core.canRingAlarm();
 
     for (final alert in planPrayerAlerts(
       times: prayerTimes,
@@ -179,6 +186,7 @@ class PrayerAlertNotifications {
       settings: settings,
       now: now,
       skipFajrAlert: wake,
+      callForFajr: wakeWanted && !wake,
     )) {
       await schedulePrayerNotification(
         id: alert.id,
@@ -192,26 +200,29 @@ class PrayerAlertNotifications {
     }
     await _scheduleAnchoredReminders(prayerTimes);
     await _scheduleWirdPortions(prayerTimes, prefs, now);
-    await _scheduleIqamaAlerts(prayerTimes, settings, prefs, now, digits);
+    final IqamaSettings iqama = IqamaStore(prefs).read();
+    await _scheduleIqamaAlerts(prayerTimes, settings, iqama, now, digits);
     if (!android) return;
-    final DateTime day = date.toLocal();
     await SakinaAlarms.setQuietWindows(
-      day,
+      localDay,
       planQuietWindows(
         times: prayerTimes,
         alerts: settings,
         after: after,
         now: now,
+        iqama: iqama,
       ),
     );
     await SakinaAlarms.setFajrWake(
-      day,
+      localDay,
       wake
           ? FajrWakeAlarm(
               at: prayerTimes[DailyPrayer.fajr]!,
               sunrise: sunrise!,
               snoozeMinutes: after.snoozeMinutes,
-              sound: settings.modeFor(DailyPrayer.fajr) == PrayerAlertMode.adhan
+              sound:
+                  settings.chosenModeFor(DailyPrayer.fajr) ==
+                      PrayerAlertMode.adhan
                   ? settings.voiceFor(DailyPrayer.fajr).resource
                   : null,
               texts: FajrWakeTexts(
@@ -236,29 +247,25 @@ class PrayerAlertNotifications {
   Future<void> _scheduleIqamaAlerts(
     Map<DailyPrayer, DateTime> prayerTimes,
     AdhanSettings settings,
-    SharedPreferences prefs,
+    IqamaSettings iqama,
     DateTime now,
     DigitStyle digits,
   ) async {
-    final DateTime day = prayerTimes.values.first.toLocal();
-    for (final p in DailyPrayer.values) {
-      await _core.cancelNotification(iqamaNotificationId(day, p));
-    }
-    final IqamaSettings iqama = IqamaStore(prefs).read();
-    if (iqama.alertMinutes == 0) return;
+    final DateTime day = prayerDayOf(prayerTimes).toLocal();
     for (final MapEntry(key: prayer, value: adhan) in prayerTimes.entries) {
       final DateTime? at = iqama.iqamaAt(prayer, adhan);
-      if (at == null || settings.modeFor(prayer) == PrayerAlertMode.silent) {
+      final DateTime? alertAt = iqama.alertAt(prayer, adhan);
+      if (at == null ||
+          alertAt == null ||
+          !alertAt.isAfter(now) ||
+          settings.modeFor(prayer) == PrayerAlertMode.silent) {
         continue;
       }
-      final DateTime alertAt = at.subtract(
-        Duration(minutes: iqama.alertMinutes),
-      );
-      if (!alertAt.isAfter(now) || !alertAt.isAfter(adhan)) continue;
       await _core.scheduleOneTimeNotification(
         id: iqamaNotificationId(day, prayer),
-        title: appL10n.iqamaNotificationTitle(
-          applyDigitStyle('${iqama.alertMinutes}', digits),
+        title: applyDigitStyle(
+          appL10n.iqamaNotificationTitle(iqama.alertMinutes),
+          digits,
         ),
         body: appL10n.iqamaNotificationBody(
           appL10n.prayerName(prayer),
@@ -280,10 +287,7 @@ class PrayerAlertNotifications {
     SharedPreferences prefs,
     DateTime now,
   ) async {
-    final DateTime day = prayerTimes.values.first.toLocal();
-    for (final p in DailyPrayer.values) {
-      await _core.cancelNotification(wirdPortionNotificationId(day, p));
-    }
+    final DateTime day = prayerDayOf(prayerTimes).toLocal();
     if (prefs.getBool(wirdAfterPrayersKey) != true) return;
     if (day.year != now.year || day.month != now.month || day.day != now.day) {
       return;
@@ -350,6 +354,10 @@ class PrayerAlertNotifications {
       now: DateTime.now(),
     )) {
       final bool morning = r.kind == AnchoredReminderKind.morning;
+      // The clock-time reminder stood in while there was no prayer place.
+      await _core.cancelPending([
+        DailyReminderNotifications.clockReminderId(morning: morning),
+      ]);
       await _core.scheduleOneTimeNotification(
         id: r.id,
         title: morning
@@ -380,26 +388,19 @@ class PrayerAlertNotifications {
 
   static const int _testPrayerAlertId = 2999;
 
-  /// Cancel all prayer time notifications.
+  /// Cancels every prayer alert still waiting, the reminders tied to the
+  /// prayer times, and the native alarms.
   Future<void> cancelAllPrayerNotifications() async {
     await _core.initialize(requestPermissions: false);
     if (!_core.isPluginAvailable) return;
 
-    for (final int id in allPrayerNotificationIds()) {
-      await _core.flutterLocalNotificationsPlugin.cancel(id: id);
-    }
-    for (final int id in AnchoredReminders.allIds()) {
-      await _core.flutterLocalNotificationsPlugin.cancel(id: id);
-    }
-    for (final int id in allWirdPortionNotificationIds()) {
-      await _core.flutterLocalNotificationsPlugin.cancel(id: id);
-    }
-    for (final int id in allIqamaNotificationIds()) {
-      await _core.flutterLocalNotificationsPlugin.cancel(id: id);
-    }
-    await _core.flutterLocalNotificationsPlugin.cancel(
-      id: prayerWindowEndingNotificationId,
-    );
+    await _core.cancelPending([
+      ...allPrayerNotificationIds(),
+      ...AnchoredReminders.allIds(),
+      ...allWirdPortionNotificationIds(),
+      ...allIqamaNotificationIds(),
+      prayerWindowEndingNotificationId,
+    ]);
     await SakinaAlarms.clearAll();
 
     developer.log(

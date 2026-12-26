@@ -75,7 +75,7 @@ class PrayerReplenishmentService {
   int get days =>
       _days ??
       prayerWindowDays(
-        AdhanSettingsStore(preferences).read(),
+        AdhanSettingsStore(preferences).read().copyWith(muted: !_alertsOn),
         ios: !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS,
       );
   final int? _days;
@@ -84,8 +84,8 @@ class PrayerReplenishmentService {
   /// today itself and then passes 1 to fill the rest of the window.
   final int firstDay;
 
-  /// Whether disabled reminders or a missing/invalid location cancel all
-  /// prayer notifications. The UI isolate's follow-up passes false: its own
+  /// Whether a missing or invalid location cancels all prayer
+  /// notifications. The UI isolate's follow-up passes false: its own
   /// schedule call already handled those cases from the provider's state.
   final bool cancelWhenUnconfigured;
 
@@ -97,15 +97,20 @@ class PrayerReplenishmentService {
       expectedGeneration != null &&
       SchedulingGeneration.read(preferences) != expectedGeneration;
 
-  /// Returns the last day it scheduled, or null when it scheduled nothing
-  /// (disabled, unconfigured, superseded or settings changed meanwhile).
+  bool get _alertsOn =>
+      preferences.getBool(
+        LocalPrayerNotificationScheduler
+            .prayerNotificationsEnabledPreferenceKey,
+      ) ??
+      true;
+
+  /// Returns the last day with prayer alerts it scheduled, or null when there
+  /// are none (switched off, unconfigured, superseded or settings changed
+  /// meanwhile).
   Future<DateTime?> replenish() async {
     await preferences.reload();
     if (_superseded) return null;
-    if (!(preferences.getBool('prayer_notifications_enabled') ?? true)) {
-      if (cancelWhenUnconfigured) await scheduler.cancelPrayerNotifications();
-      return null;
-    }
+    final bool alertsOn = _alertsOn;
     final latitude = preferences.getDouble('prayer_latitude');
     final longitude = preferences.getDouble('prayer_longitude');
     final method =
@@ -159,7 +164,7 @@ class PrayerReplenishmentService {
       }
       await preferences.reload();
       if (_superseded ||
-          !(preferences.getBool('prayer_notifications_enabled') ?? true) ||
+          _alertsOn != alertsOn ||
           preferences.getDouble('prayer_latitude') != latitude ||
           preferences.getDouble('prayer_longitude') != longitude ||
           (preferences.getInt('prayer_method') ??
@@ -178,6 +183,6 @@ class PrayerReplenishmentService {
       );
       lastDay = target;
     }
-    return lastDay;
+    return alertsOn ? lastDay : null;
   }
 }

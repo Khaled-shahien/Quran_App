@@ -135,11 +135,14 @@ void main() {
     expect(scheduler.dates, isEmpty);
   });
 
-  test('disabled reminders cancel without any network request', () async {
+  // The scheduler mutes the prayer alerts themselves; what follows the
+  // prayer times (adhkar, wird, Fajr alarm) must not run out.
+  test('with alerts off the days are still planned, but no alert day is '
+      'reported', () async {
     await prefs.setBool('prayer_notifications_enabled', false);
-    await service.replenish();
-    expect(repository.dates, isEmpty);
-    expect(scheduler.cancels, 1);
+    expect(await service.replenish(), isNull);
+    expect(scheduler.dates, hasLength(3));
+    expect(scheduler.cancels, 0);
   });
 
   test(

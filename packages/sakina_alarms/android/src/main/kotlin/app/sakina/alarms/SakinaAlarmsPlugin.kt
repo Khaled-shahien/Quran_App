@@ -52,6 +52,11 @@ class SakinaAlarmsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 AlarmPlanner.rearm(context)
                 result.success(null)
             }
+            "cancelSnooze" -> {
+                AlarmStore.setSnooze(context, null)
+                AlarmPlanner.rearm(context)
+                result.success(null)
+            }
             "clearAll" -> {
                 AlarmStore.clear(context)
                 AlarmPlanner.rearm(context)

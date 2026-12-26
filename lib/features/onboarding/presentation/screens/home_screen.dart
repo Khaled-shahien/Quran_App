@@ -1,3 +1,4 @@
+import 'package:sakina_app/features/prayers/presentation/prayer_labels.dart';
 import 'package:sakina_app/features/practice_log/presentation/weekly_reflection_card.dart';
 import 'package:sakina_app/features/settings/presentation/providers/simple_mode_controller.dart';
 import 'package:sakina_app/features/onboarding/presentation/widgets/simple_home.dart';
@@ -9,6 +10,10 @@ import 'package:sakina_app/core/widgets/geometric_pattern.dart';
 import 'package:sakina_app/core/accessibility/digit_style.dart';
 import 'dart:async';
 import 'package:sakina_app/l10n/localization.dart';
+import 'package:flutter/foundation.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:sakina_app/core/constants/app_links.dart';
+import 'package:sakina_app/core/widgets/external_link_confirmation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -147,11 +152,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final decor = SakinaDecor.of(context);
 
+    // Without a location the header holds a sentence, which wraps.
+    final bool hasNext = context.select<PrayerTimesProvider, bool>(
+      (prayers) => prayers.nextPrayer != null,
+    );
     return SliverAppBar(
-      // Grows with large text so the next-prayer details never clip.
+      // Grows with large text so what the header says never clips.
       expandedHeight:
           220 +
-          250 * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
+          (hasNext ? 150 : 250) *
+              (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
       pinned: true,
       stretch: true,
       backgroundColor: decor.heroColors.last,
@@ -202,34 +212,45 @@ class _HomeScreenState extends State<HomeScreen> {
     return Drawer(
       width: (MediaQuery.sizeOf(context).width * 0.85).clamp(0.0, 380.0),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      child: Directionality(
-        textDirection: Directionality.of(context),
-        child: Column(
-          children: [
-            _DrawerHeader(onClose: () => Navigator.pop(context)),
-            SakinaSegmented(
-              margin: const EdgeInsets.all(AppSpacing.md),
-              labels: [appL10n.homeScreenMessage3, appL10n.homeScreenMessage4],
-              semanticLabelFor: (label) => appL10n.homeScreenMessage5(label),
-              selectedIndex: drawerSubTab,
-              onChanged: (index) => setState(() => drawerSubTab = index),
-            ),
+      // A drawer does not tell Android that it handles Back, so with
+      // predictive back the button would close the app instead of the menu.
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _scaffoldKey.currentState?.closeEndDrawer();
+        },
+        child: Directionality(
+          textDirection: Directionality.of(context),
+          child: Column(
+            children: [
+              _DrawerHeader(onClose: () => Navigator.pop(context)),
+              SakinaSegmented(
+                margin: const EdgeInsets.all(AppSpacing.md),
+                labels: [
+                  appL10n.homeScreenMessage3,
+                  appL10n.homeScreenMessage4,
+                ],
+                semanticLabelFor: (label) => appL10n.homeScreenMessage5(label),
+                selectedIndex: drawerSubTab,
+                onChanged: (index) => setState(() => drawerSubTab = index),
+              ),
 
-            // محتوى القائمة المتغير.
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: AppMotion.of(context, AppMotion.base),
-                switchInCurve: AppMotion.enter,
-                switchOutCurve: AppMotion.leave,
-                child: KeyedSubtree(
-                  key: ValueKey<int>(drawerSubTab),
-                  child: drawerSubTab == 0
-                      ? _buildSettingsList()
-                      : _buildFavoritesList(),
+              // محتوى القائمة المتغير.
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: AppMotion.of(context, AppMotion.base),
+                  switchInCurve: AppMotion.enter,
+                  switchOutCurve: AppMotion.leave,
+                  child: KeyedSubtree(
+                    key: ValueKey<int>(drawerSubTab),
+                    child: drawerSubTab == 0
+                        ? _buildSettingsList()
+                        : _buildFavoritesList(),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

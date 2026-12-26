@@ -47,6 +47,8 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
     final selected = controller.selected;
     final count = controller.count;
     final target = selected?.target ?? 0;
+    // The phrases run from the right; the app's own words follow its language.
+    final TextDirection ui = Directionality.of(context);
     final phraseText = selected == null ? '' : tasbihPhraseText(selected, l10n);
 
     return SakinaHeroScaffold(
@@ -59,7 +61,7 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
         ),
         IconButton(
           tooltip: l10n.tasbeehScreenMessage8,
-          icon: Icon(Icons.refresh, color: scheme.error),
+          icon: const Icon(Icons.refresh),
           onPressed: _resetCounters,
         ),
       ],
@@ -164,12 +166,14 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
                                             context.digits(count),
                                             context.digits(target),
                                           ),
+                                          textDirection: ui,
                                           style: theme.textTheme.bodyMedium,
                                         ),
                                       ],
                                       const SizedBox(height: AppSpacing.xs),
                                       Text(
                                         l10n.tasbihTapHint,
+                                        textDirection: ui,
                                         textAlign: TextAlign.center,
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(

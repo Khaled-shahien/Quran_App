@@ -484,3 +484,40 @@ class _AnchoredListState extends State<_AnchoredList> {
     );
   }
 }
+
+/// The end of a surah, with a button to the next one.
+class _SurahEnd extends StatelessWidget {
+  const _SurahEnd({required this.nextName, required this.onNext});
+
+  final String nextName;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final l10n = l10nOf(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xl),
+      child: Column(
+        children: [
+          Text(
+            l10n.readerSurahEnd,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          FilledButton.tonal(
+            key: const Key('reader-next-surah'),
+            onPressed: onNext,
+            child: Text(
+              l10n.readerNextSurah(nextName),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

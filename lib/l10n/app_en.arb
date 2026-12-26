@@ -7,7 +7,6 @@
   "todayPrayerTimes": "Today''s times",
   "searchQuran": "Search the Quran",
   "searchAyah": "Search for a verse",
-  "searchHint": "You can search without diacritics",
   "searchEmpty": "No results. Try other words",
   "appConstantsMessage1": "Sakina",
   "appStringsMessage1": "The complete Quran app",
@@ -71,7 +70,6 @@
   "notificationServiceMessage15": "Surah Al-Baqarah reminder",
   "notificationServiceMessage16": "It is time to read Surah Al-Baqarah. Open the app to read along.",
   "notificationServiceMessage17": "It is time for {value1} prayer",
-  "notificationServiceMessage18": "Tap to open the app and continue your wird",
   "notificationServiceMessage19": "⏰ Morning adhkar reminder",
   "notificationServiceMessage20": "It is time for the morning adhkar. اللهم ما أصبح بك من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر",
   "notificationServiceMessage21": "⏰ Evening adhkar reminder",
@@ -80,8 +78,6 @@
   "notificationServiceMessage24": "It is time to read Surah Al-Mulk. قال صلى الله عليه وسلم: \"إن سورة من القرآن ثلاثون آية شفعت لرجل حتى غفر له: تبارك الذي بيده الملك\"",
   "notificationServiceMessage25": "⏰ Surah Al-Baqarah reminder",
   "notificationServiceMessage26": "It is time to read Surah Al-Baqarah. قال صلى الله عليه وسلم: \"اقرأوا سورة البقرة، فإن أخذها بركة وتركها حسرة ولا تستطيعها البطلة\"",
-  "placeholderScreenMessage1": "This feature is being built",
-  "placeholderScreenMessage2": "Coming soon, God willing",
   "azkarDetailsScreenMessage1": "Back to the previous screen",
   "azkarDetailsScreenMessage2": "Back",
   "azkarDetailsScreenMessage3": "The adhkar could not be loaded",
@@ -122,12 +118,9 @@
   "khatmaDurationScreenMessage8": "Page (604)",
   "khatmaDurationScreenMessage9": "Hizb (60)",
   "khatmaDurationScreenMessage10": "Juz (30)",
-  "khatmaDurationScreenMessage11": "Suggested wird: {value1} {value2} a day",
-  "khatmaDurationScreenMessage12": "Expected time to finish: {value1} days",
   "khatmaDurationScreenMessage13": "Khatma created!",
   "khatmaDurationScreenMessage14": "Continue",
   "khatmaDurationScreenMessage15": "Khatma length:",
-  "khatmaDurationScreenMessage16": "{value1} days",
   "khatmaDurationScreenMessage17": "Daily wird:",
   "khatmaDurationScreenMessage18": "Reminder time:",
   "khatmaLocationScreenMessage1": "Chosen juz",
@@ -145,13 +138,11 @@
   "articlesRemoteDatasourceMessage8": "Benefits and articles",
   "articlesRemoteDatasourceMessage9": "Articles could not be loaded. Check your internet connection",
   "articlesRemoteDatasourceMessage10": "{value1} could not be loaded ({value2})",
-  "audioRemoteDatasourceMessage1": "The list of reciters could not be loaded ({value1})",
   "videoRemoteDatasourceMessage1": "Add a YouTube API key to show videos",
   "videoRemoteDatasourceMessage2": "The daily video limit was reached. Try later",
   "videoRemoteDatasourceMessage3": "Videos could not be loaded ({value1})",
   "surahAudioModelMessage1": "Surah {value1}",
   "mediaRepositoryImplMessage1": "Articles could not be loaded",
-  "mediaRepositoryImplMessage2": "Audio could not be loaded",
   "mediaRepositoryImplMessage3": "Videos could not be loaded",
   "mediaRepositoryImplMessage4": "The connection timed out. Try again",
   "mediaRepositoryImplMessage5": "Check your internet connection",
@@ -173,25 +164,14 @@
   "articlesScreenMessage2": "No articles available now",
   "articlesScreenMessage3": "All sources",
   "audioScreenMessage1": "Audio",
-  "audioScreenMessage2": "All reciters",
-  "audioScreenMessage3": "Search results",
-  "audioScreenMessage4": "No matching results",
-  "audioScreenMessage5": "Search by reciter name",
-  "audioScreenMessage6": "Clear search",
   "videoScreenMessage1": "Videos",
   "videoScreenMessage2": "No videos available now",
   "articleCardMessage1": "The link could not be opened",
-  "audioPlayerSheetMessage1": "Open the recitation in the audio player",
-  "audioPlayerSheetMessage2": "Play",
-  "audioPlayerSheetMessage3": "The audio file could not be opened",
-  "reciterCardMessage1": "{value1} surahs",
   "homeScreenMessage1": "Open the side menu",
   "homeScreenMessage2": "Close the side menu",
   "homeScreenMessage3": "More",
   "homeScreenMessage4": "Favourites",
   "homeScreenMessage5": "{value1} tab",
-  "homeScreenMessage6": "On",
-  "homeScreenMessage7": "Off",
   "homeScreenMessage8": "No active khatma",
   "homeScreenMessage9": "Past wirds",
   "homeScreenMessage10": "Coming wirds",
@@ -201,14 +181,11 @@
   "homeScreenMessage14": "No wirds left. The khatma is complete.",
   "homeScreenMessage15": "From {value1} to {value2} ({value3})",
   "homeScreenMessage16": "Completed on {value1}",
-  "homeScreenMessage17": "Wird of day {value1}",
-  "homeScreenMessage18": "Coming",
   "homeScreenMessage19": "Surah data could not be loaded",
   "homeScreenMessage20": "No bookmark saved",
   "homeScreenMessage21": "The saved bookmark could not be opened",
   "homeScreenMessage22": "The surah of the bookmark was not found",
   "homeScreenMessage23": "Something went wrong opening the bookmark",
-  "homeScreenMessage24": "This feature is coming soon, God willing",
   "homeScreenMessage25": "Privacy and content sources",
   "homeScreenMessage26": "Bookmark",
   "homeScreenMessage27": "Library",
@@ -217,31 +194,11 @@
   "homeScreenMessage30": "Surah Al-Kahf",
   "homeScreenMessage31": "Surah Al-Mulk",
   "homeScreenMessage32": "Surah Al-Baqarah",
-  "homeScreenMessage33": "Night mode",
-  "homeScreenMessage34": "Change the app''s look",
   "homeScreenMessage35": "Start a new khatma",
-  "homeScreenMessage36": "Prayer time settings",
   "homeScreenMessage37": "Qibla direction",
-  "homeScreenMessage38": "Adhkar alarms",
-  "homeScreenMessage39": "Morning adhkar alarm",
-  "homeScreenMessage40": "Morning adhkar alarm time",
-  "homeScreenMessage41": "Evening adhkar alarm",
-  "homeScreenMessage42": "Evening adhkar alarm time",
-  "homeScreenMessage43": "Sunnah alarms",
-  "homeScreenMessage44": "Surah Al-Mulk alarm",
-  "homeScreenMessage45": "Surah Al-Mulk alarm time",
-  "homeScreenMessage46": "Surah Al-Baqarah alarm",
-  "homeScreenMessage47": "Surah Al-Baqarah alarm time",
   "homeScreenMessage48": "Sakina",
-  "homeScreenMessage49": "Language",
-  "homeScreenMessage50": "Language settings",
-  "homeScreenMessage51": "Choose the app''s language in Settings.",
   "homeScreenMessage52": "Contact us",
-  "homeScreenMessage53": "mailto:contact@quranapp.com?subject=Sakina - contact",
-  "homeScreenMessage54": "Follow us on Twitter",
-  "homeScreenMessage55": "Follow us on Instagram",
   "homeScreenMessage56": "Share the app",
-  "homeScreenMessage57": "Sakina - a complete Islamic app. Get it now!\n(app link coming soon)",
   "homeScreenMessage58": "Rate Sakina",
   "homeScreenMessage59": "No favourite verses",
   "homeScreenMessage60": "Remove the verse from favourites",
@@ -250,7 +207,6 @@
   "onboardingScreenMessage2": "Skip",
   "onboardingScreenMessage3": "Page {value1} of {value2}",
   "onboardingScreenMessage4": "Previous",
-  "alarmMenuItemMessage1": "Change the {value1} time",
   "alarmMenuItemMessage2": "PM",
   "alarmMenuItemMessage3": "AM",
   "alarmTimePickerDialogMessage1": "The reminder time could not be loaded",
@@ -259,14 +215,12 @@
   "categoryGridWidgetMessage1": "Tasbih",
   "categoryGridWidgetMessage2": "Names",
   "categoryGridWidgetMessage3": "Hadith",
-  "continueReadingCardMessage1": "Continue reading",
   "continueReadingCardMessage2": "The Holy Quran",
   "currentWirdWidgetMessage1": "Today''s wird is done; on to the next one",
   "currentWirdWidgetMessage2": "Khatma complete. May God bless you",
   "currentWirdWidgetMessage3": "Current wird",
   "currentWirdWidgetMessage4": "From the words of God",
   "currentWirdWidgetMessage5": "Khatma started: {value1}",
-  "currentWirdWidgetMessage6": "{value1} / day",
   "currentWirdWidgetMessage7": "Today''s wird: from {value1} to {value2} ({value3})",
   "currentWirdWidgetMessage8": "A saved place to continue the wird",
   "currentWirdWidgetMessage9": "I finished reading",
@@ -275,7 +229,6 @@
   "currentWirdWidgetMessage12": "Are you sure you want to cancel the current khatma?",
   "currentWirdWidgetMessage13": "Undo",
   "currentWirdWidgetMessage14": "Yes, cancel",
-  "currentWirdWidgetMessage15": "Left: {value1} {value2}",
   "currentWirdWidgetMessage16": "Done: {value1}%",
   "currentWirdWidgetMessage17": "Start a new khatma and follow your daily wird with ease",
   "currentWirdWidgetMessage18": "Start a new khatma",
@@ -283,7 +236,6 @@
   "currentWirdWidgetMessage20": "{value1} - verse {value2} - page {value3}",
   "currentWirdWidgetMessage21": "Loading the wird verse...",
   "dailyVerseSectionWidgetMessage1": "Daily verses",
-  "homeDrawerMessage1": "Close the menu",
   "notificationPermissionDialogMessage1": "Turn on notifications",
   "notificationPermissionDialogMessage2": "For the best experience, let the app send notifications to remind you of prayer times, adhkar and your daily wird.",
   "notificationPermissionDialogMessage3": "Allow notifications",
@@ -325,8 +277,6 @@
   "prayerTimesWidgetMessage12": "Isha",
   "prayerTimesWidgetMessage13": "Fajr tomorrow",
   "prayerTimesWidgetMessage14": "Waiting for tomorrow''s times",
-  "prayerTimesWidgetMessage15": "{value1} h {value2} min",
-  "prayerTimesWidgetMessage16": "{value1} min",
   "tabSwitcherWidgetMessage1": "All categories",
   "prayerCalculationPolicyMessage1": "Muslim World League",
   "prayerCalculationPolicyMessage2": "Umm al-Qura",
@@ -362,8 +312,6 @@
   "prayerTimesScreenMessage7": "Update the times",
   "prayerTimesScreenMessage8": "{value1} prayer",
   "prayerTimesScreenMessage9": "Times appear once tomorrow is updated",
-  "prayerTimesPerformanceWidgetMessage1": "Loading prayer times...",
-  "prayerTimesPerformanceWidgetMessage2": "Prayer times could not be loaded",
   "qiblaScreenMessage1": "Open the phone settings and turn on location and its permission for Sakina.",
   "qiblaScreenMessage2": "Refresh location and compass",
   "qiblaScreenMessage3": "Finding your location",
@@ -404,15 +352,14 @@
   "quranScreenMessage1": "Reload the surahs",
   "quranScreenMessage2": "Meccan",
   "quranScreenMessage3": "Medinan",
-  "quranScreenMessage4": "Surah {value1}, {value2} verses, {value3}",
-  "quranScreenMessage5": "{value1} verses",
+  "quranScreenMessage4": "{surah}, {verses}, {revelation}",
   "quranSearchScreenMessage1": "Surah name or number, or part of a verse",
   "quranSearchScreenMessage2": "The Quran could not be loaded. Try again",
   "quranSearchScreenMessage3": "Type a word or part of a verse",
   "quranSearchScreenMessage4": "Surah {value1} • verse {value2}",
   "readerButtonsMessage1": "Save bookmark",
   "readerContentMessage1": "No verses in this surah",
-  "readerContentMessage2": "{value1} • {value2} verses",
+  "readerContentMessage2": "{revelation} • {verses}",
   "readerContentMessage3": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
   "readerControlsMessage1": "Previous page",
   "readerControlsMessage2": "Next page",
@@ -430,7 +377,6 @@
   "tasbeehScreenMessage3": "لا إله إلا الله",
   "tasbeehScreenMessage4": "الله أكبر",
   "tasbeehScreenMessage5": "Tasbih counter",
-  "tasbeehScreenMessage6": "Tasbih",
   "tasbeehScreenMessage7": "Add new",
   "tasbeehScreenMessage8": "Reset",
   "tasbeehScreenMessage9": "Add a new tasbih",
@@ -506,9 +452,6 @@
   "videoCategoryLabel4": "Stories of the prophets",
   "videoCategoryLabel5": "Fiqh",
   "homeReminderTime1": "07:00 AM",
-  "homeReminderTime2": "05:30 PM",
-  "homeReminderTime3": "09:00 PM",
-  "homeReminderTime4": "08:30 PM",
   "startupFailureTitle": "The app could not start",
   "startupFailureMessage": "Something went wrong while getting ready. Try again; if it keeps happening, restart the device.",
   "startupFailureRetry": "Try again",
@@ -522,7 +465,6 @@
   "guideQuranLoadError": "The verses could not be shown.",
   "guideReviewNotice": "This is simplified teaching content, shown while it awaits review by specialists. Ask people of knowledge about detailed questions.",
   "guideSource": "Source: {source}",
-  "guideItemCount": "{count} topics",
   "dateCardHijriLabel": "Hijri date",
   "dateCardGregorianLabel": "Gregorian date",
   "dateCardSemantics": "{weekday}, {hijri}, which is {gregorian}",
@@ -595,8 +537,8 @@
   "adhanChannelName": "Adhan: {voice}",
   "prayerReminderTitle": "Reminder before the prayer",
   "prayerReminderOff": "No reminder",
-  "prayerReminderMinutes": "{minutes} minutes before",
-  "prayerReminderBody": "{minutes} minutes until {prayer} prayer",
+  "prayerReminderMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}} before",
+  "prayerReminderBody": "{minutes, plural, =1{1 minute} other{{minutes} minutes}} until {prayer} prayer",
   "prayerReminderChannel": "Reminder before the prayer",
   "prayerSilentChannel": "Prayer times without sound",
   "prayerNotificationBody": "Tap to read the dua after the adhan",
@@ -714,7 +656,6 @@
   "permissionIntroNotificationsBenefit3": "Reminders for adhkar and your daily wird",
   "permissionIntroNotificationsBenefit4": "Choose or stop alerts in Settings whenever you like",
   "permissionIntroEnableNotifications": "Turn on notifications",
-  "permissionIntroNotificationsGranted": "Notifications are on; the alerts you choose will reach you.",
   "permissionIntroNotificationsDenied": "Notifications were not turned on. You can turn them on later in Settings.",
   "permissionIntroNotificationsSettings": "Notifications for Sakina are off in the device settings. To turn them on, open settings and allow notifications.",
   "permissionIntroLocationTitle": "Accurate times for where you are",
@@ -878,7 +819,7 @@
   "anchoredReminderLabel": "Reminder time",
   "anchoredClockTime": "A fixed time (as chosen above)",
   "anchoredAtPrayer": "At the {prayer} adhan",
-  "anchoredAfterPrayer": "{minutes} minutes after {prayer}",
+  "anchoredAfterPrayer": "{minutes, plural, =1{1 minute} other{{minutes} minutes}} after {prayer}",
   "nowCardTitle": "At this time",
   "nowMorningAdhkar": "Morning adhkar",
   "nowEveningAdhkar": "Evening adhkar",
@@ -892,7 +833,7 @@
   "calendarToday": "Back to this month",
   "calendarUpcoming": "Coming occasions",
   "calendarNow": "Now",
-  "calendarInDays": "in {days} days",
+  "calendarInDays": "{days, plural, =1{in 1 day} other{in {days} days}}",
   "calendarUnavailable": "The Hijri date is not available for this day.",
   "calendarNote": "The calendar follows Umm al-Qura with your Hijri adjustment from Settings; months may start differently in your country depending on the moon sighting.",
   "calendarOpen": "Open the Hijri calendar",
@@ -905,7 +846,7 @@
   "afterAdhanQuietTitle": "Silence the phone after the adhan",
   "afterAdhanQuietHelp": "Do Not Disturb turns on five minutes after the prayer time, then the phone goes back to how it was. Nothing changes if it was already on.",
   "afterAdhanQuietOff": "No",
-  "afterAdhanQuietMinutes": "{minutes} minutes",
+  "afterAdhanQuietMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
   "afterAdhanQuietNeedsAccess": "Silencing the phone needs Do Not Disturb access in the system settings.",
   "afterAdhanGrant": "Allow",
   "fajrWakeSettingTitle": "Fajr alarm",
@@ -916,7 +857,7 @@
   "fajrWakeTitle": "It is time for Fajr prayer",
   "fajrWakeBody": "Rise for the prayer before sunrise",
   "fajrWakeStop": "Stop the alarm",
-  "fajrWakeUntilSunrise": "%s minutes until sunrise",
+  "fajrWakeUntilSunrise": "Minutes until sunrise: %s",
   "fajrWakeSunriseReached": "The sun has risen",
   "fajrWakeChannel": "Fajr alarm",
   "practiceLogTitle": "Worship log",
@@ -958,12 +899,12 @@
   "iqamaSubtitle": "How many minutes after the adhan is each iqama? It shows under the prayer time.",
   "iqamaPrivacy": "These times are kept on your phone only; your location and mosque are never sent anywhere.",
   "iqamaNone": "Not set",
-  "iqamaAfterMinutes": "{minutes} minutes after the adhan",
+  "iqamaAfterMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}} after the adhan",
   "iqamaAlertTitle": "Alert before the iqama",
   "iqamaAlertOff": "No alert",
-  "iqamaAlertMinutes": "{minutes} minutes before",
+  "iqamaAlertMinutes": "{minutes, plural, =1{1 minute before} other{{minutes} minutes before}}",
   "iqamaLine": "Iqama {time}",
-  "iqamaNotificationTitle": "Iqama in {minutes} minutes",
+  "iqamaNotificationTitle": "{minutes, plural, =1{Iqama in 1 minute} other{Iqama in {minutes} minutes}}",
   "iqamaNotificationBody": "{prayer} prayer at your mosque at {time}",
   "hifzTitle": "Hifz review",
   "hifzSummary": "You have memorised {pages} pages; {due} to review today",
@@ -1058,8 +999,8 @@
   "unifiedSearchFailed": "The texts could not be loaded for search. Reopen the screen.",
   "weeklyTitle": "Your week",
   "weeklyKhatma": "You read {amount} {unit} of your khatma",
-  "weeklyAdhkar": "You completed the adhkar {count} times",
-  "weeklyPrayers": "You logged {count} prayers on time",
+  "weeklyAdhkar": "{count, plural, =1{You completed the adhkar 1 time} other{You completed the adhkar {count} times}}",
+  "weeklyPrayers": "{count, plural, =1{You logged 1 prayer on time} other{You logged {count} prayers on time}}",
   "weeklyClosing": "Every steady step counts. Have a good week.",
   "weeklyFreshStart": "A new week begins, and every day is a chance.",
   "weeklySettingTitle": "Your week, on Friday",
@@ -1153,8 +1094,6 @@
   "siraFactLocation": "Place",
   "siraFactPeriod": "Duration",
   "siraFactEnemy": "Opposing side",
-  "siraFactMuslims": "Muslim forces",
-  "siraFactEnemyForces": "Opposing forces",
   "siraAltNames": "Also called: {names}",
   "siraBackground": "Background",
   "siraTimeline": "Timeline",
@@ -1178,7 +1117,6 @@
   "siraCategories": "Categories",
   "siraBrowseByLetter": "Browse by letter",
   "siraAlphabetical": "Alphabetical",
-  "siraProfileInfo": "Profile",
   "siraFullName": "Full name",
   "siraKunya": "Kunya",
   "siraTitles": "Titles",
@@ -1218,11 +1156,283 @@
   "siraQualifierAbout": "About",
   "siraQualifierOver": "More than",
   "siraStatQuote": "In the text: “{quote}”",
-  "siraOutcomeFigures": "The toll",
   "siraDidYouKnow": "Did you know?",
   "siraLifeTimelineHe": "Stations of his life",
   "siraLifeTimelineShe": "Stations of her life",
   "siraJumpHint": "Moves to this section",
   "siraIdentityCard": "Profile card",
-  "siraSectionLabel": "Section {number}: {title}"
+  "siraSectionLabel": "Section {number}: {title}",
+  "khatmaPages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@khatmaPages": {
+    "description": "An amount of reading in mushaf pages.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaHizbs": "{count, plural, =1{1 hizb} other{{count} hizbs}}",
+  "@khatmaHizbs": {
+    "description": "An amount of reading in hizbs (half a juz).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaJuzs": "{count} juz",
+  "@khatmaJuzs": {
+    "description": "An amount of reading in juz.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@khatmaDays": {
+    "description": "A number of days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaPlanSummary": "{amount} a day, finishing on {date}",
+  "@khatmaPlanSummary": {
+    "description": "The plan in one sentence.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPerDay": "{amount} a day",
+  "@khatmaPerDay": {
+    "description": "How much is read each day.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaRemaining": "Left: {amount}",
+  "@khatmaRemaining": {
+    "description": "How much of the khatma is still to be read.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaEditPlan": "Edit the plan",
+  "khatmaEditHelp": "What you have read stays. Only the rest is divided again.",
+  "khatmaDaysLeft": "Days left:",
+  "khatmaSavePlan": "Save the plan",
+  "khatmaPlanSaved": "Plan updated",
+  "khatmaKeep": "No, keep it",
+  "khatmaFinishedTitle": "Khatma complete",
+  "khatmaFinishedPeriod": "From {start} to {finish}, in {days}",
+  "@khatmaFinishedPeriod": {
+    "description": "When a finished khatma was read.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "finish": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPast": "Past khatmas",
+  "recitationDownloadCancel": "Cancel the download",
+  "hadithNoResults": "No hadith has these words. Try another word.",
+  "fajrWakeNeedsExact": "The system does not let the alarm ring on the minute. Until you allow it you get the usual Fajr alert.",
+  "fajrWakeNeedsNotifications": "Notifications are off for this app, so the Fajr alarm cannot ring.",
+  "prayerExplainPolar": "Latitude used",
+  "prayerExplainPolarValue": "{latitude}° (the sun does not rise or set at your place these days, so the nearest place where it does is used)",
+  "@prayerExplainPolarValue": {
+    "placeholders": {
+      "latitude": {
+        "type": "String"
+      }
+    }
+  },
+  "@fajrWakeUntilSunrise": {
+    "description": "%s is replaced on the alarm screen with the minutes."
+  },
+  "readerSurahEnd": "End of the surah",
+  "readerNextSurah": "Next surah: {name}",
+  "@readerNextSurah": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readerKeepScreenOn": "Keep the screen on",
+  "readerKeepScreenOnHint": "While reading, and for up to ten minutes without a touch.",
+  "nightTimesTitle": "The night, from Maghrib to Fajr",
+  "nightMiddle": "Midnight",
+  "nightLastThird": "Last third begins",
+  "shareAppText": "Sakina: the Quran, adhkar and prayer times\n{link}",
+  "@shareAppText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "description": "Time left. Follows a word such as \"in\", which sets the Arabic case.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "description": "As durationMinutes.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} {minutes}",
+  "@durationHoursMinutes": {
+    "description": "Joins durationHours and durationMinutes.",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "@prayerReminderMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@prayerReminderBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "@anchoredAfterPrayer": {
+    "description": "Reminder some minutes after the prayer.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "@afterAdhanQuietMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@iqamaAfterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@recitationSleepMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "quranVerseCount": "{count, plural, =1{1 verse} other{{count} verses}}",
+  "@quranVerseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@quranScreenMessage4": {
+    "description": "Read aloud for a surah in the list.",
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "verses": {
+        "type": "String"
+      },
+      "revelation": {
+        "type": "String"
+      }
+    }
+  },
+  "@readerContentMessage2": {
+    "placeholders": {
+      "revelation": {
+        "type": "String"
+      },
+      "verses": {
+        "type": "String"
+      }
+    }
+  },
+  "@calendarInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@iqamaAlertMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@iqamaNotificationTitle": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@weeklyAdhkar": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@weeklyPrayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

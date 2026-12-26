@@ -65,11 +65,11 @@ class SearchHit {
 
 class _Entry {
   _Entry(this.source, this.title, String text, this.target)
-    : text = NormalizedText(text);
+    : text = SearchText(text);
 
   final SearchSource source;
   final String title;
-  final NormalizedText text;
+  final SearchText text;
   final SearchTarget target;
 }
 

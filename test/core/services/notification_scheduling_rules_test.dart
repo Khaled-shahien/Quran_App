@@ -38,7 +38,7 @@ void main() {
       expect((next.month, next.day, next.hour, next.minute), (3, 8, 7, 0));
     });
 
-    test('uses today while the time is more than two minutes away', () {
+    test('uses today while the time is ahead', () {
       final next = NotificationTiming.nextDailyOccurrence(
         tz.TZDateTime(newYork, 2026, 6, 1, 6, 57),
         7,
@@ -47,13 +47,26 @@ void main() {
       expect((next.day, next.hour), (1, 7));
     });
 
-    test('moves to tomorrow inside the two-minute margin', () {
+    // The margin was two minutes: rescheduling at 6:59 moved a 7:00
+    // reminder to the next day, so that day's was lost.
+    test('keeps a reminder that is due within a minute', () {
       final next = NotificationTiming.nextDailyOccurrence(
         tz.TZDateTime(newYork, 2026, 6, 30, 6, 59),
         7,
         0,
       );
-      expect((next.month, next.day, next.hour), (7, 1, 7));
+      expect((next.month, next.day, next.hour), (6, 30, 7));
+    });
+
+    test('moves to tomorrow once the time has come', () {
+      for (final (minute, second) in [(59, 57), (60, 0), (61, 0)]) {
+        final next = NotificationTiming.nextDailyOccurrence(
+          tz.TZDateTime(newYork, 2026, 6, 30, 6, minute, second),
+          7,
+          0,
+        );
+        expect((next.month, next.day, next.hour), (7, 1, 7));
+      }
     });
   });
 

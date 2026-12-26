@@ -16,6 +16,18 @@ class QuranDivisionStart {
   final int page;
 }
 
+/// The page each Juz starts on, for code that cannot wait for the asset. A
+/// test compares it with `assets/quran_master.json`.
+const List<int> juzStartPages = [
+  1, 22, 42, 62, 82, 102, 121, 142, 162, 182, //
+  201, 222, 242, 262, 282, 302, 322, 342, 362, 382,
+  402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
+];
+
+/// The Juz that mushaf page [page] belongs to (the later one where two meet).
+int juzOfPage(int page) =>
+    juzStartPages.where((start) => start <= page).length.clamp(1, 30);
+
 /// The Juz, Hizb and page starts of the mushaf, read from the per-ayah
 /// `juz`, `hizbQuarter` and `page` fields of `assets/quran_master.json`.
 class QuranDivisions {

@@ -128,7 +128,7 @@ class _AdhanPreferencesState extends State<AdhanPreferences>
                 child: Text(
                   m == 0
                       ? l10n.afterAdhanQuietOff
-                      : l10n.afterAdhanQuietMinutes(context.digits('$m')),
+                      : context.digits(l10n.afterAdhanQuietMinutes(m)),
                 ),
               ),
           ],
@@ -146,9 +146,18 @@ class _AdhanPreferencesState extends State<AdhanPreferences>
         subtitle: Text(l10n.fajrWakeSettingHelp),
         isThreeLine: true,
         value: after.fajrWake,
-        onChanged: c.setFajrWake,
+        onChanged: (on) async {
+          await c.setFajrWake(on);
+          if (on && c.exactAllowed == false && context.mounted) {
+            await _explainExact(context, c);
+          }
+        },
       ),
       if (after.fajrWake) ...[
+        if (c.notificationsAllowed == false)
+          grant(l10n.fajrWakeNeedsNotifications, c.openNotifications)
+        else if (c.exactAllowed == false)
+          grant(l10n.fajrWakeNeedsExact, () => _explainExact(context, c)),
         if (c.fullScreenAllowed == false)
           grant(l10n.fajrWakeNeedsFullScreen, c.openFullScreenSettings),
         Padding(
@@ -270,7 +279,7 @@ class _AdhanPreferencesState extends State<AdhanPreferences>
                   child: Text(
                     m == 0
                         ? l10n.prayerReminderOff
-                        : l10n.prayerReminderMinutes('$m'),
+                        : context.digits(l10n.prayerReminderMinutes(m)),
                   ),
                 ),
             ],

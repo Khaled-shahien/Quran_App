@@ -64,11 +64,13 @@ class WirdReadingPosition {
     };
   }
 
+  /// Whether this place belongs to the wird now being read. A plan with an
+  /// end date asks for more each day that is missed, so only where the wird
+  /// starts is compared: its end moves overnight.
   bool matchesCurrentWird(KhatmaModel khatma) {
     return khatmaId == khatma.id &&
         trackingUnit == khatma.trackingUnit &&
         fromUnit == khatma.todayFromUnit &&
-        toUnit == khatma.todayToUnit &&
         surahNumber >= 1 &&
         surahNumber <= 114 &&
         ayahNumber >= 1;

@@ -58,8 +58,8 @@ extension _SurahReaderChrome on _SurahDetailsScreenState {
               const SizedBox(height: AppSpacing.xxs),
               Text(
                 appL10n.readerContentMessage2(
-                  (_revelationLabel(revelationType)).toString(),
-                  context.digits(totalAyah),
+                  _revelationLabel(revelationType),
+                  context.digits(appL10n.quranVerseCount(totalAyah)),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -225,16 +225,24 @@ extension _SurahReaderChrome on _SurahDetailsScreenState {
                 ),
               ),
             ),
-            _ReaderNavButton(
-              tooltip: appL10n.readerControlsMessage2,
-              icon: Icons.chevron_left,
-              onPressed: _currentSurahPage < totalPages - 1
-                  ? () => _pageController.nextPage(
-                      duration: AppMotion.of(context, AppMotion.exit),
-                      curve: AppMotion.enter,
-                    )
-                  : null,
-            ),
+            if (_currentSurahPage >= totalPages - 1 && _nextSurah != null)
+              _ReaderNavButton(
+                key: const Key('reader-next-surah'),
+                tooltip: appL10n.readerNextSurah(_nextSurah!.name),
+                icon: Icons.keyboard_double_arrow_left_rounded,
+                onPressed: _openNextSurah,
+              )
+            else
+              _ReaderNavButton(
+                tooltip: appL10n.readerControlsMessage2,
+                icon: Icons.chevron_left,
+                onPressed: _currentSurahPage < totalPages - 1
+                    ? () => _pageController.nextPage(
+                        duration: AppMotion.of(context, AppMotion.exit),
+                        curve: AppMotion.enter,
+                      )
+                    : null,
+              ),
           ],
         ),
       ),

@@ -89,6 +89,42 @@ void main() {
         contains('Makkah'),
       );
       expect((await catalog.search('jeddah')).first.englishName, 'Jeddah');
+      // The city itself, not a district whose name in the list is Latin.
+      for (final city in ['Dubai', 'London', 'Paris', 'Cairo']) {
+        expect((await catalog.search(city)).first.englishName, city);
+      }
+      expect((await catalog.search('دبي')).first.englishName, 'Dubai');
+    });
+
+    test('a city is found however its name is usually written', () async {
+      // The list has these without the article, or in another spelling:
+      // searching المنصورة or السويس used to find nothing.
+      const Map<String, String> typed = {
+        'المنصورة': 'Al Mansurah',
+        'منصورة': 'Al Mansurah',
+        'السويس': 'Suez',
+        'البصرة': 'Basrah',
+        'المدينة المنورة': 'Madinah',
+        'مكة': 'Makkah',
+        'Mecca': 'Makkah',
+        'Medina': 'Madinah',
+        'Mansoura': 'Al Mansurah',
+        'Taif': "Ta'if",
+        'Fayoum': 'Al Fayyum',
+        'Beni Suef': 'Bani Suwayf',
+        'Kafr El Sheikh': 'Kafr ash Shaykh',
+        'Damanhour': 'Damanhur',
+        'Qena': 'Qina',
+        // Not Tunisia's El Ain, which a search without the article finds.
+        'Al Ain': 'Al Ain City',
+        'Al-Ain': 'Al Ain City',
+        'العين': 'Al Ain City',
+      };
+      for (final MapEntry(key: query, value: city) in typed.entries) {
+        final found = await catalog.search(query);
+        expect(found, isNotEmpty, reason: query);
+        expect(found.first.englishName, city, reason: query);
+      }
     });
 
     test('names starting with the query come before other matches', () async {

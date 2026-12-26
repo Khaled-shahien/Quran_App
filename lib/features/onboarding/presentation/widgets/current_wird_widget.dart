@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:sakina_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/feedback/feedback_service.dart';
 import '../../../../core/theme/app_motion.dart';
@@ -12,13 +13,18 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/sakina_card.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../khatma/domain/models/completed_khatma.dart';
 import '../../../khatma/domain/models/khatma_model.dart';
 import '../../../khatma/domain/models/wird_reading_position.dart';
 import '../../../khatma/domain/services/khatma_quran_locator.dart';
+import '../../../prayers/presentation/providers/prayer_times_provider.dart';
 import '../../../quran/domain/entities/surah_entity.dart';
 import '../../../quran/domain/repositories/surah_repository.dart';
 import 'package:provider/provider.dart';
+import '../../../khatma/presentation/khatma_labels.dart';
 import '../../../khatma/presentation/providers/khatma_provider.dart';
+import '../../../khatma/presentation/widgets/finished_khatma_card.dart';
+import '../../../khatma/presentation/widgets/khatma_plan_sheet.dart';
 
 class _WirdPreviewData {
   final String ayahText;
@@ -31,10 +37,6 @@ class CurrentWirdWidget extends StatelessWidget {
   const CurrentWirdWidget({super.key});
 
   static final KhatmaQuranLocator _quranLocator = KhatmaQuranLocator();
-
-  static final String _completedWirdMessage = appL10n.currentWirdWidgetMessage1;
-  static final String _completedKhatmaMessage =
-      appL10n.currentWirdWidgetMessage2;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +67,10 @@ class CurrentWirdWidget extends StatelessWidget {
                 ),
               ),
 
-              if (activeKhatma != null) ...[
+              if (activeKhatma != null && activeKhatma.isCompleted) ...[
+                FinishedKhatmaCard(khatma: CompletedKhatma.of(activeKhatma)),
+                PastKhatmasButton(khatmas: khatmaProvider.completedKhatmas),
+              ] else if (activeKhatma != null) ...[
                 // Main Card
                 SakinaCard(
                   child: Column(
@@ -92,7 +97,7 @@ class CurrentWirdWidget extends StatelessWidget {
                             ),
                             child: Text(
                               l10nOf(context).khatmaLocationScreenMessage5(
-                                (activeKhatma.currentJuz).toString(),
+                                context.digits(activeKhatma.currentJuz),
                               ),
                               style: text.labelMedium?.copyWith(
                                 color: scheme.onSecondary,
@@ -117,21 +122,32 @@ class CurrentWirdWidget extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.lg),
 
-                      // Details Row 1 (Start)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      // Where the khatma started and how much is read a day.
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: AppSpacing.md,
+                        runSpacing: AppSpacing.xs,
                         children: [
                           Text(
                             l10nOf(context).currentWirdWidgetMessage5(
-                              (activeKhatma.startMode).toString(),
+                              context.digits(
+                                l10nOf(
+                                  context,
+                                ).khatmaStart(activeKhatma.startJuz),
+                              ),
                             ),
                             style: text.labelLarge?.copyWith(
                               color: primaryColor,
                             ),
                           ),
                           Text(
-                            l10nOf(context).currentWirdWidgetMessage6(
-                              (activeKhatma.amountValue).toString(),
+                            l10nOf(context).khatmaPerDay(
+                              context.digits(
+                                l10nOf(context).khatmaAmount(
+                                  activeKhatma.trackingUnit,
+                                  activeKhatma.todayUnits,
+                                ),
+                              ),
                             ),
                             style: text.labelLarge?.copyWith(
                               color: primaryColor,
@@ -142,9 +158,9 @@ class CurrentWirdWidget extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         l10nOf(context).currentWirdWidgetMessage7(
-                          (activeKhatma.todayFromUnit).toString(),
-                          (activeKhatma.todayToUnit).toString(),
-                          (activeKhatma.amountType).toString(),
+                          context.digits(activeKhatma.todayFromUnit),
+                          context.digits(activeKhatma.todayToUnit),
+                          activeKhatma.amountType,
                         ),
                         style: text.bodySmall,
                         textAlign: TextAlign.start,
@@ -174,68 +190,37 @@ class CurrentWirdWidget extends StatelessWidget {
                       const SizedBox(height: AppSpacing.md),
 
                       // Action Buttons
-                      Row(
-                        children: [
-                          // Finished: the quieter of the two actions.
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () async {
-                                await khatmaProvider
-                                    .markCurrentWirdAsFinished();
-                                if (!context.mounted) return;
-                                playFeedback(context, FeedbackEvent.success);
-
-                                final nextKhatma = khatmaProvider.activeKhatma;
-                                final bool stillActive =
-                                    nextKhatma != null &&
-                                    !nextKhatma.isCompleted;
-
-                                final String message = stillActive
-                                    ? _completedWirdMessage
-                                    : _completedKhatmaMessage;
-
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(message),
-                                    duration: const Duration(seconds: 3),
-                                  ),
-                                );
-                              },
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.sm,
-                                  vertical: AppSpacing.ms,
-                                ),
-                              ),
-                              icon: const Icon(Icons.check_rounded, size: 20),
-                              label: Text(
-                                l10nOf(context).currentWirdWidgetMessage9,
-                              ),
+                      _WirdActions(
+                        // Finished: the quieter of the two actions.
+                        finished: OutlinedButton.icon(
+                          onPressed: () => _finishWird(context, khatmaProvider),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.ms,
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.ms),
-
-                          // Read: the primary action.
-                          Expanded(
-                            child: FilledButton(
-                              onPressed: () async {
-                                await _openWirdAtStart(
-                                  context: context,
-                                  khatma: activeKhatma,
-                                );
-                              },
-                              style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.sm,
-                                  vertical: AppSpacing.ms,
-                                ),
-                              ),
-                              child: Text(
-                                l10nOf(context).currentWirdWidgetMessage10,
-                              ),
+                          icon: const Icon(Icons.check_rounded, size: 20),
+                          label: Text(
+                            l10nOf(context).currentWirdWidgetMessage9,
+                          ),
+                        ),
+                        // Read: the primary action.
+                        read: FilledButton(
+                          onPressed: () => _openWirdAtStart(
+                            context: context,
+                            khatma: activeKhatma,
+                          ),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.ms,
                             ),
                           ),
-                        ],
+                          child: Text(
+                            l10nOf(context).currentWirdWidgetMessage10,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -247,13 +232,20 @@ class CurrentWirdWidget extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      l10nOf(context).appRouterMessage1,
-                      style: text.titleSmall,
+                    Expanded(
+                      child: Text(
+                        l10nOf(context).appRouterMessage1,
+                        style: text.titleSmall,
+                      ),
                     ),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        IconButton(
+                          tooltip: l10nOf(context).khatmaEditPlan,
+                          icon: const Icon(Icons.tune_rounded),
+                          onPressed: () => showKhatmaPlanSheet(context),
+                        ),
                         IconButton(
                           tooltip: l10nOf(context).currentWirdWidgetMessage11,
                           icon: Icon(
@@ -275,12 +267,7 @@ class CurrentWirdWidget extends StatelessWidget {
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.pop(context),
-                                    child: Text(
-                                      l10nOf(
-                                        context,
-                                      ).currentWirdWidgetMessage13,
-                                      style: const TextStyle(),
-                                    ),
+                                    child: Text(l10nOf(context).khatmaKeep),
                                   ),
                                   TextButton(
                                     onPressed: () {
@@ -318,13 +305,18 @@ class CurrentWirdWidget extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
 
                 // Progress Stats
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: AppSpacing.md,
                   children: [
                     Text(
-                      l10nOf(context).currentWirdWidgetMessage15(
-                        context.digits(activeKhatma.remainingUnits.ceil()),
-                        (activeKhatma.amountType).toString(),
+                      context.digits(
+                        l10nOf(context).khatmaRemaining(
+                          l10nOf(context).khatmaAmount(
+                            activeKhatma.trackingUnit,
+                            activeKhatma.remainingUnits.ceil(),
+                          ),
+                        ),
                       ),
                       style: text.labelMedium,
                     ),
@@ -388,12 +380,49 @@ class CurrentWirdWidget extends StatelessWidget {
                     ],
                   ),
                 ),
+                PastKhatmasButton(khatmas: khatmaProvider.completedKhatmas),
               ],
             ],
           ),
         );
       },
     );
+  }
+
+  /// Marks the wird as read, and offers to take it back: the button sits
+  /// next to "Read the wird" and moves the whole plan.
+  Future<void> _finishWird(
+    BuildContext context,
+    KhatmaProvider provider,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = l10nOf(context);
+    final bool persist = MediaQuery.accessibleNavigationOf(context);
+    final prefs = context.read<SharedPreferences?>();
+    final prayerTimes = context.read<PrayerTimesProvider?>();
+    await provider.markCurrentWirdAsFinished();
+    if (context.mounted) playFeedback(context, FeedbackEvent.success);
+    if (!messenger.mounted) return;
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            provider.activeKhatma?.isCompleted ?? false
+                ? l10n.currentWirdWidgetMessage2
+                : l10n.currentWirdWidgetMessage1,
+          ),
+          duration: const Duration(seconds: 6),
+          persist: persist,
+          action: SnackBarAction(
+            label: l10n.currentWirdWidgetMessage13,
+            onPressed: () async {
+              await provider.undoLastWird();
+              await replanWirdPortions(prefs, prayerTimes);
+            },
+          ),
+        ),
+      );
   }
 
   Future<void> _openWirdAtStart({
@@ -628,6 +657,33 @@ class _AnimatedWirdAyahPreviewState extends State<_AnimatedWirdAyahPreview> {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// The two buttons of the wird: side by side, or one above the other when
+/// large text would break their words.
+class _WirdActions extends StatelessWidget {
+  const _WirdActions({required this.finished, required this.read});
+
+  final Widget finished;
+  final Widget read;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [read, finished],
+      );
+    }
+    return Row(
+      spacing: AppSpacing.ms,
+      children: [
+        Expanded(child: finished),
+        Expanded(child: read),
       ],
     );
   }

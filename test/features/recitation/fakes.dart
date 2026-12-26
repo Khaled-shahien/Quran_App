@@ -17,6 +17,11 @@ class FakeEngine implements RecitationAudioEngine {
   NowPlayingInfo? info;
   double? speed;
   bool _playing = false;
+
+  /// The audio library's own play() completes only when playback pauses,
+  /// stops or ends; set to check that nothing depends on it returning.
+  bool playWaitsForTheEnd = false;
+  Completer<void>? _playback;
   Duration _position = Duration.zero;
   Object? failLoadWith;
 
@@ -60,6 +65,12 @@ class FakeEngine implements RecitationAudioEngine {
     calls.add('play');
     _playing = true;
     playingCtrl.add(true);
+    if (playWaitsForTheEnd) await (_playback ??= Completer<void>()).future;
+  }
+
+  void _endPlayback() {
+    _playback?.complete();
+    _playback = null;
   }
 
   @override
@@ -67,12 +78,14 @@ class FakeEngine implements RecitationAudioEngine {
     calls.add('pause');
     _playing = false;
     playingCtrl.add(false);
+    _endPlayback();
   }
 
   @override
   Future<void> stop() async {
     calls.add('stop');
     _playing = false;
+    _endPlayback();
   }
 
   @override

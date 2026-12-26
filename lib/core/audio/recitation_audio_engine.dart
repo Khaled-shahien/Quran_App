@@ -42,6 +42,8 @@ abstract interface class RecitationAudioEngine {
     required NowPlayingInfo info,
     Duration start = Duration.zero,
   });
+
+  /// Asks to start; does not wait for playback to end.
   Future<void> play();
   Future<void> pause();
   Future<void> stop();

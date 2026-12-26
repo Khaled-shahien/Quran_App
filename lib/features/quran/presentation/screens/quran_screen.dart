@@ -440,9 +440,9 @@ class SurahCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: l10nOf(context).quranScreenMessage4(
-        (arabicName).toString(),
-        context.digits(versesCount),
-        (type).toString(),
+        arabicName,
+        context.digits(l10nOf(context).quranVerseCount(versesCount)),
+        type,
       ),
       excludeSemantics: true,
       onTap: onTap,
@@ -492,7 +492,10 @@ class SurahCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.end,
+                      // Under the Arabic name, on the side it starts from.
+                      textAlign: Directionality.of(context) == TextDirection.rtl
+                          ? TextAlign.right
+                          : TextAlign.left,
                       style: text.bodySmall?.copyWith(
                         color: secondaryTextColor,
                       ),
@@ -501,7 +504,9 @@ class SurahCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.ms),
-              Flexible(
+              // As wide as it needs, so the names get the rest.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 120),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -514,9 +519,9 @@ class SurahCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      l10nOf(
-                        context,
-                      ).quranScreenMessage5(context.digits(versesCount)),
+                      context.digits(
+                        l10nOf(context).quranVerseCount(versesCount),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall?.copyWith(

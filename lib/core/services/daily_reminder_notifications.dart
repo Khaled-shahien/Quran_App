@@ -27,12 +27,10 @@ class DailyReminderNotifications {
   static const int _eveningAdhkarNotificationId = 1002;
   static const int _mulkNotificationId = 1003;
   static const int _baqarahNotificationId = 1004;
-  static const List<int> _managedNotificationIds = <int>[
-    _morningAdhkarNotificationId,
-    _eveningAdhkarNotificationId,
-    _mulkNotificationId,
-    _baqarahNotificationId,
-  ];
+
+  /// The clock-time adhkar reminder, which an anchored one replaces.
+  static int clockReminderId({required bool morning}) =>
+      morning ? _morningAdhkarNotificationId : _eveningAdhkarNotificationId;
 
   /// The daily verse: one notification per day, a week ahead. A day uses
   /// slot 4000 + weekday, so seven consecutive days never share an id.
@@ -71,13 +69,6 @@ class DailyReminderNotifications {
   /// Forces the next [updateAllAlarms] to run in full (after a time zone
   /// change the same settings mean new wall-clock instants).
   void invalidate() => _lastAppliedAlarmStateSignature = null;
-
-  /// Cancel and reschedule only app-managed reminder notifications.
-  Future<void> _cancelManagedReminderNotifications() async {
-    for (final int id in _managedNotificationIds) {
-      await _core.cancelNotification(id);
-    }
-  }
 
   // ==================== MORNING ADHKAR ALARM ====================
 
@@ -193,7 +184,6 @@ class DailyReminderNotifications {
     final int h = hour ?? prefs.getInt(_verseAlarmHourKey) ?? _defaultVerseHour;
     final int m =
         minute ?? prefs.getInt(_verseAlarmMinuteKey) ?? _defaultVerseMinute;
-    await cancelDailyVerseNotifications();
 
     final DailyVerseSource verses = source ?? DailyVerseSource();
     final DigitStyle digits = await _core.digitStyle();
@@ -287,14 +277,25 @@ class DailyReminderNotifications {
     // The verse window is a week of separate days, so a new day is a change.
     final DateTime today = DateTime.now();
     final SharedPreferences anchorPrefs = await SharedPreferences.getInstance();
-    final int? morningAnchor = AnchoredReminders.morning(anchorPrefs);
-    final int? eveningAnchor = AnchoredReminders.evening(anchorPrefs);
-    final String newSignature =
-        '${isMorningEnabled ? 1 : 0}${morningAnchor ?? '-'}-'
-        '${isEveningEnabled ? 1 : 0}${eveningAnchor ?? '-'}-'
-        '${isMulkEnabled ? 1 : 0}-'
-        '${isBaqarahEnabled ? 1 : 0}-'
-        '${isDailyVerseEnabled ? '${today.year}${today.month}${today.day}' : 0}';
+    final bool clockMorning =
+        isMorningEnabled && !_isAnchored(anchorPrefs, 'morning');
+    final bool clockEvening =
+        isEveningEnabled && !_isAnchored(anchorPrefs, 'evening');
+    // Everything the scheduled reminders depend on, so that a new language,
+    // new times from a restored backup or new digits are not skipped below.
+    final String newSignature = [
+      AppLanguage.code,
+      (await _core.digitStyle()).name,
+      for (final (String type, bool on) in [
+        ('morning', clockMorning),
+        ('evening', clockEvening),
+        ('mulk', isMulkEnabled),
+        ('baqarah', isBaqarahEnabled),
+        ('verse', isDailyVerseEnabled),
+      ])
+        on ? await getAlarmTime(type) : 0,
+      if (isDailyVerseEnabled) '${today.year}-${today.month}-${today.day}',
+    ].join('|');
 
     if (_lastAppliedAlarmStateSignature == newSignature) {
       developer.log(
@@ -304,13 +305,26 @@ class DailyReminderNotifications {
       return;
     }
 
-    await _cancelManagedReminderNotifications();
+    // Scheduling replaces the same id, so only the others are cancelled.
+    // A reminder that is off also leaves the screen; one that is on stays.
+    for (final (int id, bool on) in [
+      (_morningAdhkarNotificationId, isMorningEnabled),
+      (_eveningAdhkarNotificationId, isEveningEnabled),
+      (_mulkNotificationId, isMulkEnabled),
+      (_baqarahNotificationId, isBaqarahEnabled),
+    ]) {
+      if (!on) await _core.cancelNotification(id);
+    }
+    await _core.cancelPending([
+      if (!clockMorning) _morningAdhkarNotificationId,
+      if (!clockEvening) _eveningAdhkarNotificationId,
+    ]);
 
     // An anchored reminder is scheduled with the prayer alerts instead.
-    if (isMorningEnabled && morningAnchor == null) {
+    if (clockMorning) {
       await scheduleMorningAdhkarAlarm();
     }
-    if (isEveningEnabled && eveningAnchor == null) {
+    if (clockEvening) {
       await scheduleEveningAdhkarAlarm();
     }
     if (isMulkEnabled) {
@@ -336,6 +350,16 @@ class DailyReminderNotifications {
     );
   }
 
+  /// Whether this adhkar reminder follows a prayer (see [AnchoredReminders])
+  /// instead of the clock.
+  static bool _isAnchored(SharedPreferences prefs, String type) =>
+      AnchoredReminders.hasPrayerPlace(prefs) &&
+      switch (type) {
+        'morning' => AnchoredReminders.morning(prefs) != null,
+        'evening' => AnchoredReminders.evening(prefs) != null,
+        _ => false,
+      };
+
   /// A verse that cannot be read must not stop the other reminders.
   Future<void> _scheduleDailyVerseSafely({int? hour, int? minute}) async {
     try {
@@ -358,28 +382,34 @@ class DailyReminderNotifications {
     int? minute,
   }) async {
     await _core.initialize(requestPermissions: false);
+    // The new time is saved; a reminder that follows a prayer does not use it.
+    if (_isAnchored(await SharedPreferences.getInstance(), type)) return;
     switch (type) {
       case 'morning':
-        await _core.cancelNotification(_morningAdhkarNotificationId);
-        if (enabled) {
+        if (!enabled) {
+          await _core.cancelNotification(_morningAdhkarNotificationId);
+        } else {
           await scheduleMorningAdhkarAlarm(hour: hour, minute: minute);
         }
         break;
       case 'evening':
-        await _core.cancelNotification(_eveningAdhkarNotificationId);
-        if (enabled) {
+        if (!enabled) {
+          await _core.cancelNotification(_eveningAdhkarNotificationId);
+        } else {
           await scheduleEveningAdhkarAlarm(hour: hour, minute: minute);
         }
         break;
       case 'mulk':
-        await _core.cancelNotification(_mulkNotificationId);
-        if (enabled) {
+        if (!enabled) {
+          await _core.cancelNotification(_mulkNotificationId);
+        } else {
           await scheduleMulkAlarm(hour: hour, minute: minute);
         }
         break;
       case 'baqarah':
-        await _core.cancelNotification(_baqarahNotificationId);
-        if (enabled) {
+        if (!enabled) {
+          await _core.cancelNotification(_baqarahNotificationId);
+        } else {
           await scheduleBaqarahAlarm(hour: hour, minute: minute);
         }
         break;

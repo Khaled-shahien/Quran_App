@@ -142,7 +142,7 @@ class _HifzScreenState extends State<HifzScreen> {
                           l10n.hifzPageLine('${p.page}', _surahOf(p.page)),
                         ),
                       ),
-                      trailing: const Icon(Icons.chevron_left_rounded),
+                      trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => _review(p.page),
                     ),
                   const Divider(),
@@ -157,7 +157,9 @@ class _HifzScreenState extends State<HifzScreen> {
                       ),
                       subtitle: Text(
                         context.digits(
-                          l10n.hifzNextReview(m.formatMediumDate(p.due)),
+                          l10n.hifzNextReview(
+                            context.dateDigits(m.formatMediumDate(p.due)),
+                          ),
                         ),
                       ),
                       trailing: IconButton(

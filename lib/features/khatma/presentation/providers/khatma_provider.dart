@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sakina_app/features/khatma/domain/services/wird_portions.dart';
 import 'package:sakina_app/features/prayers/domain/entities/adhan_settings.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'dart:developer' as developer;
 import 'dart:math' as math;
 import 'package:sakina_app/core/result/result.dart';
+import '../../domain/models/completed_khatma.dart';
 import '../../domain/models/khatma_model.dart';
 import '../../domain/models/wird_reading_position.dart';
 import '../../data/repositories/khatma_repository.dart';
@@ -21,6 +23,10 @@ class KhatmaProvider extends ChangeNotifier {
   final KhatmaQuranLocator _quranLocator;
   KhatmaModel? _activeKhatma;
   WirdReadingPosition? _savedWirdPosition;
+  List<CompletedKhatma> _completed = const [];
+
+  /// The plan and place before the wird last marked as read.
+  ({KhatmaModel khatma, WirdReadingPosition? position})? _beforeLastWird;
 
   KhatmaProvider({
     required this.repository,
@@ -42,9 +48,8 @@ class KhatmaProvider extends ChangeNotifier {
     return savedWirdPositionFor(khatma);
   }
 
-  KhatmaReportSummary? get weeklySummary => _activeKhatma?.summaryForDays(7);
-
-  KhatmaReportSummary? get monthlySummary => _activeKhatma?.summaryForDays(30);
+  /// Khatmas read to the end, the latest first.
+  List<CompletedKhatma> get completedKhatmas => _completed;
 
   /// Persistence failures keep the in-memory plan usable and are logged; the
   /// next successful save writes the full current state again.
@@ -68,7 +73,21 @@ class KhatmaProvider extends ChangeNotifier {
     _savedWirdPosition = _logFailure<WirdReadingPosition?>(
       repository.getSavedWirdPosition(),
     );
+    _completed = _logFailure(repository.getCompletedKhatmas()) ?? const [];
+    // A khatma finished before the list existed joins it here.
+    final KhatmaModel? active = _activeKhatma;
+    if (active != null) unawaited(_recordCompleted(active));
     notifyListeners();
+  }
+
+  /// Adds [khatma] to the finished ones, or takes it out when it is not (or
+  /// no longer) finished.
+  Future<void> _recordCompleted(KhatmaModel khatma) async {
+    final CompletedKhatma? entry = CompletedKhatma.of(khatma);
+    final bool known = _completed.any((k) => k.id == khatma.id);
+    if (known == (entry != null)) return;
+    _completed = [?entry, ..._completed.where((k) => k.id != khatma.id)];
+    _logFailure(await repository.saveCompletedKhatmas(_completed));
   }
 
   WirdReadingPosition? savedWirdPositionFor(KhatmaModel khatma) {
@@ -80,6 +99,7 @@ class KhatmaProvider extends ChangeNotifier {
   }
 
   Future<void> startNewKhatma(KhatmaModel khatma) async {
+    _beforeLastWird = null;
     final KhatmaAyahPosition startPosition = await _quranLocator
         .resolveStartPosition(
           trackingUnit: khatma.trackingUnit,
@@ -136,7 +156,8 @@ class KhatmaProvider extends ChangeNotifier {
 
   Future<void> markCurrentWirdAsFinished() async {
     final KhatmaModel? current = _activeKhatma;
-    if (current == null) return;
+    if (current == null || current.isCompleted) return;
+    _beforeLastWird = (khatma: current, position: savedWirdPosition);
     final DateTime markedOn = DateTime.now();
     final bool portions =
         (await SharedPreferences.getInstance()).getBool(wirdAfterPrayersKey) ??
@@ -221,6 +242,7 @@ class KhatmaProvider extends ChangeNotifier {
     _logFailure(await repository.clearWirdPosition());
     _activeKhatma = updatedKhatma;
     _savedWirdPosition = null;
+    await _recordCompleted(updatedKhatma);
 
     // The reminder text names the current range, so it moves with the plan.
     await _scheduleKhatmaReminder(updatedKhatma);
@@ -228,138 +250,64 @@ class KhatmaProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> completeKhatma() async {
-    final KhatmaModel? current = _activeKhatma;
-    if (current == null) return;
-
-    final updatedKhatma = current.copyWith(
-      isCompleted: true,
-      completedUnits: current.plannedUnits.toDouble(),
-    );
-    _logFailure(await repository.saveKhatma(updatedKhatma));
-    _logFailure(await repository.clearWirdPosition());
-    _scheduledReminder = null;
-    await _reminderService.cancelReminder(_khatmaReminderNotificationId);
-    _activeKhatma = updatedKhatma;
-    _savedWirdPosition = null;
+  /// Takes back the wird last marked as read, with the place saved in it.
+  Future<void> undoLastWird() async {
+    final before = _beforeLastWird;
+    if (before == null || before.khatma.id != _activeKhatma?.id) return;
+    _beforeLastWird = null;
+    _logFailure(await repository.saveKhatma(before.khatma));
+    _activeKhatma = before.khatma;
+    final WirdReadingPosition? position = before.position;
+    if (position != null) {
+      _logFailure(await repository.saveWirdPosition(position));
+      _savedWirdPosition = position;
+    }
+    await _recordCompleted(before.khatma);
+    await _scheduleKhatmaReminder(before.khatma);
     notifyListeners();
   }
 
-  Future<void> updateDailyTarget(double targetUnits) async {
-    final KhatmaModel? current = _activeKhatma;
-    if (current == null) return;
-
-    final KhatmaModel updatedKhatma = current.copyWith(
-      dailyTargetUnits: targetUnits.clamp(1, 2000),
-      goalType: KhatmaGoalType.byDailyAmount,
-    );
-    _logFailure(await repository.saveKhatma(updatedKhatma));
-    _activeKhatma = updatedKhatma;
-    await _scheduleKhatmaReminder(updatedKhatma);
-    notifyListeners();
-  }
-
+  /// Changes how the rest of the khatma is read; what was read stays.
+  /// [daysLeft] counts from today, or from tomorrow once the wird of the day
+  /// is read. Give it for a plan by duration, or
+  /// [dailyTargetUnits] for a plan by daily amount.
   Future<void> updatePlan({
-    required KhatmaGoalType goalType,
+    int? daysLeft,
     double? dailyTargetUnits,
-    int? durationDays,
-    TimeOfDay? reminder,
+    required TimeOfDay reminder,
   }) async {
     final KhatmaModel? current = _activeKhatma;
-    if (current == null) return;
+    if (current == null || current.isCompleted) return;
+    assert((daysLeft == null) != (dailyTargetUnits == null));
 
-    final DateTime today = DateTime.now();
-    final DateTime normalizedStart = DateTime(
-      today.year,
-      today.month,
-      today.day,
-    );
-
-    double nextTarget;
-    int nextDuration;
-
-    if (goalType == KhatmaGoalType.byDuration) {
-      nextDuration = (durationDays ?? current.plannedDurationDays).clamp(
-        1,
-        3650,
+    final KhatmaModel updated;
+    if (daysLeft != null) {
+      final int days = daysLeft.clamp(1, 3650);
+      updated = current.copyWith(
+        goalType: KhatmaGoalType.byDuration,
+        plannedDurationDays:
+            current.daysSinceStart + days + (current.isTodayRead ? 1 : 0),
+        dailyTargetUnits: math.max(1, current.remainingUnits / days),
+        reminderHour: reminder.hour,
+        reminderMinute: reminder.minute,
       );
-      nextTarget = (current.remainingUnits / nextDuration).clamp(1, 2000);
     } else {
-      nextTarget = (dailyTargetUnits ?? current.dailyTargetUnits).clamp(
-        1,
-        2000,
+      updated = current.copyWith(
+        goalType: KhatmaGoalType.byDailyAmount,
+        dailyTargetUnits: dailyTargetUnits!.clamp(1, 604),
+        reminderHour: reminder.hour,
+        reminderMinute: reminder.minute,
       );
-      nextDuration = math.max(1, (current.remainingUnits / nextTarget).ceil());
     }
-
-    final KhatmaModel updated = current.copyWith(
-      goalType: goalType,
-      dailyTargetUnits: nextTarget,
-      plannedDurationDays: nextDuration,
-      reminderHour: reminder?.hour ?? current.reminderHour,
-      reminderMinute: reminder?.minute ?? current.reminderMinute,
-      startDate: goalType == KhatmaGoalType.byDuration
-          ? normalizedStart
-          : current.startDate,
-    );
-
+    _beforeLastWird = null;
     _logFailure(await repository.saveKhatma(updated));
     _activeKhatma = updated;
     await _scheduleKhatmaReminder(updated);
     notifyListeners();
   }
 
-  Future<void> updateReminderTime(TimeOfDay reminder) async {
-    final KhatmaModel? current = _activeKhatma;
-    if (current == null) return;
-
-    final KhatmaModel updatedKhatma = current.copyWith(
-      reminderHour: reminder.hour,
-      reminderMinute: reminder.minute,
-    );
-    _logFailure(await repository.saveKhatma(updatedKhatma));
-    _activeKhatma = updatedKhatma;
-    await _scheduleKhatmaReminder(updatedKhatma);
-    notifyListeners();
-  }
-
-  Future<void> resumeAfterGap() async {
-    final KhatmaModel? current = _activeKhatma;
-    if (current == null) return;
-
-    if (current.goalType != KhatmaGoalType.byDuration || current.isCompleted) {
-      return;
-    }
-
-    final DateTime now = DateTime.now();
-    final int daysPassed =
-        DateTime(now.year, now.month, now.day)
-            .difference(
-              DateTime(
-                current.startDate.year,
-                current.startDate.month,
-                current.startDate.day,
-              ),
-            )
-            .inDays +
-        1;
-
-    final int daysLeft = (current.plannedDurationDays - (daysPassed - 1)).clamp(
-      1,
-      3650,
-    );
-    final double recalculatedTarget = current.remainingUnits / daysLeft;
-
-    final KhatmaModel updatedKhatma = current.copyWith(
-      dailyTargetUnits: recalculatedTarget,
-    );
-    _logFailure(await repository.saveKhatma(updatedKhatma));
-    _activeKhatma = updatedKhatma;
-    await _scheduleKhatmaReminder(updatedKhatma);
-    notifyListeners();
-  }
-
   Future<void> cancelKhatma() async {
+    _beforeLastWird = null;
     _scheduledReminder = null;
     await _reminderService.cancelReminder(_khatmaReminderNotificationId);
     _logFailure(await repository.deleteActiveKhatma());

@@ -4,10 +4,10 @@ import 'package:sakina_app/core/widgets/pressable.dart';
 import 'package:sakina_app/core/theme/app_spacing.dart';
 import 'package:sakina_app/core/feedback/feedback_service.dart';
 import 'package:sakina_app/core/theme/app_radius.dart';
-import 'package:sakina_app/core/accessibility/digit_style.dart';
 import 'package:sakina_app/core/theme/app_design.dart';
 import 'package:sakina_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
+import '../widgets/khatma_plan_fields.dart';
 import '../widgets/labeled_row.dart';
 
 import 'package:provider/provider.dart';
@@ -34,53 +34,25 @@ class _KhatmaDurationScreenState extends State<KhatmaDurationScreen> {
   KhatmaTrackingUnit _trackingUnit = KhatmaTrackingUnit.page;
   int _durationDays = 30;
   double _dailyTarget = 20;
-  int _reminderHour = 8;
-  int _reminderMinute = 0;
+  TimeOfDay _reminder = const TimeOfDay(hour: 8, minute: 0);
 
-  int get _startUnitIndex {
-    final int startJuz = (widget.startJuz ?? 1).clamp(1, 30);
-    switch (_trackingUnit) {
-      case KhatmaTrackingUnit.page:
-        return (((startJuz - 1) * 20) + 1).clamp(1, 604);
-      case KhatmaTrackingUnit.hizb:
-        return (((startJuz - 1) * 2) + 1).clamp(1, 60);
-      case KhatmaTrackingUnit.juz:
-        return startJuz;
+  int get _startJuz => (widget.startJuz ?? 1).clamp(1, 30);
+
+  int _unitsFrom(KhatmaTrackingUnit unit) =>
+      unit.totalUnits - unit.firstUnitOfJuz(_startJuz) + 1;
+
+  /// The plan the choices describe. A day's wird is whole units, so half a
+  /// juz is counted in hizbs, two to a juz.
+  ({KhatmaTrackingUnit unit, double dailyTarget}) get _plan {
+    if (_goalType == KhatmaGoalType.byDuration) {
+      final double target = _unitsFrom(_trackingUnit) / _durationDays;
+      return (unit: _trackingUnit, dailyTarget: target.clamp(1, 2000));
     }
-  }
-
-  int get _totalUnits {
-    switch (_trackingUnit) {
-      case KhatmaTrackingUnit.page:
-        return 604;
-      case KhatmaTrackingUnit.hizb:
-        return 60;
-      case KhatmaTrackingUnit.juz:
-        return 30;
+    if (_trackingUnit == KhatmaTrackingUnit.juz &&
+        _dailyTarget != _dailyTarget.roundToDouble()) {
+      return (unit: KhatmaTrackingUnit.hizb, dailyTarget: _dailyTarget * 2);
     }
-  }
-
-  int get _remainingUnits => _totalUnits - _startUnitIndex + 1;
-
-  String get _unitLabel {
-    switch (_trackingUnit) {
-      case KhatmaTrackingUnit.page:
-        return appL10n.khatmaModelMessage1;
-      case KhatmaTrackingUnit.hizb:
-        return appL10n.khatmaModelMessage2;
-      case KhatmaTrackingUnit.juz:
-        return appL10n.khatmaModelMessage3;
-    }
-  }
-
-  double get _computedDailyTargetForDuration =>
-      (_remainingUnits / _durationDays).clamp(1, 2000);
-
-  String _formatDouble(double value) {
-    if (value == value.roundToDouble()) {
-      return value.round().toString();
-    }
-    return value.toStringAsFixed(1);
+    return (unit: _trackingUnit, dailyTarget: _dailyTarget);
   }
 
   @override
@@ -222,15 +194,15 @@ class _KhatmaDurationScreenState extends State<KhatmaDurationScreen> {
                               ],
                               onChanged: (val) {
                                 if (val != null) {
+                                  if (val == _trackingUnit) return;
                                   setState(() {
                                     _trackingUnit = val;
-                                    if (_goalType ==
-                                        KhatmaGoalType.byDailyAmount) {
-                                      _dailyTarget = _dailyTarget.clamp(
-                                        1,
-                                        _remainingUnits.toDouble(),
-                                      );
-                                    }
+                                    // One juz a day, in the chosen unit.
+                                    _dailyTarget = switch (val) {
+                                      KhatmaTrackingUnit.page => 20,
+                                      KhatmaTrackingUnit.hizb => 2,
+                                      KhatmaTrackingUnit.juz => 1,
+                                    };
                                   });
                                 }
                               },
@@ -245,41 +217,35 @@ class _KhatmaDurationScreenState extends State<KhatmaDurationScreen> {
                 const SizedBox(height: 20),
 
                 if (_goalType == KhatmaGoalType.byDuration)
-                  _buildDurationSection(cardColor, textColor)
+                  KhatmaDaysField(
+                    label: l10nOf(context).khatmaDurationScreenMessage15,
+                    days: _durationDays,
+                    onChanged: (days) => setState(() => _durationDays = days),
+                  )
                 else
-                  _buildDailyTargetSection(cardColor, textColor),
+                  KhatmaDailyAmountField(
+                    unit: _trackingUnit,
+                    amount: _dailyTarget,
+                    max: _unitsFrom(_trackingUnit),
+                    onChanged: (amount) =>
+                        setState(() => _dailyTarget = amount),
+                  ),
 
                 const SizedBox(height: 18),
 
-                _buildReminderSection(cardColor, textColor),
+                KhatmaReminderRow(
+                  time: _reminder,
+                  onChanged: (time) => setState(() => _reminder = time),
+                ),
 
                 const SizedBox(height: AppSpacing.ms),
 
-                // The plan in one sentence, updated as the choices change.
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.ms),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.secondary,
-                    borderRadius: AppRadius.controls,
-                  ),
-                  child: Text(
-                    _goalType == KhatmaGoalType.byDuration
-                        ? l10nOf(context).khatmaDurationScreenMessage11(
-                            context.digits(
-                              _formatDouble(_computedDailyTargetForDuration),
-                            ),
-                            (_unitLabel).toString(),
-                          )
-                        : l10nOf(context).khatmaDurationScreenMessage12(
-                            context.digits(
-                              (_remainingUnits / _dailyTarget).ceil(),
-                            ),
-                          ),
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                KhatmaPlanSummary(
+                  unit: _plan.unit,
+                  units: _unitsFrom(_plan.unit),
+                  goalType: _goalType,
+                  durationDays: _durationDays,
+                  dailyTarget: _plan.dailyTarget,
                 ),
 
                 const Spacer(),
@@ -293,22 +259,20 @@ class _KhatmaDurationScreenState extends State<KhatmaDurationScreen> {
                       listen: false,
                     );
 
-                    final double target = _goalType == KhatmaGoalType.byDuration
-                        ? _computedDailyTargetForDuration
-                        : _dailyTarget;
-
+                    final plan = _plan;
                     final newKhatma = KhatmaModel(
                       id: DateTime.now().millisecondsSinceEpoch.toString(),
                       startMode: widget.startMode,
-                      startJuz: widget.startJuz ?? 1,
+                      startJuz: _startJuz,
+                      startUnit: plan.unit.firstUnitOfJuz(_startJuz),
                       startDate: DateTime.now(),
-                      trackingUnit: _trackingUnit,
+                      trackingUnit: plan.unit,
                       goalType: _goalType,
                       plannedDurationDays: _durationDays,
-                      dailyTargetUnits: target,
+                      dailyTargetUnits: plan.dailyTarget,
                       completedUnits: 0,
-                      reminderHour: _reminderHour,
-                      reminderMinute: _reminderMinute,
+                      reminderHour: _reminder.hour,
+                      reminderMinute: _reminder.minute,
                     );
 
                     await provider.startNewKhatma(newKhatma);
@@ -395,227 +359,6 @@ class _KhatmaDurationScreenState extends State<KhatmaDurationScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildDurationSection(Color cardColor, Color textColor) {
-    return _StepperRow(
-      label: appL10n.khatmaDurationScreenMessage15,
-      value: appL10n.khatmaDurationScreenMessage16(
-        context.digits(_durationDays),
-      ),
-      increaseTooltip: appL10n.khatmaIncreaseDays,
-      decreaseTooltip: appL10n.khatmaDecreaseDays,
-      onIncrease: () => setState(() => _durationDays++),
-      onDecrease: () {
-        if (_durationDays > 1) {
-          setState(() => _durationDays--);
-        }
-      },
-    );
-  }
-
-  Widget _buildDailyTargetSection(Color cardColor, Color textColor) {
-    return _StepperRow(
-      label: appL10n.khatmaDurationScreenMessage17,
-      value: context.digits('${_formatDouble(_dailyTarget)} $_unitLabel'),
-      increaseTooltip: appL10n.khatmaIncreaseDaily,
-      decreaseTooltip: appL10n.khatmaDecreaseDaily,
-      onIncrease: () {
-        setState(() {
-          _dailyTarget = (_dailyTarget + 0.5).clamp(
-            1,
-            _remainingUnits.toDouble(),
-          );
-        });
-      },
-      onDecrease: () {
-        setState(() {
-          _dailyTarget = (_dailyTarget - 0.5).clamp(
-            1,
-            _remainingUnits.toDouble(),
-          );
-        });
-      },
-    );
-  }
-
-  Widget _buildReminderSection(Color cardColor, Color textColor) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    return Directionality(
-      textDirection: Directionality.of(context),
-      child: LabeledRow(
-        children: [
-          Text(
-            appL10n.khatmaDurationScreenMessage18,
-            style: theme.textTheme.titleMedium?.copyWith(color: textColor),
-          ),
-          const SizedBox(width: AppSpacing.ms),
-          Expanded(
-            child: Pressable(
-              scale: false,
-              borderRadius: AppRadius.controls,
-              onTap: () async {
-                final TimeOfDay? picked = await showTimePicker(
-                  context: context,
-                  initialTime: TimeOfDay(
-                    hour: _reminderHour,
-                    minute: _reminderMinute,
-                  ),
-                );
-                if (picked != null) {
-                  setState(() {
-                    _reminderHour = picked.hour;
-                    _reminderMinute = picked.minute;
-                  });
-                }
-              },
-              child: Container(
-                constraints: const BoxConstraints(
-                  minHeight: AppSpacing.touchTarget,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppSpacing.sm,
-                  horizontal: AppSpacing.md,
-                ),
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  borderRadius: AppRadius.controls,
-                  border: Border.all(
-                    color: scheme.outline.withValues(alpha: 0.6),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.digits(
-                          '${_reminderHour.toString().padLeft(2, '0')}:'
-                          '${_reminderMinute.toString().padLeft(2, '0')}',
-                        ),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: scheme.primary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.schedule_rounded,
-                      size: 20,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A label, the current value, and a pair of buttons to raise or lower it.
-class _StepperRow extends StatelessWidget {
-  const _StepperRow({
-    required this.label,
-    required this.value,
-    required this.increaseTooltip,
-    required this.decreaseTooltip,
-    required this.onIncrease,
-    required this.onDecrease,
-  });
-
-  final String label;
-  final String value;
-  final String increaseTooltip;
-  final String decreaseTooltip;
-  final VoidCallback onIncrease;
-  final VoidCallback onDecrease;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final Color card = SakinaDecor.of(context).card;
-    final BorderSide outline = BorderSide(
-      color: scheme.outline.withValues(alpha: 0.6),
-    );
-
-    Widget button(String tooltip, IconData icon, VoidCallback onPressed) {
-      return IconButton(
-        tooltip: tooltip,
-        onPressed: () {
-          playFeedback(context, FeedbackEvent.selection);
-          onPressed();
-        },
-        icon: Icon(icon, color: scheme.primary, size: 20),
-      );
-    }
-
-    return Directionality(
-      textDirection: Directionality.of(context),
-      child: LabeledRow(
-        children: [
-          Text(
-            label,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            flex: 2,
-            child: Container(
-              constraints: const BoxConstraints(
-                minHeight: AppSpacing.touchTarget,
-              ),
-              padding: const EdgeInsets.symmetric(
-                vertical: AppSpacing.xs,
-                horizontal: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: card,
-                borderRadius: AppRadius.controls,
-                border: Border.fromBorderSide(outline),
-              ),
-              alignment: Alignment.center,
-              // The value is announced when it changes.
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  value,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.ms),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: card,
-              border: Border.fromBorderSide(outline),
-              borderRadius: AppRadius.pill,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                button(increaseTooltip, Icons.add, onIncrease),
-                SizedBox(
-                  height: 24,
-                  child: VerticalDivider(width: 1, color: outline.color),
-                ),
-                button(decreaseTooltip, Icons.remove, onDecrease),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:sakina_app/features/duas/data/models/azkar_model.dart';
 import 'package:sakina_app/features/duas/data/repositories/adhan_adhkar_repository.dart';
 import 'package:sakina_app/features/duas/presentation/screens/after_adhan_screen.dart';
 import 'package:sakina_app/features/prayers/data/repositories/adhan_settings_store.dart';
+import 'package:sakina_app/features/prayers/domain/after_adhan.dart';
 import 'package:sakina_app/features/prayers/domain/entities/adhan_settings.dart';
 import 'package:sakina_app/features/prayers/presentation/providers/adhan_settings_controller.dart';
 import 'package:sakina_app/features/prayers/presentation/providers/prayer_arrival_watcher.dart';
@@ -79,6 +80,29 @@ void main() {
       );
     }
 
+    test('only turning the Fajr alarm off forgets a snoozed one', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      var forgotten = 0;
+      final c = AdhanSettingsController(
+        store: AdhanSettingsStore(prefs),
+        afterStore: AfterAdhanSettingsStore(prefs),
+        platform: AdhanPlatform(
+          reschedule: () async {},
+          canScheduleExact: () async => true,
+          requestExact: () async => true,
+          scheduleTest: (_) async {},
+          cancelSnooze: () async => forgotten++,
+        ),
+      );
+      addTearDown(c.dispose);
+      await c.setFajrWake(true);
+      await c.setSnoozeMinutes(10);
+      expect(forgotten, 0);
+      await c.setFajrWake(false);
+      expect(forgotten, 1);
+    });
+
     test('changing a prayer\'s alert saves and reschedules', () async {
       final c = await build();
       await c.setMode(DailyPrayer.fajr, PrayerAlertMode.notificationOnly);
@@ -128,6 +152,41 @@ void main() {
         expect(reschedules, 2);
       },
     );
+
+    test('turning the Fajr alarm on asks for notifications first', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final order = <String>[];
+      var allowed = false;
+      final c = AdhanSettingsController(
+        store: AdhanSettingsStore(prefs),
+        afterStore: AfterAdhanSettingsStore(prefs),
+        platform: AdhanPlatform(
+          reschedule: () async => order.add('plan'),
+          canScheduleExact: () async => false,
+          requestExact: () async => true,
+          scheduleTest: (_) async {},
+          requestNotifications: () async {
+            order.add('ask');
+            return false;
+          },
+          notificationsAllowed: () async => allowed,
+          openNotifications: () async => allowed = true,
+        ),
+      );
+      addTearDown(c.dispose);
+      await c.setFajrWake(true);
+      expect(order, ['ask', 'plan']);
+      expect(c.notificationsAllowed, isFalse);
+      expect(c.exactAllowed, isFalse);
+
+      await c.openNotifications();
+      expect(c.notificationsAllowed, isTrue);
+      expect(order, ['ask', 'plan', 'plan'], reason: 'planned once allowed');
+
+      await c.setFajrWake(false);
+      expect(order.where((e) => e == 'ask'), hasLength(1));
+    });
 
     test('the test alert uses the current settings', () async {
       final c = await build();

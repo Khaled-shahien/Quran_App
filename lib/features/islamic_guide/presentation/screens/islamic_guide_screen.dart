@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sakina_app/l10n/localization.dart';
 
+import '../../../../core/theme/app_design.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/pulse_loader.dart';
@@ -22,6 +23,7 @@ class IslamicGuideScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final IslamicGuideProvider provider = context.watch<IslamicGuideProvider>();
     final ThemeData theme = Theme.of(context);
+    final Color onHeader = SakinaDecor.of(context).onFeature;
 
     if (provider.sections.isEmpty) {
       return SakinaHeroScaffold(
@@ -55,26 +57,51 @@ class IslamicGuideScreen extends StatelessWidget {
               handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
               sliver: SakinaHeroAppBar(
                 title: l10nOf(context).guideTitle,
-                bottom: TabBar(
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  labelStyle: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(kTextTabBarHeight),
+                  // The guide is written in Arabic, whatever the app's
+                  // language: its tabs and pages run from the right.
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: TabBar(
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      // The header is dark in every design, unlike the pages
+                      // that the theme's tab colours are made for.
+                      labelColor: onHeader,
+                      // The bold name and the line under it mark the open section.
+                      unselectedLabelColor: onHeader,
+                      indicatorColor: onHeader,
+                      labelStyle: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                      unselectedLabelStyle: theme.textTheme.labelLarge
+                          ?.copyWith(),
+                      tabs: <Widget>[
+                        for (final GuideSection section in sections)
+                          Tab(text: section.title),
+                      ],
+                    ),
                   ),
-                  unselectedLabelStyle: theme.textTheme.labelLarge?.copyWith(),
-                  tabs: <Widget>[
-                    for (final GuideSection section in sections)
-                      Tab(text: section.title),
-                  ],
                 ),
               ),
             ),
           ],
-          body: TabBarView(
-            children: <Widget>[
-              for (final GuideSection section in sections)
-                _SectionView(key: PageStorageKey(section.id), section: section),
-            ],
+          body: Directionality(
+            textDirection: TextDirection.rtl,
+            child: TabBarView(
+              children: <Widget>[
+                for (final GuideSection section in sections)
+                  _SectionView(
+                    key: PageStorageKey(section.id),
+                    section: section,
+                    notice: Directionality(
+                      textDirection: Directionality.of(context),
+                      child: const _ReviewNotice(),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -83,9 +110,10 @@ class IslamicGuideScreen extends StatelessWidget {
 }
 
 class _SectionView extends StatelessWidget {
-  const _SectionView({super.key, required this.section});
+  const _SectionView({super.key, required this.section, required this.notice});
 
   final GuideSection section;
+  final Widget notice;
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +136,9 @@ class _SectionView extends StatelessWidget {
             sliver: SliverList.builder(
               itemCount: section.items.length + 1,
               itemBuilder: (context, index) {
-                if (index == 0) return _SectionIntro(section: section);
+                if (index == 0) {
+                  return _SectionIntro(section: section, notice: notice);
+                }
                 return GuideItemCard(
                   item: section.items[index - 1],
                   initiallyExpanded: expandAll && index == 1,
@@ -123,9 +153,10 @@ class _SectionView extends StatelessWidget {
 }
 
 class _SectionIntro extends StatelessWidget {
-  const _SectionIntro({required this.section});
+  const _SectionIntro({required this.section, required this.notice});
 
   final GuideSection section;
+  final Widget notice;
 
   @override
   Widget build(BuildContext context) {
@@ -151,27 +182,34 @@ class _SectionIntro extends StatelessWidget {
               ),
             ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Icon(
-                Icons.info_outline,
-                size: 18,
-                color: scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  l10nOf(context).guideReviewNotice,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          notice,
         ],
       ),
+    );
+  }
+}
+
+class _ReviewNotice extends StatelessWidget {
+  const _ReviewNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(Icons.info_outline, size: 18, color: scheme.onSurfaceVariant),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            l10nOf(context).guideReviewNotice,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

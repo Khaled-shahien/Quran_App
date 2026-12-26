@@ -89,21 +89,21 @@ class _PracticeLogView extends StatelessWidget {
                   children: [
                     IconButton(
                       tooltip: l10n.practiceLogPreviousDay,
-                      icon: const Icon(Icons.chevron_right_rounded),
+                      icon: const Icon(Icons.chevron_left_rounded),
                       onPressed: c.previousDay,
                     ),
                     Expanded(
                       child: Text(
                         c.isToday
                             ? l10n.practiceLogToday
-                            : context.digits(m.formatFullDate(c.day)),
+                            : context.dateDigits(m.formatFullDate(c.day)),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleMedium,
                       ),
                     ),
                     IconButton(
                       tooltip: l10n.practiceLogNextDay,
-                      icon: const Icon(Icons.chevron_left_rounded),
+                      icon: const Icon(Icons.chevron_right_rounded),
                       onPressed: c.isToday ? null : c.nextDay,
                     ),
                   ],
@@ -267,7 +267,7 @@ class _WeekStrip extends StatelessWidget {
               child: Semantics(
                 label: context.digits(
                   l10n.practiceDaySemantics(
-                    m.formatMediumDate(d),
+                    context.dateDigits(m.formatMediumDate(d)),
                     [
                       for (final p in DailyPrayer.values)
                         '${l10n.prayerName(p)} '
@@ -285,7 +285,7 @@ class _WeekStrip extends StatelessWidget {
                     child: Column(
                       children: [
                         Text(
-                          weekdayInitials[d.weekday - 1],
+                          weekdayInitial(d.weekday),
                           style: theme.textTheme.labelMedium?.copyWith(
                             fontWeight: d == controller.day
                                 ? FontWeight.bold
