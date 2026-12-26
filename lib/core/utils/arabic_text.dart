@@ -13,10 +13,21 @@ final RegExp _arabicMarks = RegExp(
   '[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u0640\uFEFF]',
 );
 
+/// Letters the asset writes as a base letter and a combining mark. The mark
+/// belongs to the letter: without it "Aal Imran" would lose its first alef.
+const Map<String, String> _composed = {
+  '\u0627\u0653': '\u0622',
+  '\u0627\u0654': '\u0623',
+  '\u0627\u0655': '\u0625',
+  '\u0648\u0654': '\u0624',
+  '\u064A\u0654': '\u0626',
+};
+
 /// Strips harakat, Uthmani annotation marks and tatweel, and maps alef wasla
 /// to a plain alef, so the label joins correctly in any Arabic UI font.
 String plainArabic(String input) {
-  return input
+  return _composed.entries
+      .fold(input, (text, e) => text.replaceAll(e.key, e.value))
       .replaceAll('\u0671', 'ا')
       .replaceAll(_arabicMarks, '')
       .replaceAll(RegExp(r'\s+'), ' ')

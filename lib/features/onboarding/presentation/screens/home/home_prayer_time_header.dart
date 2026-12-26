@@ -3,15 +3,6 @@ part of '../home_screen.dart';
 class _PrayerTimeHeader extends StatelessWidget {
   const _PrayerTimeHeader();
 
-  static String _duration(Duration d) {
-    final minutes = d.inMinutes.clamp(0, 24 * 60);
-    final h = minutes ~/ 60;
-    final m = minutes % 60;
-    return h > 0
-        ? appL10n.prayerTimesWidgetMessage15('$h', '$m')
-        : appL10n.prayerTimesWidgetMessage16('$m');
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -28,7 +19,7 @@ class _PrayerTimeHeader extends StatelessWidget {
         if (next != null) {
           title = next.name;
           countdown = l10n.homeTimeLeft(
-            context.digits(_duration(next.remaining)),
+            context.digits(l10n.durationLeft(next.remaining)),
           );
           at = l10n.homeAtTime(
             context.digits(appL10n.prayerClock(next.wallTime)),
@@ -69,7 +60,7 @@ class _PrayerTimeHeader extends StatelessWidget {
                         ? title
                         : l10n.homeNextPrayerSemantics(
                             next.name,
-                            context.digits(_duration(next.remaining)),
+                            context.digits(l10n.durationLeft(next.remaining)),
                             context.digits(appL10n.prayerClock(next.wallTime)),
                           ),
                     excludeSemantics: true,
@@ -120,6 +111,10 @@ class _PrayerTimeHeader extends StatelessWidget {
                               const SizedBox(height: AppSpacing.xs),
                               Text(
                                 '$at • ${provider.locationLabel}',
+                                // A long place name may not push the text
+                                // under the app title.
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: onPrimary.withValues(alpha: 0.85),
                                 ),

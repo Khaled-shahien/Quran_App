@@ -47,4 +47,14 @@ extension DigitStyleContext on BuildContext {
   /// [text] with its digits in the user's chosen style.
   String digits(Object text) =>
       applyDigitStyle(text.toString(), DigitStyleScope.of(this));
+
+  /// The same for a date or time that Flutter wrote: in Arabic those come
+  /// with Arabic-Indic digits, whatever the user chose. Not for other texts,
+  /// where such digits may belong to the text itself.
+  String dateDigits(String text) => digits(
+    String.fromCharCodes([
+      for (final unit in text.codeUnits)
+        unit >= 0x660 && unit <= 0x669 ? unit - 0x660 + 0x30 : unit,
+    ]),
+  );
 }

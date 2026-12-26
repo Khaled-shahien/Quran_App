@@ -157,7 +157,9 @@ class _HifzScreenState extends State<HifzScreen> {
                       ),
                       subtitle: Text(
                         context.digits(
-                          l10n.hifzNextReview(m.formatMediumDate(p.due)),
+                          l10n.hifzNextReview(
+                            context.dateDigits(m.formatMediumDate(p.due)),
+                          ),
                         ),
                       ),
                       trailing: IconButton(

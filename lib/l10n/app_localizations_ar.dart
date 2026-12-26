@@ -410,7 +410,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmaLocationScreenMessage2 =>
-      'الرجاء تحديد المكان أو الجزء الذي تريد\nأن تبدء منه الختمة';
+      'الرجاء تحديد المكان أو الجزء الذي تريد\nأن تبدأ منه الختمة';
 
   @override
   String get khatmaLocationScreenMessage3 => 'البدء من:';
@@ -605,14 +605,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String homeScreenMessage17(String value1) {
-    return 'ورد اليوم $value1';
-  }
-
-  @override
-  String get homeScreenMessage18 => 'قادم';
-
-  @override
   String get homeScreenMessage19 => 'تعذر تحميل بيانات السور';
 
   @override
@@ -667,7 +659,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeScreenMessage56 => 'انشر التطبيق';
 
   @override
-  String get homeScreenMessage58 => 'قيم تطبيق سكينة';
+  String get homeScreenMessage58 => 'قيّم تطبيق سكينة';
 
   @override
   String get homeScreenMessage59 => 'لا توجد آيات مفضلة';
@@ -911,7 +903,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerTimesWidgetMessage6 => 'الصلاة القادمة';
 
   @override
-  String get prayerTimesWidgetMessage7 => 'في';
+  String get prayerTimesWidgetMessage7 => 'بعد';
 
   @override
   String get prayerTimesWidgetMessage8 => 'الفجر';
@@ -933,16 +925,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerTimesWidgetMessage14 => 'بانتظار مواقيت الغد';
-
-  @override
-  String prayerTimesWidgetMessage15(String value1, String value2) {
-    return '$value1 ساعة و$value2 دقيقة';
-  }
-
-  @override
-  String prayerTimesWidgetMessage16(String value1) {
-    return '$value1 دقيقة';
-  }
 
   @override
   String get tabSwitcherWidgetMessage1 => 'جميع التصنيفات';
@@ -1007,7 +989,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get prayerLocationDialogMessage3 => 'بحث في المدن المتاحة دون اتصال';
+  String get prayerLocationDialogMessage3 => 'ابحث عن مدينتك (دون اتصال)';
 
   @override
   String get prayerLocationDialogMessage4 =>
@@ -1201,13 +1183,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranScreenMessage3 => 'مدنية';
 
   @override
-  String quranScreenMessage4(String value1, String value2, String value3) {
-    return 'سورة $value1، عدد الآيات $value2، $value3';
-  }
-
-  @override
-  String quranScreenMessage5(String value1) {
-    return '$value1 آية';
+  String quranScreenMessage4(String surah, String verses, String revelation) {
+    return '$surah، $verses، $revelation';
   }
 
   @override
@@ -1231,8 +1208,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readerContentMessage1 => 'لا توجد آيات في هذه السورة';
 
   @override
-  String readerContentMessage2(String value1, String value2) {
-    return '$value1 • $value2 آية';
+  String readerContentMessage2(String revelation, String verses) {
+    return '$revelation • $verses';
   }
 
   @override
@@ -1822,13 +1799,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerReminderOff => 'بدون تذكير';
 
   @override
-  String prayerReminderMinutes(String minutes) {
-    return 'قبل $minutes دقيقة';
+  String prayerReminderMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return 'قبل $_temp0';
   }
 
   @override
-  String prayerReminderBody(String minutes, String prayer) {
-    return 'بقي $minutes دقيقة على صلاة $prayer';
+  String prayerReminderBody(int minutes, String prayer) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return 'صلاة $prayer بعد $_temp0';
   }
 
   @override
@@ -2811,8 +2804,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String anchoredAfterPrayer(String minutes, String prayer) {
-    return 'بعد $prayer بـ $minutes دقيقة';
+  String anchoredAfterPrayer(int minutes, String prayer) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'بـ$minutes دقيقة',
+      few: 'بـ$minutes دقائق',
+      two: 'بدقيقتين',
+      one: 'بدقيقة',
+    );
+    return 'بعد $prayer $_temp0';
   }
 
   @override
@@ -2857,8 +2858,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get calendarNow => 'الآن';
 
   @override
-  String calendarInDays(String days) {
-    return 'بعد $days يوم';
+  String calendarInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بعد $days يوم',
+      many: 'بعد $days يومًا',
+      few: 'بعد $days أيام',
+      two: 'بعد يومين',
+      one: 'غدًا',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2905,8 +2915,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get afterAdhanQuietOff => 'لا';
 
   @override
-  String afterAdhanQuietMinutes(String minutes) {
-    return '$minutes دقيقة';
+  String afterAdhanQuietMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3100,8 +3118,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get iqamaNone => 'لم تُحدَّد';
 
   @override
-  String iqamaAfterMinutes(String minutes) {
-    return 'بعد الأذان بـ$minutes دقيقة';
+  String iqamaAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'بـ$minutes دقيقة',
+      few: 'بـ$minutes دقائق',
+      two: 'بدقيقتين',
+      one: 'بدقيقة',
+    );
+    return 'بعد الأذان $_temp0';
   }
 
   @override
@@ -3225,8 +3251,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recitationSleepTitle => 'إيقاف بعد';
 
   @override
-  String recitationSleepMinutes(String minutes) {
-    return '$minutes دقيقة';
+  String recitationSleepMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4158,5 +4192,49 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String shareAppText(String link) {
     return 'تطبيق سكينة: القرآن الكريم والأذكار ومواقيت الصلاة\n$link';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ساعة',
+      few: '$hours ساعات',
+      two: 'ساعتين',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours و$minutes';
+  }
+
+  @override
+  String quranVerseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count آية',
+      few: '$count آيات',
+      two: 'آيتان',
+      one: 'آية واحدة',
+    );
+    return '$_temp0';
   }
 }

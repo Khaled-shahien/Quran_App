@@ -19,6 +19,7 @@ Future<void> showKhatmaPlanSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     showDragHandle: true,
     builder: (_) => _KhatmaPlanSheet(provider: provider, khatma: khatma),
   );

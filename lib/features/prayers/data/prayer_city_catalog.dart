@@ -20,7 +20,16 @@ class PrayerCityCatalog {
 
   final Future<String> Function() _load;
   List<PrayerCity>? _cities;
-  List<String>? _searchKeys;
+  List<
+    ({
+      String name,
+      String latin,
+      String country,
+      String bareName,
+      String bareLatin,
+    })
+  >?
+  _searchKeys;
 
   /// Empty when the asset cannot be read (retried on the next call);
   /// manual coordinates stay usable.
@@ -63,25 +72,46 @@ class PrayerCityCatalog {
   }
 
   /// Cities whose Arabic name, Latin name or country contains [query]
-  /// (Arabic-normalised, case-insensitive), largest first, at most [limit].
+  /// (Arabic-normalised, case-insensitive), at most [limit]: the city of that
+  /// name, then names that begin with it, then the others; largest first.
   Future<List<PrayerCity>> search(String query, {int limit = 40}) async {
     final List<PrayerCity> all = await cities();
     final String needle = _normalize(query.trim());
     if (needle.isEmpty) return const [];
-    final List<String> keys = _searchKeys ??= [
+    final String bare = _bare(needle);
+    final String loose = _spellings[bare] ?? bare;
+    final keys = _searchKeys ??= [
       for (final PrayerCity c in all)
-        _normalize('${c.name} ${c.englishName} ${c.country}'),
+        (
+          name: _normalize(c.name),
+          latin: _normalize(c.englishName),
+          country: _normalize(c.country),
+          bareName: _bare(_normalize(c.name)),
+          bareLatin: _bare(_normalize(c.englishName)),
+        ),
     ];
-    final List<({PrayerCity city, bool prefix})> hits = [];
-    for (int i = 0; i < all.length; i++) {
-      final int at = keys[i].indexOf(needle);
-      if (at < 0) continue;
-      hits.add((city: all[i], prefix: at == 0));
+    final List<({PrayerCity city, int rank})> hits = [];
+    for (final (int i, key) in keys.indexed) {
+      bool any(bool Function(String key, String typed) match) =>
+          match(key.name, needle) ||
+          match(key.latin, needle) ||
+          match(key.bareName, loose) ||
+          match(key.bareLatin, loose);
+      final int? rank = any((key, typed) => key == typed)
+          ? 0
+          : any((key, typed) => key.startsWith(typed))
+          ? 1
+          : any((key, typed) => key.contains(typed)) ||
+                key.country.contains(needle)
+          ? 2
+          : null;
+      if (rank != null) hits.add((city: all[i], rank: rank));
     }
-    // Names that start with the query first, then by population.
     hits.sort((a, b) {
-      if (a.prefix != b.prefix) return a.prefix ? -1 : 1;
-      return b.city.population.compareTo(a.city.population);
+      final int byRank = a.rank.compareTo(b.rank);
+      return byRank != 0
+          ? byRank
+          : b.city.population.compareTo(a.city.population);
     });
     return [for (final hit in hits.take(limit)) hit.city];
   }
@@ -90,6 +120,32 @@ class PrayerCityCatalog {
   /// names are often typed either way (مكة / مكه).
   static String _normalize(String text) =>
       normalizeArabicSearch(text).replaceAll('ة', 'ه');
+
+  /// Without the article, apostrophes and hyphens, which the list and people
+  /// write in different ways: منصورة / المنصورة, Ta'if / Taif.
+  static String _bare(String normalized) {
+    final String text = normalized
+        .replaceAll(RegExp("['’`]"), '')
+        .replaceAll('-', ' ')
+        .replaceAll(
+          RegExp(r'(?<=^| )(?:ال(?=[^ ]{2})|(?:al|el|ash|ad) (?=.))'),
+          '',
+        )
+        .trim();
+    return text.isEmpty ? normalized : text;
+  }
+
+  /// Usual spellings that the list writes in another way.
+  static const Map<String, String> _spellings = {
+    'mecca': 'makkah',
+    'medina': 'madinah',
+    'mansoura': 'mansurah',
+    'fayoum': 'fayyum',
+    'beni suef': 'bani suwayf',
+    'qena': 'qina',
+    'damanhour': 'damanhur',
+    'kafr sheikh': 'kafr shaykh',
+  };
 
   Future<CityMatch?> nearest(double latitude, double longitude) async =>
       NearestCity.find(latitude, longitude, await cities());

@@ -37,6 +37,7 @@ Future<void> showShareVerseSheet(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
+  useSafeArea: true,
   builder: (_) => _ShareSheet(
     text: text,
     surahName: surahName,

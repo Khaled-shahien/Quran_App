@@ -128,7 +128,7 @@ class _AdhanPreferencesState extends State<AdhanPreferences>
                 child: Text(
                   m == 0
                       ? l10n.afterAdhanQuietOff
-                      : l10n.afterAdhanQuietMinutes(context.digits('$m')),
+                      : context.digits(l10n.afterAdhanQuietMinutes(m)),
                 ),
               ),
           ],
@@ -279,7 +279,7 @@ class _AdhanPreferencesState extends State<AdhanPreferences>
                   child: Text(
                     m == 0
                         ? l10n.prayerReminderOff
-                        : l10n.prayerReminderMinutes('$m'),
+                        : context.digits(l10n.prayerReminderMinutes(m)),
                   ),
                 ),
             ],

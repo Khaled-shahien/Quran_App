@@ -44,7 +44,7 @@ void main() {
         digits: DigitStyle.arabic,
       );
       expect(c.kind, SakinaNotificationKind.prayerReminder);
-      expect(c.title, 'بقي ١٠ دقيقة على صلاة الفجر');
+      expect(c.title, 'صلاة الفجر بعد ١٠ دقائق');
       expect(c.body, 'موعد الصلاة ٠٤:٥٢ ص');
     });
   });

@@ -187,7 +187,7 @@ class MyDataPreferences extends StatelessWidget {
           l10n.myDataImportSummary(
             summary.exportedAt == null
                 ? '—'
-                : context.digits(m.formatShortDate(summary.exportedAt!)),
+                : context.dateDigits(m.formatShortDate(summary.exportedAt!)),
             context.digits(summary.savedVerses),
             context.digits(summary.notes),
             context.digits(summary.preferenceCount),

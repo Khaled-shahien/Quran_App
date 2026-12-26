@@ -12,7 +12,9 @@ extension _HomeWirdActions on _HomeScreenState {
     }
 
     final int completed = activeKhatma.completedWirds.length;
-    final int remaining = activeKhatma.wirdsLeft;
+    final ahead = activeKhatma.wirdsAhead;
+    final int remaining = ahead.length;
+    final DateTime now = DateTime.now();
     final List<KhatmaCompletedWird> completedWirds = activeKhatma
         .completedWirds
         .reversed
@@ -28,6 +30,8 @@ extension _HomeWirdActions on _HomeScreenState {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
@@ -35,7 +39,7 @@ extension _HomeWirdActions on _HomeScreenState {
       builder: (context) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, AppSpacing.md, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,7 +105,7 @@ extension _HomeWirdActions on _HomeScreenState {
                               l10nOf(context).homeScreenMessage15(
                                 context.digits(wird.fromUnit),
                                 context.digits(wird.toUnit),
-                                (activeKhatma.amountType).toString(),
+                                activeKhatma.amountType,
                               ),
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
@@ -134,13 +138,20 @@ extension _HomeWirdActions on _HomeScreenState {
                           );
                         }
 
-                        final int wirdDay = completed + index + 1;
+                        final wird = ahead[index];
+                        final DateTime day = DateTime(
+                          now.year,
+                          now.month,
+                          now.day + index,
+                        );
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            l10nOf(
-                              context,
-                            ).homeScreenMessage17(context.digits(wirdDay)),
+                            l10nOf(context).homeScreenMessage15(
+                              context.digits(wird.fromUnit),
+                              context.digits(wird.toUnit),
+                              activeKhatma.amountType,
+                            ),
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: Theme.of(context).colorScheme.primary,
@@ -148,7 +159,13 @@ extension _HomeWirdActions on _HomeScreenState {
                             textAlign: TextAlign.start,
                           ),
                           subtitle: Text(
-                            l10nOf(context).homeScreenMessage18,
+                            index == 0
+                                ? l10nOf(context).practiceLogToday
+                                : context.dateDigits(
+                                    MaterialLocalizations.of(
+                                      context,
+                                    ).formatMediumDate(day),
+                                  ),
                             style: TextStyle(
                               color: Theme.of(
                                 context,

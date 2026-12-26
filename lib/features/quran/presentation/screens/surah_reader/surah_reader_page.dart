@@ -180,7 +180,7 @@ extension _SurahReaderPage on _SurahDetailsScreenState {
 
   String _titleSubtitle(_SurahVerseData verse) => appL10n.readerContentMessage2(
     _revelationLabel(verse.revelationType),
-    context.digits(verse.totalAyah),
+    context.digits(appL10n.quranVerseCount(verse.totalAyah)),
   );
 
   /// The size page [pageIndex] is drawn at in [area], measured once per

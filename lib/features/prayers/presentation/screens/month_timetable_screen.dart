@@ -11,6 +11,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:provider/provider.dart';
 import 'package:sakina_app/core/accessibility/digit_style.dart';
+import 'package:sakina_app/core/theme/app_radius.dart';
 import 'package:sakina_app/core/theme/app_spacing.dart';
 import 'package:sakina_app/core/utils/hijri_calendar_data.dart';
 import 'package:sakina_app/l10n/app_localizations.dart';
@@ -60,10 +61,12 @@ class MonthTimetableScreen extends StatefulWidget {
     super.key,
     this.share = _shareFile,
     this.folder = getTemporaryDirectory,
+    this.clock = DateTime.now,
   });
 
   final TimetableSharer share;
   final Future<Directory> Function() folder;
+  final DateTime Function() clock;
 
   @override
   State<MonthTimetableScreen> createState() => _MonthTimetableScreenState();
@@ -74,11 +77,23 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
   List<TimetableDay>? _days;
   bool _busy = false;
   final GlobalKey _table = GlobalKey();
+  final ScrollController _scroll = ScrollController();
+
+  final GlobalKey _rows = GlobalKey();
+
+  /// Where the row with the names of the times starts in the scrolled sheet.
+  double get _headingTop {
+    final rows = _rows.currentContext?.findRenderObject();
+    final sheet = _table.currentContext?.findRenderObject();
+    return rows is RenderBox && rows.hasSize && sheet is RenderBox
+        ? rows.localToGlobal(Offset.zero, ancestor: sheet).dy
+        : double.infinity;
+  }
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
+    final now = widget.clock();
     _month = DateTime(now.year, now.month);
     unawaited(_load());
   }
@@ -87,7 +102,26 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
     final provider = context.read<PrayerTimesProvider>();
     setState(() => _days = null);
     final days = await provider.monthTimes(_month.year, _month.month);
-    if (mounted) setState(() => _days = days);
+    if (!mounted) return;
+    setState(() => _days = days);
+    final now = widget.clock();
+    if (_month.year != now.year || _month.month != now.month) return;
+    // Opens at today, with the days just before it still in view.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.jumpTo(
+        (_headingTop + (now.day - 4) * _MonthTable.rowHeight).clamp(
+          0,
+          _scroll.position.maxScrollExtent,
+        ),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   void _shift(int months) {
@@ -103,8 +137,9 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
     }
   }
 
-  String _monthTitle(BuildContext context) =>
-      context.digits(MaterialLocalizations.of(context).formatMonthYear(_month));
+  String _monthTitle(BuildContext context) => context.dateDigits(
+    MaterialLocalizations.of(context).formatMonthYear(_month),
+  );
 
   Future<void> _run(Future<void> Function() work) async {
     if (_busy) return;
@@ -213,9 +248,6 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
     final l10n = l10nOf(context);
     final theme = Theme.of(context);
     final days = _days;
-    final hijri = HijriConverter(offsetDays: _hijriOffset());
-    final today = DateTime.now();
-    final place = context.watch<PrayerTimesProvider>().locationLabel;
 
     return Scaffold(
       appBar: AppBar(
@@ -263,69 +295,178 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
                 ? const Center(child: CircularProgressIndicator())
                 : days.isEmpty
                 ? Center(child: Text(l10n.monthTableNoPlace))
-                : SingleChildScrollView(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: RepaintBoundary(
-                        key: _table,
-                        child: Container(
-                          color: theme.colorScheme.surface,
-                          padding: const EdgeInsets.all(AppSpacing.sm),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '$place · ${_monthTitle(context)}',
-                                style: theme.textTheme.titleSmall,
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              DataTable(
-                                headingRowHeight: 40,
-                                dataRowMinHeight: 32,
-                                dataRowMaxHeight: 40,
-                                columnSpacing: 14,
-                                horizontalMargin: 8,
-                                columns: [
-                                  for (final h in timetableHeaders(l10n))
-                                    DataColumn(label: Text(h)),
-                                ],
-                                rows: [
-                                  for (final day in days)
-                                    DataRow(
-                                      selected:
-                                          day.date.year == today.year &&
-                                          day.date.month == today.month &&
-                                          day.date.day == today.day,
-                                      cells: [
-                                        DataCell(
-                                          Text(
-                                            context.digits(
-                                              _dayLabel(day.date, hijri),
-                                            ),
-                                          ),
-                                        ),
-                                        for (final t in timetableTimes(
-                                          day.times,
-                                        ))
-                                          DataCell(Text(context.digits(t))),
-                                      ],
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                l10n.monthTableFootnote,
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ],
+                : Stack(
+                    children: [
+                      SingleChildScrollView(
+                        controller: _scroll,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 640),
+                            child: RepaintBoundary(
+                              key: _table,
+                              child: _sheet(context, days),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      // The names of the times stay in view over the rows.
+                      ListenableBuilder(
+                        listenable: _scroll,
+                        builder: (context, heading) =>
+                            _scroll.offsetOrZero > _headingTop
+                            ? heading!
+                            : const SizedBox.shrink(),
+                        child: ExcludeSemantics(
+                          child: Center(
+                            heightFactor: 1,
+                            child: Container(
+                              key: const Key('month-pinned-heading'),
+                              constraints: const BoxConstraints(maxWidth: 640),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                              ),
+                              color: theme.colorScheme.surface,
+                              child: _MonthTable(rows: [_heading(l10n, theme)]),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
           ),
         ],
       ),
     );
   }
+
+  /// Everything that is shared as a picture.
+  Widget _sheet(BuildContext context, List<TimetableDay> days) {
+    final l10n = l10nOf(context);
+    final theme = Theme.of(context);
+    final hijri = HijriConverter(offsetDays: _hijriOffset());
+    final place = context.watch<PrayerTimesProvider>().locationLabel;
+    final headers = timetableHeaders(l10n);
+    final now = widget.clock();
+    final today = DateTime(now.year, now.month, now.day);
+    return Container(
+      color: theme.colorScheme.surface,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '$place · ${_monthTitle(context)}',
+            style: theme.textTheme.titleSmall,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          _MonthTable(
+            key: _rows,
+            rows: [
+              _heading(l10n, theme),
+              for (final day in days)
+                _row(
+                  [
+                    context.digits(_dayLabel(day.date, hijri)),
+                    for (final t in timetableTimes(day.times))
+                      context.digits(t),
+                  ],
+                  names: headers,
+                  today: DateUtils.isSameDay(day.date, today),
+                  theme: theme,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.monthTableFootnote, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+
+  static TableRow _heading(AppLocalizations l10n, ThemeData theme) => TableRow(
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: theme.colorScheme.outline)),
+    ),
+    children: [
+      for (final h in timetableHeaders(l10n))
+        _MonthCell(h, style: theme.textTheme.labelLarge),
+    ],
+  );
+
+  static TableRow _row(
+    List<String> cells, {
+    required List<String> names,
+    required bool today,
+    required ThemeData theme,
+  }) {
+    final scheme = theme.colorScheme;
+    final style = theme.textTheme.bodyMedium?.copyWith(
+      color: today ? scheme.onPrimary : scheme.onSurface,
+      fontWeight: today ? FontWeight.w700 : null,
+    );
+    return TableRow(
+      decoration: BoxDecoration(
+        color: today ? scheme.primary : null,
+        borderRadius: today ? AppRadius.controls : null,
+        border: today
+            ? null
+            : Border(bottom: BorderSide(color: scheme.outlineVariant)),
+      ),
+      children: [
+        for (final (i, cell) in cells.indexed)
+          _MonthCell(
+            cell,
+            key: today && i == 0 ? const Key('month-today') : null,
+            style: style,
+            semanticLabel: '${names[i]} $cell',
+          ),
+      ],
+    );
+  }
+}
+
+/// A month's rows across the width there is, so no time is ever off screen.
+class _MonthTable extends StatelessWidget {
+  const _MonthTable({super.key, required this.rows});
+
+  static const double rowHeight = 40;
+
+  final List<TableRow> rows;
+
+  @override
+  Widget build(BuildContext context) => Table(
+    columnWidths: const {0: FlexColumnWidth(1.3)},
+    defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+    children: rows,
+  );
+}
+
+class _MonthCell extends StatelessWidget {
+  const _MonthCell(
+    this.text, {
+    super.key,
+    required this.style,
+    this.semanticLabel,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: _MonthTable.rowHeight,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      // Large system text shrinks to the column instead of being cut.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(text, style: style, semanticsLabel: semanticLabel),
+      ),
+    ),
+  );
+}
+
+extension on ScrollController {
+  double get offsetOrZero => hasClients ? offset : 0;
 }

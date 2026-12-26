@@ -86,7 +86,7 @@ class _AlertHealthScreenState extends State<AlertHealthScreen>
     final l10n = l10nOf(context);
     if (at == null) return l10n.diagnosticsNever;
     final m = MaterialLocalizations.of(context);
-    return context.digits(
+    return context.dateDigits(
       '${m.formatShortDate(at)} ${m.formatTimeOfDay(TimeOfDay.fromDateTime(at))}',
     );
   }

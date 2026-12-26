@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sakina_app/core/accessibility/digit_style.dart';
 import 'package:sakina_app/core/services/diagnostics_log.dart';
 import 'package:sakina_app/core/services/workmanager_service.dart';
 import 'package:sakina_app/core/theme/app_spacing.dart';
@@ -46,8 +47,10 @@ class _DiagnosticsDialogState extends State<DiagnosticsDialog> {
     if (at == null) return l10nOf(context).diagnosticsNever;
     final local = at.toLocal();
     final m = MaterialLocalizations.of(context);
-    return '${m.formatShortDate(local)} '
-        '${m.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
+    return context.dateDigits(
+      '${m.formatShortDate(local)} '
+      '${m.formatTimeOfDay(TimeOfDay.fromDateTime(local))}',
+    );
   }
 
   List<String> _lines() {

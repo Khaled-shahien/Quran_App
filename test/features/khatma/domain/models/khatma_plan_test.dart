@@ -137,6 +137,30 @@ void main() {
     }
   });
 
+  test('the wirds ahead cover what is left, once and in order', () {
+    for (final plan in [
+      _plan(),
+      _plan(completed: 41, startedDaysAgo: 3),
+      _plan(days: 700),
+      _plan(unit: KhatmaTrackingUnit.juz, startJuz: 12, days: 7),
+      _plan(goal: KhatmaGoalType.byDailyAmount, daily: 7, completed: 600),
+      _plan(startedDaysAgo: 90, completed: 100),
+    ]) {
+      final ahead = plan.wirdsAhead;
+      expect(ahead, hasLength(plan.wirdsLeft));
+      expect(ahead.first, (
+        fromUnit: plan.todayFromUnit,
+        toUnit: plan.todayToUnit,
+      ));
+      expect(ahead.last.toUnit, plan.totalUnits);
+      for (var i = 1; i < ahead.length; i++) {
+        expect(ahead[i].fromUnit, ahead[i - 1].toUnit + 1);
+        expect(ahead[i].toUnit, greaterThanOrEqualTo(ahead[i].fromUnit));
+      }
+    }
+    expect(_plan(completed: 604).wirdsAhead, isEmpty);
+  });
+
   test('a place saved in the wird is still there the next day', () {
     WirdReadingPosition placeIn(KhatmaModel plan) => WirdReadingPosition(
       khatmaId: plan.id,

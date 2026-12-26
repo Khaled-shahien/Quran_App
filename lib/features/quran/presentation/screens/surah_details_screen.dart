@@ -805,6 +805,7 @@ class _SurahDetailsScreenState extends State<_SurahReaderBody> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (context) {
         return StatefulBuilder(

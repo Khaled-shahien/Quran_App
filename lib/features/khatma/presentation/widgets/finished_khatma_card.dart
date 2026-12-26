@@ -13,8 +13,8 @@ String _period(BuildContext context, CompletedKhatma khatma) {
   final m = MaterialLocalizations.of(context);
   return context.digits(
     l10n.khatmaFinishedPeriod(
-      m.formatShortDate(khatma.startedOn),
-      m.formatShortDate(khatma.finishedOn),
+      context.dateDigits(m.formatShortDate(khatma.startedOn)),
+      context.dateDigits(m.formatShortDate(khatma.finishedOn)),
       l10n.khatmaDays(khatma.days),
     ),
   );
@@ -97,6 +97,7 @@ class PastKhatmasButton extends StatelessWidget {
       onPressed: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
+        useSafeArea: true,
         showDragHandle: true,
         builder: (_) => _PastKhatmas(khatmas: khatmas),
       ),

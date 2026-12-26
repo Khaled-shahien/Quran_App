@@ -58,8 +58,8 @@ extension _SurahReaderChrome on _SurahDetailsScreenState {
               const SizedBox(height: AppSpacing.xxs),
               Text(
                 appL10n.readerContentMessage2(
-                  (_revelationLabel(revelationType)).toString(),
-                  context.digits(totalAyah),
+                  _revelationLabel(revelationType),
+                  context.digits(appL10n.quranVerseCount(totalAyah)),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

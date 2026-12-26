@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sakina_app/l10n/localization.dart';
@@ -33,7 +36,6 @@ class SakinaHeroAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     final SakinaDecor decor = SakinaDecor.of(context);
     final l10n = l10nOf(context);
     // Grows with large text so the title never clips.
@@ -66,36 +68,76 @@ class SakinaHeroAppBar extends StatelessWidget {
         ),
       ),
       actions: actions,
-      flexibleSpace: FlexibleSpaceBar(
-        stretchModes: const [StretchMode.zoomBackground, StretchMode.fadeTitle],
-        centerTitle: true,
+      flexibleSpace: _HeroSpace(
+        title: title,
+        actionCount: actions?.length ?? 0,
+        bottomHeight: bottom?.preferredSize.height ?? 0,
+      ),
+    );
+  }
+}
+
+/// The title and the ornament behind it. Open, the title is centred under the
+/// buttons; closed, it shares one line with them and keeps clear of them.
+class _HeroSpace extends StatelessWidget {
+  const _HeroSpace({
+    required this.title,
+    required this.actionCount,
+    required this.bottomHeight,
+  });
+
+  static const double _side = 72;
+  static const double _openSide = 24;
+
+  final String title;
+  final int actionCount;
+  final double bottomHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final SakinaDecor decor = SakinaDecor.of(context);
+    final settings = context
+        .dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
+    final double range = settings == null
+        ? 0
+        : settings.maxExtent - settings.minExtent;
+    // 0 when closed, 1 when open.
+    final double open = range <= 0
+        ? 0
+        : ((settings!.currentExtent - settings.minExtent) / range).clamp(0, 1);
+    final double buttons = actionCount * kMinInteractiveDimension;
+    // Below the buttons the title may use nearly the whole width.
+    final double wide = ((open - 0.5) * 2).clamp(0, 1);
+    return FlexibleSpaceBar(
+      stretchModes: const [StretchMode.zoomBackground, StretchMode.fadeTitle],
+      centerTitle: true,
+      titlePadding: EdgeInsetsDirectional.only(
+        start: lerpDouble(buttons > _side ? 56 : _side, _openSide, wide)!,
+        end: lerpDouble(math.max(_side, buttons + 8), _openSide, wide)!,
         // The title sits above the tabs, never on them.
-        titlePadding: EdgeInsetsDirectional.only(
-          start: 72,
-          end: 72,
-          bottom: 16 + (bottom?.preferredSize.height ?? 0),
+        bottom: 16 + bottomHeight,
+      ),
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: decor.onFeature,
+          fontWeight: FontWeight.w800,
         ),
-        title: Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: decor.onFeature,
-            fontWeight: FontWeight.w800,
+      ),
+      background: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: decor.heroColors,
           ),
         ),
-        background: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: decor.heroColors,
-            ),
-          ),
-          child: GeometricPattern(
-            pattern: decor.pattern,
-            color: decor.onFeature.withValues(alpha: 0.08),
-          ),
+        child: GeometricPattern(
+          pattern: decor.pattern,
+          color: decor.onFeature.withValues(alpha: 0.08),
         ),
       ),
     );

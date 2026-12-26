@@ -44,6 +44,7 @@ Future<void> showPrayerAdjustmentsSheet(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
+  useSafeArea: true,
   builder: (_) => _AdjustmentsSheet(provider: provider),
 );
 
@@ -164,6 +165,7 @@ Future<void> showPrayerCalculationExplanation(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
+  useSafeArea: true,
   builder: (_) => _ExplanationSheet(provider: provider),
 );
 

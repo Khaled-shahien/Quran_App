@@ -518,7 +518,7 @@
   "@khatmaLocationScreenMessage1": {
     "description": "Display text used in lib/features/khatma/presentation/screens/khatma_location_screen.dart."
   },
-  "khatmaLocationScreenMessage2": "الرجاء تحديد المكان أو الجزء الذي تريد\nأن تبدء منه الختمة",
+  "khatmaLocationScreenMessage2": "الرجاء تحديد المكان أو الجزء الذي تريد\nأن تبدأ منه الختمة",
   "@khatmaLocationScreenMessage2": {
     "description": "Display text used in lib/features/khatma/presentation/screens/khatma_location_screen.dart."
   },
@@ -805,19 +805,6 @@
       }
     }
   },
-  "homeScreenMessage17": "ورد اليوم {value1}",
-  "@homeScreenMessage17": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      }
-    }
-  },
-  "homeScreenMessage18": "قادم",
-  "@homeScreenMessage18": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
   "homeScreenMessage19": "تعذر تحميل بيانات السور",
   "@homeScreenMessage19": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
@@ -890,7 +877,7 @@
   "@homeScreenMessage56": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
-  "homeScreenMessage58": "قيم تطبيق سكينة",
+  "homeScreenMessage58": "قيّم تطبيق سكينة",
   "@homeScreenMessage58": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
@@ -1224,7 +1211,7 @@
   "@prayerTimesWidgetMessage6": {
     "description": "Display text used in lib/features/onboarding/presentation/widgets/prayer_times_widget.dart."
   },
-  "prayerTimesWidgetMessage7": "في",
+  "prayerTimesWidgetMessage7": "بعد",
   "@prayerTimesWidgetMessage7": {
     "description": "Display text used in lib/features/onboarding/presentation/widgets/prayer_times_widget.dart."
   },
@@ -1255,27 +1242,6 @@
   "prayerTimesWidgetMessage14": "بانتظار مواقيت الغد",
   "@prayerTimesWidgetMessage14": {
     "description": "Display text used in lib/features/onboarding/presentation/widgets/prayer_times_widget.dart."
-  },
-  "prayerTimesWidgetMessage15": "{value1} ساعة و{value2} دقيقة",
-  "@prayerTimesWidgetMessage15": {
-    "description": "Display text used in lib/features/onboarding/presentation/widgets/prayer_times_widget.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      },
-      "value2": {
-        "type": "String"
-      }
-    }
-  },
-  "prayerTimesWidgetMessage16": "{value1} دقيقة",
-  "@prayerTimesWidgetMessage16": {
-    "description": "Display text used in lib/features/onboarding/presentation/widgets/prayer_times_widget.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      }
-    }
   },
   "tabSwitcherWidgetMessage1": "جميع التصنيفات",
   "@tabSwitcherWidgetMessage1": {
@@ -1357,7 +1323,7 @@
       }
     }
   },
-  "prayerLocationDialogMessage3": "بحث في المدن المتاحة دون اتصال",
+  "prayerLocationDialogMessage3": "ابحث عن مدينتك (دون اتصال)",
   "@prayerLocationDialogMessage3": {
     "description": "Display text used in lib/features/prayers/presentation/screens/prayer_location_dialog.dart."
   },
@@ -1611,26 +1577,17 @@
   "@quranScreenMessage3": {
     "description": "Display text used in lib/features/quran/presentation/screens/quran_screen.dart."
   },
-  "quranScreenMessage4": "سورة {value1}، عدد الآيات {value2}، {value3}",
+  "quranScreenMessage4": "{surah}، {verses}، {revelation}",
   "@quranScreenMessage4": {
-    "description": "Display text used in lib/features/quran/presentation/screens/quran_screen.dart.",
+    "description": "Read aloud for a surah in the list.",
     "placeholders": {
-      "value1": {
+      "surah": {
         "type": "String"
       },
-      "value2": {
+      "verses": {
         "type": "String"
       },
-      "value3": {
-        "type": "String"
-      }
-    }
-  },
-  "quranScreenMessage5": "{value1} آية",
-  "@quranScreenMessage5": {
-    "description": "Display text used in lib/features/quran/presentation/screens/quran_screen.dart.",
-    "placeholders": {
-      "value1": {
+      "revelation": {
         "type": "String"
       }
     }
@@ -1667,14 +1624,13 @@
   "@readerContentMessage1": {
     "description": "Display text used in lib/features/quran/presentation/screens/reader_content.dart."
   },
-  "readerContentMessage2": "{value1} • {value2} آية",
+  "readerContentMessage2": "{revelation} • {verses}",
   "@readerContentMessage2": {
-    "description": "Display text used in lib/features/quran/presentation/screens/reader_content.dart.",
     "placeholders": {
-      "value1": {
+      "revelation": {
         "type": "String"
       },
-      "value2": {
+      "verses": {
         "type": "String"
       }
     }
@@ -2298,19 +2254,19 @@
   },
   "prayerReminderTitle": "تذكير قبل الصلاة",
   "prayerReminderOff": "بدون تذكير",
-  "prayerReminderMinutes": "قبل {minutes} دقيقة",
+  "prayerReminderMinutes": "قبل {minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}}",
   "@prayerReminderMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
-  "prayerReminderBody": "بقي {minutes} دقيقة على صلاة {prayer}",
+  "prayerReminderBody": "صلاة {prayer} بعد {minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}}",
   "@prayerReminderBody": {
     "placeholders": {
       "minutes": {
-        "type": "String"
+        "type": "int"
       },
       "prayer": {
         "type": "String"
@@ -3446,12 +3402,12 @@
       }
     }
   },
-  "anchoredAfterPrayer": "بعد {prayer} بـ {minutes} دقيقة",
+  "anchoredAfterPrayer": "بعد {prayer} {minutes, plural, =1{بدقيقة} =2{بدقيقتين} few{بـ{minutes} دقائق} other{بـ{minutes} دقيقة}}",
   "@anchoredAfterPrayer": {
     "description": "Reminder some minutes after the prayer.",
     "placeholders": {
       "minutes": {
-        "type": "String"
+        "type": "int"
       },
       "prayer": {
         "type": "String"
@@ -3518,12 +3474,11 @@
   "@calendarNow": {
     "description": "The occasion is happening now."
   },
-  "calendarInDays": "بعد {days} يوم",
+  "calendarInDays": "{days, plural, =1{غدًا} =2{بعد يومين} few{بعد {days} أيام} many{بعد {days} يومًا} other{بعد {days} يوم}}",
   "@calendarInDays": {
-    "description": "Days until an occasion.",
     "placeholders": {
       "days": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3582,11 +3537,11 @@
   "afterAdhanQuietTitle": "صمت الهاتف بعد الأذان",
   "afterAdhanQuietHelp": "يُشغَّل وضع «عدم الإزعاج» بعد وقت الصلاة بخمس دقائق، ثم يعود الهاتف كما كان. لا يغيّر شيئًا إن كان الوضع مشغّلًا من قبل.",
   "afterAdhanQuietOff": "لا",
-  "afterAdhanQuietMinutes": "{minutes} دقيقة",
+  "afterAdhanQuietMinutes": "{minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}}",
   "@afterAdhanQuietMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3733,11 +3688,11 @@
   "iqamaSubtitle": "كم دقيقة بعد الأذان تُقام كل صلاة؟ تظهر الإقامة تحت وقت الصلاة.",
   "iqamaPrivacy": "تُحفظ هذه الأوقات على هاتفك فقط، ولا يُرسَل موقعك ولا مسجدك إلى أي مكان.",
   "iqamaNone": "لم تُحدَّد",
-  "iqamaAfterMinutes": "بعد الأذان بـ{minutes} دقيقة",
+  "iqamaAfterMinutes": "بعد الأذان {minutes, plural, =1{بدقيقة} =2{بدقيقتين} few{بـ{minutes} دقائق} other{بـ{minutes} دقيقة}}",
   "@iqamaAfterMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3853,11 +3808,11 @@
     }
   },
   "recitationSleepTitle": "إيقاف بعد",
-  "recitationSleepMinutes": "{minutes} دقيقة",
+  "recitationSleepMinutes": "{minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}}",
   "@recitationSleepMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -4785,6 +4740,44 @@
     "placeholders": {
       "link": {
         "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}}",
+  "@durationMinutes": {
+    "description": "Time left. Follows a word such as \"in\", which sets the Arabic case.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours, plural, =1{ساعة} =2{ساعتين} few{{hours} ساعات} other{{hours} ساعة}}",
+  "@durationHours": {
+    "description": "As durationMinutes.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} و{minutes}",
+  "@durationHoursMinutes": {
+    "description": "Joins durationHours and durationMinutes.",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "quranVerseCount": "{count, plural, =1{آية واحدة} =2{آيتان} few{{count} آيات} other{{count} آية}}",
+  "@quranVerseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

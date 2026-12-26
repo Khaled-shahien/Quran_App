@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina_app/core/utils/hijri_calendar_data.dart';
 import 'package:sakina_app/features/calendar/presentation/hijri_calendar_screen.dart';
+import 'package:sakina_app/features/calendar/presentation/occasion_labels.dart';
 import 'package:sakina_app/features/onboarding/presentation/widgets/ramadan_card.dart';
 import 'package:sakina_app/features/prayers/domain/entities/adhan_settings.dart';
+import 'package:sakina_app/l10n/app_localizations.dart';
+import 'package:sakina_app/l10n/localization.dart';
 
 void main() {
   late List<IslamicOccasion> occasions;
@@ -140,5 +143,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('محرم 1448هـ'), findsOneWidget);
     expect(find.text('العودة إلى الشهر الحالي'), findsOneWidget);
+  });
+
+  testWidgets('in English the names of months, days and occasions follow', (
+    tester,
+  ) async {
+    AppLanguage.set('en');
+    addTearDown(() => AppLanguage.set('ar'));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: HijriCalendarScreen(
+          today: DateTime(2026, 5, 26),
+          occasions: IslamicOccasions(
+            load: () async => File(IslamicOccasions.path).readAsStringSync(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Dhu al-Hijjah 1447 AH'), findsOneWidget);
+    expect(find.text('Day of Arafah'), findsWidgets);
+    expect(find.text('Sa'), findsOneWidget);
+    final arabic = RegExp('[\u0621-\u064a]');
+    expect(find.textContaining(arabic), findsNothing);
+  });
+
+  test('every bundled occasion has an English name', () {
+    AppLanguage.set('en');
+    addTearDown(() => AppLanguage.set('ar'));
+    final arabic = RegExp('[\u0621-\u064a]');
+    for (final IslamicOccasion o in occasions) {
+      expect(occasionName(o), isNot(contains(arabic)), reason: o.id);
+      expect(occasionNote(o) ?? '', isNot(contains(arabic)), reason: o.id);
+    }
   });
 }

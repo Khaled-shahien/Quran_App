@@ -167,6 +167,7 @@ class RecitationListenScreen extends StatelessWidget {
     final picked = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (context) => SafeArea(
         child: SizedBox(

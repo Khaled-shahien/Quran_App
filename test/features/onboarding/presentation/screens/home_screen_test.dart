@@ -322,7 +322,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    for (final title in ['تواصل معنا', 'قيم تطبيق سكينة']) {
+    for (final title in ['تواصل معنا', 'قيّم تطبيق سكينة']) {
       await tapItem(title);
       // Leaving the app is always the user's decision.
       expect(find.text('رابط خارجي'), findsOneWidget, reason: title);

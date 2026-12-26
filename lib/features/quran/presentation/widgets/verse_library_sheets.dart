@@ -51,6 +51,7 @@ Future<void> showSaveVerseSheet(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (sheetContext) => StatefulBuilder(
       builder: (sheetContext, setState) => Padding(
         padding: EdgeInsets.fromLTRB(

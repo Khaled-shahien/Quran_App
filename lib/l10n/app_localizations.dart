@@ -845,7 +845,7 @@ abstract class AppLocalizations {
   /// Display text used in lib/features/khatma/presentation/screens/khatma_location_screen.dart.
   ///
   /// In ar, this message translates to:
-  /// **'الرجاء تحديد المكان أو الجزء الذي تريد\nأن تبدء منه الختمة'**
+  /// **'الرجاء تحديد المكان أو الجزء الذي تريد\nأن تبدأ منه الختمة'**
   String get khatmaLocationScreenMessage2;
 
   /// Display text used in lib/features/khatma/presentation/screens/khatma_location_screen.dart.
@@ -1187,18 +1187,6 @@ abstract class AppLocalizations {
   /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
   ///
   /// In ar, this message translates to:
-  /// **'ورد اليوم {value1}'**
-  String homeScreenMessage17(String value1);
-
-  /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
-  ///
-  /// In ar, this message translates to:
-  /// **'قادم'**
-  String get homeScreenMessage18;
-
-  /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
-  ///
-  /// In ar, this message translates to:
   /// **'تعذر تحميل بيانات السور'**
   String get homeScreenMessage19;
 
@@ -1307,7 +1295,7 @@ abstract class AppLocalizations {
   /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
   ///
   /// In ar, this message translates to:
-  /// **'قيم تطبيق سكينة'**
+  /// **'قيّم تطبيق سكينة'**
   String get homeScreenMessage58;
 
   /// Display text used in lib/features/onboarding/presentation/screens/home_screen.dart.
@@ -1737,7 +1725,7 @@ abstract class AppLocalizations {
   /// Display text used in lib/features/onboarding/presentation/widgets/prayer_times_widget.dart.
   ///
   /// In ar, this message translates to:
-  /// **'في'**
+  /// **'بعد'**
   String get prayerTimesWidgetMessage7;
 
   /// Display text used in lib/features/onboarding/presentation/widgets/prayer_times_widget.dart.
@@ -1781,18 +1769,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بانتظار مواقيت الغد'**
   String get prayerTimesWidgetMessage14;
-
-  /// Display text used in lib/features/onboarding/presentation/widgets/prayer_times_widget.dart.
-  ///
-  /// In ar, this message translates to:
-  /// **'{value1} ساعة و{value2} دقيقة'**
-  String prayerTimesWidgetMessage15(String value1, String value2);
-
-  /// Display text used in lib/features/onboarding/presentation/widgets/prayer_times_widget.dart.
-  ///
-  /// In ar, this message translates to:
-  /// **'{value1} دقيقة'**
-  String prayerTimesWidgetMessage16(String value1);
 
   /// Display text used in lib/features/onboarding/presentation/widgets/tab_switcher_widget.dart.
   ///
@@ -1905,7 +1881,7 @@ abstract class AppLocalizations {
   /// Display text used in lib/features/prayers/presentation/screens/prayer_location_dialog.dart.
   ///
   /// In ar, this message translates to:
-  /// **'بحث في المدن المتاحة دون اتصال'**
+  /// **'ابحث عن مدينتك (دون اتصال)'**
   String get prayerLocationDialogMessage3;
 
   /// Display text used in lib/features/prayers/presentation/screens/prayer_location_dialog.dart.
@@ -2244,17 +2220,11 @@ abstract class AppLocalizations {
   /// **'مدنية'**
   String get quranScreenMessage3;
 
-  /// Display text used in lib/features/quran/presentation/screens/quran_screen.dart.
+  /// Read aloud for a surah in the list.
   ///
   /// In ar, this message translates to:
-  /// **'سورة {value1}، عدد الآيات {value2}، {value3}'**
-  String quranScreenMessage4(String value1, String value2, String value3);
-
-  /// Display text used in lib/features/quran/presentation/screens/quran_screen.dart.
-  ///
-  /// In ar, this message translates to:
-  /// **'{value1} آية'**
-  String quranScreenMessage5(String value1);
+  /// **'{surah}، {verses}، {revelation}'**
+  String quranScreenMessage4(String surah, String verses, String revelation);
 
   /// Display text used in lib/features/quran/presentation/screens/quran_search_screen.dart.
   ///
@@ -2292,11 +2262,11 @@ abstract class AppLocalizations {
   /// **'لا توجد آيات في هذه السورة'**
   String get readerContentMessage1;
 
-  /// Display text used in lib/features/quran/presentation/screens/reader_content.dart.
+  /// No description provided for @readerContentMessage2.
   ///
   /// In ar, this message translates to:
-  /// **'{value1} • {value2} آية'**
-  String readerContentMessage2(String value1, String value2);
+  /// **'{revelation} • {verses}'**
+  String readerContentMessage2(String revelation, String verses);
 
   /// Display text used in lib/features/quran/presentation/screens/reader_content.dart.
   ///
@@ -3363,14 +3333,14 @@ abstract class AppLocalizations {
   /// No description provided for @prayerReminderMinutes.
   ///
   /// In ar, this message translates to:
-  /// **'قبل {minutes} دقيقة'**
-  String prayerReminderMinutes(String minutes);
+  /// **'قبل {minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}}'**
+  String prayerReminderMinutes(int minutes);
 
   /// No description provided for @prayerReminderBody.
   ///
   /// In ar, this message translates to:
-  /// **'بقي {minutes} دقيقة على صلاة {prayer}'**
-  String prayerReminderBody(String minutes, String prayer);
+  /// **'صلاة {prayer} بعد {minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}}'**
+  String prayerReminderBody(int minutes, String prayer);
 
   /// No description provided for @prayerReminderChannel.
   ///
@@ -5060,8 +5030,8 @@ abstract class AppLocalizations {
   /// Reminder some minutes after the prayer.
   ///
   /// In ar, this message translates to:
-  /// **'بعد {prayer} بـ {minutes} دقيقة'**
-  String anchoredAfterPrayer(String minutes, String prayer);
+  /// **'بعد {prayer} {minutes, plural, =1{بدقيقة} =2{بدقيقتين} few{بـ{minutes} دقائق} other{بـ{minutes} دقيقة}}'**
+  String anchoredAfterPrayer(int minutes, String prayer);
 
   /// Title of the home card that follows the time of day.
   ///
@@ -5141,11 +5111,11 @@ abstract class AppLocalizations {
   /// **'الآن'**
   String get calendarNow;
 
-  /// Days until an occasion.
+  /// No description provided for @calendarInDays.
   ///
   /// In ar, this message translates to:
-  /// **'بعد {days} يوم'**
-  String calendarInDays(String days);
+  /// **'{days, plural, =1{غدًا} =2{بعد يومين} few{بعد {days} أيام} many{بعد {days} يومًا} other{بعد {days} يوم}}'**
+  String calendarInDays(int days);
 
   /// Date outside the Umm al-Qura table.
   ///
@@ -5222,8 +5192,8 @@ abstract class AppLocalizations {
   /// No description provided for @afterAdhanQuietMinutes.
   ///
   /// In ar, this message translates to:
-  /// **'{minutes} دقيقة'**
-  String afterAdhanQuietMinutes(String minutes);
+  /// **'{minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}}'**
+  String afterAdhanQuietMinutes(int minutes);
 
   /// No description provided for @afterAdhanQuietNeedsAccess.
   ///
@@ -5545,8 +5515,8 @@ abstract class AppLocalizations {
   /// No description provided for @iqamaAfterMinutes.
   ///
   /// In ar, this message translates to:
-  /// **'بعد الأذان بـ{minutes} دقيقة'**
-  String iqamaAfterMinutes(String minutes);
+  /// **'بعد الأذان {minutes, plural, =1{بدقيقة} =2{بدقيقتين} few{بـ{minutes} دقائق} other{بـ{minutes} دقيقة}}'**
+  String iqamaAfterMinutes(int minutes);
 
   /// No description provided for @iqamaAlertTitle.
   ///
@@ -5749,8 +5719,8 @@ abstract class AppLocalizations {
   /// No description provided for @recitationSleepMinutes.
   ///
   /// In ar, this message translates to:
-  /// **'{minutes} دقيقة'**
-  String recitationSleepMinutes(String minutes);
+  /// **'{minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}}'**
+  String recitationSleepMinutes(int minutes);
 
   /// No description provided for @recitationSleepSurahEnd.
   ///
@@ -7299,6 +7269,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تطبيق سكينة: القرآن الكريم والأذكار ومواقيت الصلاة\n{link}'**
   String shareAppText(String link);
+
+  /// Time left. Follows a word such as "in", which sets the Arabic case.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes, plural, =1{دقيقة} =2{دقيقتين} few{{minutes} دقائق} other{{minutes} دقيقة}}'**
+  String durationMinutes(int minutes);
+
+  /// As durationMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours, plural, =1{ساعة} =2{ساعتين} few{{hours} ساعات} other{{hours} ساعة}}'**
+  String durationHours(int hours);
+
+  /// Joins durationHours and durationMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} و{minutes}'**
+  String durationHoursMinutes(String hours, String minutes);
+
+  /// No description provided for @quranVerseCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{آية واحدة} =2{آيتان} few{{count} آيات} other{{count} آية}}'**
+  String quranVerseCount(int count);
 }
 
 class _AppLocalizationsDelegate

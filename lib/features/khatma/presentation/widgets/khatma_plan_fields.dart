@@ -265,7 +265,7 @@ class KhatmaReminderRow extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      context.digits(time.format(context)),
+                      context.dateDigits(time.format(context)),
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: scheme.primary,
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -338,7 +338,9 @@ class KhatmaPlanSummary extends StatelessWidget {
           context.digits(
             l10n.khatmaPlanSummary(
               l10n.khatmaAmount(unit, perDay),
-              MaterialLocalizations.of(context).formatShortDate(last),
+              context.dateDigits(
+                MaterialLocalizations.of(context).formatShortDate(last),
+              ),
             ),
           ),
           style: theme.textTheme.titleSmall?.copyWith(

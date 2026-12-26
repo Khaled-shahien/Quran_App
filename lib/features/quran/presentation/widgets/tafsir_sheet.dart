@@ -20,6 +20,7 @@ Future<void> showTafsirSheet(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
+  useSafeArea: true,
   builder: (_) => DraggableScrollableSheet(
     expand: false,
     initialChildSize: 0.6,

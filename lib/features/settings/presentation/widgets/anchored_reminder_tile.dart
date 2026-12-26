@@ -53,7 +53,7 @@ class _AnchoredReminderTileState extends State<AnchoredReminderTile> {
               child: Text(
                 m == 0
                     ? l10n.anchoredAtPrayer(prayer)
-                    : l10n.anchoredAfterPrayer(context.digits(m), prayer),
+                    : context.digits(l10n.anchoredAfterPrayer(m, prayer)),
               ),
             ),
         ],

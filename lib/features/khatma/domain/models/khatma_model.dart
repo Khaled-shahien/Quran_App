@@ -375,6 +375,23 @@ class KhatmaModel {
           dailyTarget: dailyTargetUnits,
         );
 
+  /// The units of each wird still to read, today's first, when every one of
+  /// them is read on its day.
+  List<({int fromUnit, int toUnit})> get wirdsAhead {
+    if (remainingUnits <= 0) return const [];
+    final List<({int fromUnit, int toUnit})> ahead = [];
+    var from = currentUnitIndex;
+    for (var days = wirdsLeft; days > 0 && from <= totalUnits; days--) {
+      final int units = goalType == KhatmaGoalType.byDuration
+          ? ((totalUnits - from + 1) / days).ceil()
+          : dailyTargetUnits.ceil();
+      final int to = math.min(from + units - 1, totalUnits);
+      ahead.add((fromUnit: from, toUnit: to));
+      from = to + 1;
+    }
+    return ahead;
+  }
+
   /// When the last wird was read; null while the khatma is under way.
   DateTime? get finishedOn =>
       isCompleted ? lastCompletedWird?.completedAt : null;

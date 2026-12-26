@@ -520,18 +520,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         remaining: appL10n.prayerTimesScreenMessage9,
       );
     }
-    final Duration left = next.remaining.isNegative
-        ? Duration.zero
-        : next.remaining;
-    final String minutes = '${left.inMinutes % 60}';
     return (
       name: next.name,
       time: appL10n.prayerClock(next.wallTime),
-      remaining: appL10n.homeTimeLeft(
-        left.inHours > 0
-            ? appL10n.prayerTimesWidgetMessage15('${left.inHours}', minutes)
-            : appL10n.prayerTimesWidgetMessage16(minutes),
-      ),
+      remaining: appL10n.homeTimeLeft(appL10n.durationLeft(next.remaining)),
     );
   }
 }

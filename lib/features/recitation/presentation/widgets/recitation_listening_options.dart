@@ -63,7 +63,11 @@ class RecitationListeningOptions extends StatelessWidget {
                   sleepAt != null
                       ? context.digits(
                           l10n.recitationSleepAt(
-                            m.formatTimeOfDay(TimeOfDay.fromDateTime(sleepAt)),
+                            context.dateDigits(
+                              m.formatTimeOfDay(
+                                TimeOfDay.fromDateTime(sleepAt),
+                              ),
+                            ),
                           ),
                         )
                       : l10n.recitationSleepAtSurahEnd,
@@ -83,7 +87,7 @@ class RecitationListeningOptions extends StatelessWidget {
               for (final minutes in RecitationController.sleepOptions)
                 ActionChip(
                   label: Text(
-                    l10n.recitationSleepMinutes(context.digits('$minutes')),
+                    context.digits(l10n.recitationSleepMinutes(minutes)),
                   ),
                   onPressed: () => c.setSleepTimer(minutes),
                 ),

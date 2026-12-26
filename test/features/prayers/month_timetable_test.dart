@@ -79,6 +79,60 @@ void main() {
     expect((await provider.monthTimes(2028, 2)), hasLength(29));
   });
 
+  Future<void> open(WidgetTester tester, {required Size size}) async {
+    await tester.runAsync(
+      () => provider.selectLocation(
+        30.0444,
+        31.2357,
+        'القاهرة',
+        5,
+        timeZone: 'Africa/Cairo',
+      ),
+    );
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<PrayerTimesProvider>.value(
+        value: provider,
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MonthTimetableScreen(clock: () => DateTime(2026, 12, 26, 9)),
+        ),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('it opens at today with the names of the times in view', (
+    tester,
+  ) async {
+    await open(tester, size: const Size(360, 640));
+    final Rect today = tester.getRect(find.byKey(const Key('month-today')));
+    expect(today.top, greaterThan(100));
+    expect(today.bottom, lessThan(640));
+    final heading = find.byKey(const Key('month-pinned-heading'));
+    expect(heading, findsOneWidget);
+    // Isha is the last column: nothing is off the side of a small phone.
+    for (final Element isha in find.text('18:18').evaluate()) {
+      final Rect r = tester.getRect(find.byWidget(isha.widget));
+      expect(r.left, greaterThanOrEqualTo(0));
+      expect(r.right, lessThanOrEqualTo(360));
+    }
+    expect(tester.takeException(), isNull);
+
+    // At the top the sheet shows its own heading.
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, 2000),
+    );
+    await tester.pumpAndSettle();
+    expect(heading, findsNothing);
+  });
+
   testWidgets('the month is shown and shared as a PDF and an image', (
     tester,
   ) async {

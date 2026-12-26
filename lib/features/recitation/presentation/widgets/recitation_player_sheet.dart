@@ -15,6 +15,7 @@ Future<void> showRecitationPlayerSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     showDragHandle: true,
     builder: (_) => ChangeNotifierProvider.value(
       value: context.read<RecitationController>(),

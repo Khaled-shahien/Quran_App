@@ -95,6 +95,7 @@ Future<void> showPrayerLocationDialog(
                 const SizedBox(height: AppSpacing.ms),
                 Text(l10nOf(context).prayerLocationDialogMessage4),
                 Text(l10nOf(context).prayerLocationDialogMessage5),
+                const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: name,
                   decoration: InputDecoration(

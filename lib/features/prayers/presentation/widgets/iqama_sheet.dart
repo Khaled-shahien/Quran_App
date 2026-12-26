@@ -17,15 +17,15 @@ Future<void> showIqamaSheet(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
+  useSafeArea: true,
   builder: (_) => ListenableBuilder(
     listenable: provider,
     builder: (context, _) {
       final l10n = l10nOf(context);
       final theme = Theme.of(context);
       final IqamaSettings current = provider.iqama;
-      String minutesLabel(int m) => m == 0
-          ? l10n.iqamaNone
-          : l10n.iqamaAfterMinutes(context.digits('$m'));
+      String minutesLabel(int m) =>
+          m == 0 ? l10n.iqamaNone : context.digits(l10n.iqamaAfterMinutes(m));
       return SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(

@@ -72,9 +72,9 @@ abstract final class NotificationContent {
       );
       return (
         kind: SakinaNotificationKind.prayerReminder,
-        title: appL10n.prayerReminderBody(
-          applyDigitStyle('$reminderMinutes', digits),
-          prayerName,
+        title: applyDigitStyle(
+          appL10n.prayerReminderBody(reminderMinutes, prayerName),
+          digits,
         ),
         body: appL10n.prayerReminderTimeLine(time),
         summary: null,

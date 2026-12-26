@@ -23,6 +23,18 @@ extension AdhanLabels on AppLocalizations {
         '${time.hour >= 12 ? alarmMenuItemMessage2 : alarmMenuItemMessage3}';
   }
 
+  /// "2 h 5 min"; to be shown after "in".
+  String durationLeft(Duration left) {
+    final int minutes = left.isNegative ? 0 : left.inMinutes;
+    final int hours = minutes ~/ 60;
+    if (hours == 0) return durationMinutes(minutes);
+    if (minutes % 60 == 0) return durationHours(hours);
+    return durationHoursMinutes(
+      durationHours(hours),
+      durationMinutes(minutes % 60),
+    );
+  }
+
   String alertMode(PrayerAlertMode m) => switch (m) {
     PrayerAlertMode.adhan => prayerAlertModeAdhan,
     PrayerAlertMode.sound => prayerAlertModeSound,

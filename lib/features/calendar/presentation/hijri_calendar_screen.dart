@@ -8,6 +8,7 @@ import 'package:sakina_app/core/utils/hijri_calendar_data.dart';
 import 'package:sakina_app/core/widgets/sakina_card.dart';
 import 'package:sakina_app/core/widgets/sakina_hero_app_bar.dart';
 import 'package:sakina_app/l10n/localization.dart';
+import 'occasion_labels.dart';
 
 /// A Hijri month (Umm al-Qura, with the user's offset): each day with its
 /// civil date, today and the month's occasions marked, and the coming
@@ -131,10 +132,10 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     Row(
                       children: [
-                        for (final String w in weekdayInitials)
+                        for (final int day in weekFromSaturday)
                           Expanded(
                             child: Text(
-                              w,
+                              weekdayInitial(day),
                               textAlign: TextAlign.center,
                               style: theme.textTheme.labelSmall,
                             ),
@@ -156,7 +157,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                             marked: on(d.day).isNotEmpty,
                             label: [
                               '${context.digits(d.day)} ${hijriMonthNames[shown.month - 1]}',
-                              for (final o in on(d.day)) o.name,
+                              for (final o in on(d.day)) occasionName(o),
                             ].join(l10n.listSeparator),
                           ),
                       ],
@@ -166,8 +167,11 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                       ListTile(
                         dense: true,
                         leading: const Icon(Icons.star_rounded, size: 18),
-                        title: Text(o.name),
-                        subtitle: o.note == null ? null : Text(o.note!),
+                        title: Text(occasionName(o)),
+                        subtitle: switch (occasionNote(o)) {
+                          final String note => Text(note),
+                          null => null,
+                        },
                         trailing: Text(
                           context.digits(
                             o.from == o.to ? '${o.from}' : '${o.from}–${o.to}',
@@ -186,12 +190,12 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                           padding: const EdgeInsets.all(AppSpacing.md),
                           child: Row(
                             children: [
-                              Expanded(child: Text(u.occasion.name)),
+                              Expanded(child: Text(occasionName(u.occasion))),
                               Text(
                                 u.days == 0
                                     ? l10n.calendarNow
-                                    : l10n.calendarInDays(
-                                        context.digits(u.days),
+                                    : context.digits(
+                                        l10n.calendarInDays(u.days),
                                       ),
                                 style: theme.textTheme.labelMedium,
                               ),
