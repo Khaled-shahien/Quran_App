@@ -156,13 +156,52 @@ class UserDataBackup {
   }
 
   /// Replaces the user's data with the backup's. Prayer alerts must be
-  /// rescheduled afterwards (the app restarts).
+  /// rescheduled afterwards (the app restarts). When it cannot finish, what
+  /// was there before is put back and the error is thrown.
   Future<void> restore(String raw) async {
     final _Parsed parsed = _parse(raw);
-    for (final String key in _prefs.getKeys().where(isUserKey).toList()) {
-      if (!parsed.preferences.containsKey(key)) await _prefs.remove(key);
+    await _allOrNothing(() async {
+      for (final tables in _tables) {
+        await tables.replaceAll(parsed.rows);
+      }
+      await _writePreferences(parsed.preferences);
+    });
+  }
+
+  /// Runs [change], or leaves everything as it was. The databases are read
+  /// first: one that cannot be opened stops here, with nothing touched.
+  Future<void> _allOrNothing(Future<void> Function() change) async {
+    final rows = <String, List<Map<String, Object?>>>{
+      for (final tables in _tables) ...await tables.exportRows(),
+    };
+    final Map<String, Object> preferences = {
+      for (final String key in _prefs.getKeys().where(isUserKey))
+        key: switch (_prefs.get(key)!) {
+          final List<Object?> list => list.cast<String>().toList(),
+          final Object value => value,
+        },
+    };
+    try {
+      await change();
+    } catch (_) {
+      for (final tables in _tables) {
+        try {
+          await tables.replaceAll(rows);
+        } catch (_) {
+          // Its own change was undone by its transaction.
+        }
+      }
+      await _writePreferences(preferences);
+      rethrow;
     }
-    for (final MapEntry(:key, :value) in parsed.preferences.entries) {
+  }
+
+  /// Makes the user's preferences exactly [preferences].
+  Future<void> _writePreferences(Map<String, Object> preferences) async {
+    for (final String key in _prefs.getKeys().where(isUserKey).toList()) {
+      if (!preferences.containsKey(key)) await _prefs.remove(key);
+    }
+    for (final MapEntry(:key, :value) in preferences.entries) {
       switch (value) {
         case final bool v:
           await _prefs.setBool(key, v);
@@ -176,22 +215,17 @@ class UserDataBackup {
           await _prefs.setStringList(key, v);
       }
     }
-    for (final tables in _tables) {
-      await tables.replaceAll(parsed.rows);
-    }
   }
 
   /// Removes the user's data (the listed keys and every saved verse and
   /// note). Device state such as onboarding stays, so the app does not
   /// ask for permissions again.
-  Future<void> erase() async {
-    for (final String key in _prefs.getKeys().where(isUserKey).toList()) {
-      await _prefs.remove(key);
-    }
+  Future<void> erase() => _allOrNothing(() async {
     for (final tables in _tables) {
       await tables.clear();
     }
-  }
+    await _writePreferences(const {});
+  });
 
   _Parsed _parse(String raw) {
     final Object? decoded;

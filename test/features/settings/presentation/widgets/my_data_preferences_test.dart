@@ -1,4 +1,5 @@
 import 'package:sakina_app/core/services/backup_encryption.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -277,6 +278,36 @@ void main() {
     expect(find.text(AppLocalizationsAr().myDataExported), findsOneWidget);
   });
 
+  testWidgets('a page opened meanwhile stays, and the wait still ends', (
+    tester,
+  ) async {
+    // Slow enough to open another page before the key is ready.
+    await pump(tester, cost: BackupCipher.defaultCost);
+    await tester.tap(find.text(AppLocalizationsAr().myDataExport));
+    await tester.pumpAndSettle();
+    for (final field in ['passphrase', 'passphrase-repeat']) {
+      await tester.enterText(find.byKey(Key(field)), 'correct horse');
+    }
+    await tester.tap(find.byKey(const Key('passphrase-ok')));
+    final Finder busy = find.text(AppLocalizationsAr().myDataWorking);
+    await waitFor(tester, () => busy.evaluate().isNotEmpty);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    // As a tapped reminder does.
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(builder: (_) => const Text('surah')),
+      ),
+    );
+    await tester.pump();
+    await waitFor(tester, () => files.savedBytes != null);
+    await tester.pumpAndSettle();
+    expect(find.text('surah'), findsOneWidget);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(busy, findsNothing);
+    expect(find.byType(MyDataPreferences), findsOneWidget);
+  });
+
   testWidgets('a damaged encrypted file says so', (tester) async {
     final String whole = (await tester.runAsync(
       () => BackupCipher.encrypt(
@@ -297,7 +328,7 @@ void main() {
     );
     // Cut short: not a wrong passphrase, and not a missing field either.
     final String short = base64Encode([1, 2, 3]);
-    for (final String part in ['mac', 'nonce', 'salt']) {
+    for (final String part in ['mac', 'nonce', 'salt', 'cost']) {
       final damaged = jsonDecode(whole) as Map<String, dynamic>;
       switch (part) {
         case 'mac':
@@ -306,6 +337,10 @@ void main() {
           (damaged['cipher'] as Map)['nonce'] = short;
         case 'salt':
           (damaged['kdf'] as Map)['salt'] = short;
+        case 'cost': // Within the app's limits, but the cipher refuses it.
+          (damaged['kdf'] as Map)
+            ..['memoryKiB'] = 8
+            ..['parallelism'] = 8;
       }
       files.picked = jsonEncode(damaged);
       await tester.pumpWidget(const SizedBox());
@@ -319,6 +354,9 @@ void main() {
       await tester.tap(find.byKey(const Key('passphrase-ok')));
       await waitFor(tester, () => said.evaluate().isNotEmpty);
       expect(said, findsOneWidget, reason: part);
+      if (part == 'cost') {
+        expect(find.text(l10n.myDataFailed), findsOneWidget);
+      }
       expect(restarts, 0);
     }
   });

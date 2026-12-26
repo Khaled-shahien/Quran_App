@@ -91,30 +91,34 @@ class MyDataPreferences extends StatelessWidget {
   Future<T> _busy<T>(BuildContext context, Future<T> work) async {
     final navigator = Navigator.of(context, rootNavigator: true);
     final String working = l10nOf(context).myDataWorking;
-    unawaited(
-      showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        // Only the end of the work closes it: a page closed in its place
-        // would leave the app with nothing to show.
-        builder: (_) => PopScope(
-          canPop: false,
-          child: AlertDialog(
-            content: Row(
-              children: [
-                const CircularProgressIndicator(),
-                const SizedBox(width: 16),
-                Expanded(child: Text(working)),
-              ],
-            ),
+    final wait = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      // Only the end of the work closes it: a page closed in its place would
+      // leave the app with nothing to show.
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(width: 16),
+              Expanded(child: Text(working)),
+            ],
           ),
         ),
       ),
     );
+    unawaited(navigator.push(wait));
     try {
       return await work;
     } finally {
-      navigator.pop();
+      // A tapped reminder may have opened a page above it: close this one.
+      if (wait.isCurrent) {
+        navigator.pop();
+      } else if (wait.isActive) {
+        navigator.removeRoute(wait);
+      }
     }
   }
 
