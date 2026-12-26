@@ -1,3 +1,5 @@
+import 'package:sakina_app/core/navigation/page_in_front.dart';
+import 'package:sakina_app/core/services/location_access_service.dart';
 import 'package:sakina_app/features/prayers/domain/entities/adhan_settings.dart';
 import 'package:sakina_app/features/prayers/domain/iqama.dart';
 import 'package:sakina_app/features/prayers/presentation/widgets/iqama_sheet.dart';
@@ -102,10 +104,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
   Future<void> _useDeviceLocation() async {
     final provider = context.read<PrayerTimesProvider>();
+    final ModalRoute<Object?>? page = ModalRoute.of(context);
     await provider.useDeviceLocation();
     if (!mounted) return;
     showDeviceLocationOutcome(context, provider);
-    if (provider.hasData && provider.lastLocationError == null) {
+    // A slow lookup may end after another page was opened.
+    if (provider.hasData &&
+        provider.lastLocationError == null &&
+        isPageInFront(page)) {
       await promptForNotificationPermissionOnce(context);
     }
   }
@@ -176,7 +182,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               );
             }
 
-            if (provider.hasError) {
+            // Without a place, "try again" leads nowhere: the ways to set one
+            // stay, with what went wrong.
+            final PrayerLocationException? refused = provider.lastLocationError;
+            if (provider.hasError && refused == null) {
               return SliverFillRemaining(
                 hasScrollBody: false,
                 child: StatusView.error(
@@ -200,15 +209,28 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               );
             }
 
+            final LocationAccessStatus? access = refused?.access;
+            final bool inSettings =
+                access != null && (refused?.needsSettings ?? false);
             return SliverFillRemaining(
               hasScrollBody: false,
               child: StatusView(
                 icon: Icons.location_on_outlined,
                 message: l10n.choosePrayerLocation,
-                detail: l10nOf(context).permissionIntroLocationBody,
-                actionIcon: Icons.my_location_rounded,
-                actionLabel: l10nOf(context).permissionIntroEnableLocation,
-                onAction: _useDeviceLocation,
+                detail:
+                    refused?.message ??
+                    l10nOf(context).permissionIntroLocationBody,
+                actionIcon: inSettings
+                    ? Icons.settings_outlined
+                    : Icons.my_location_rounded,
+                actionLabel: !inSettings
+                    ? l10nOf(context).permissionIntroEnableLocation
+                    : access == LocationAccessStatus.servicesDisabled
+                    ? l10nOf(context).permissionIntroOpenLocationSettings
+                    : l10nOf(context).permissionIntroOpenSettings,
+                onAction: inSettings
+                    ? () => LocationAccessService().openSettings(access)
+                    : _useDeviceLocation,
                 secondaryLabel: l10nOf(context).permissionIntroChooseCity,
                 onSecondary: _chooseLocation,
               ),

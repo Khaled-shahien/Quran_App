@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
 
+import 'package:sakina_app/core/services/location_access_service.dart';
 import 'package:sakina_app/core/widgets/pulse_loader.dart';
 import 'package:sakina_app/features/prayers/domain/services/prayer_notification_scheduler.dart';
 import 'package:sakina_app/features/prayers/domain/entities/prayer_times_entity.dart';
@@ -158,6 +159,15 @@ class FlakyPrayerTimesRepository implements PrayerTimesRepository {
       calculationMethod: calculationMethod,
     );
   }
+}
+
+class _Refused implements PrayerLocationService {
+  const _Refused(this.access);
+  final LocationAccessStatus access;
+
+  @override
+  Future<Coordinates> getCurrentCoordinates() async =>
+      throw PrayerLocationException('refused: ${access.name}', access: access);
 }
 
 class _AskedForLocation extends IdlePrayerTimesProvider {
@@ -415,6 +425,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsOneWidget);
   });
+
+  for (final (access, action) in [
+    (LocationAccessStatus.denied, 'تفعيل الموقع'),
+    (LocationAccessStatus.permanentlyDenied, 'فتح الإعدادات'),
+    (LocationAccessStatus.servicesDisabled, 'فتح إعدادات الموقع'),
+  ]) {
+    testWidgets('after a refusal (${access.name}) both ways stay', (
+      tester,
+    ) async {
+      final provider = PrayerTimesProvider(
+        repository: FakePrayerTimesRepository(),
+        deviceLocationService: _Refused(access),
+      );
+      addTearDown(provider.dispose);
+      await tester.pumpWidget(
+        ChangeNotifierProvider<PrayerTimesProvider>.value(
+          value: provider,
+          child: const MaterialApp(home: PrayerTimesScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      unawaited(provider.useDeviceLocation());
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('تعذر عرض مواقيت الصلاة'), findsNothing);
+      expect(find.text('refused: ${access.name}'), findsOneWidget);
+      expect(find.text(action), findsOneWidget);
+      expect(find.text('اختيار المدينة يدويًا'), findsOneWidget);
+    });
+  }
 
   testWidgets('retry recovers from first failure to success', (tester) async {
     final repository = FlakyPrayerTimesRepository();

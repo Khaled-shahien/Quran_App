@@ -1,3 +1,4 @@
+import 'package:sakina_app/core/navigation/page_in_front.dart';
 import 'package:sakina_app/core/theme/app_spacing.dart';
 import 'package:sakina_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
@@ -221,7 +222,7 @@ Future<void> showPrayerLocationDialog(
   if (promptForReminders &&
       provider.hasData &&
       host.mounted &&
-      (page?.isCurrent ?? true)) {
+      isPageInFront(page)) {
     await promptForNotificationPermissionOnce(host);
   }
 }
