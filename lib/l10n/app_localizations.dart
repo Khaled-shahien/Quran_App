@@ -5603,10 +5603,10 @@ abstract class AppLocalizations {
   /// **'أوقف المنبّه'**
   String get fajrWakeStop;
 
-  /// %s is replaced natively with the minutes left; keep it
+  /// %s is replaced on the alarm screen with the minutes.
   ///
   /// In ar, this message translates to:
-  /// **'باقٍ على الشروق %s دقيقة'**
+  /// **'الدقائق الباقية على الشروق: %s'**
   String get fajrWakeUntilSunrise;
 
   /// No description provided for @fajrWakeSunriseReached.
@@ -7569,6 +7569,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يوجد حديث بهذه الكلمات. جرّب كلمة أخرى.'**
   String get hadithNoResults;
+
+  /// No description provided for @fajrWakeNeedsExact.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يسمح النظام للمنبه بالرنين في الدقيقة المحددة. حتى تسمح به يصلك تنبيه الفجر المعتاد.'**
+  String get fajrWakeNeedsExact;
+
+  /// No description provided for @fajrWakeNeedsNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات التطبيق متوقفة، فلن يرن منبه الفجر.'**
+  String get fajrWakeNeedsNotifications;
+
+  /// No description provided for @prayerExplainPolar.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط العرض المستخدم'**
+  String get prayerExplainPolar;
+
+  /// No description provided for @prayerExplainPolarValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{latitude}° (لا تشرق الشمس أو لا تغرب عندك هذه الأيام، فنستخدم أقرب مكان فيه شروق وغروب)'**
+  String prayerExplainPolarValue(String latitude);
 }
 
 class _AppLocalizationsDelegate

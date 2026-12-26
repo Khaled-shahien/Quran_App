@@ -916,7 +916,7 @@
   "fajrWakeTitle": "It is time for Fajr prayer",
   "fajrWakeBody": "Rise for the prayer before sunrise",
   "fajrWakeStop": "Stop the alarm",
-  "fajrWakeUntilSunrise": "%s minutes until sunrise",
+  "fajrWakeUntilSunrise": "Minutes until sunrise: %s",
   "fajrWakeSunriseReached": "The sun has risen",
   "fajrWakeChannel": "Fajr alarm",
   "practiceLogTitle": "Worship log",
@@ -1315,5 +1315,19 @@
   },
   "khatmaPast": "Past khatmas",
   "recitationDownloadCancel": "Cancel the download",
-  "hadithNoResults": "No hadith has these words. Try another word."
+  "hadithNoResults": "No hadith has these words. Try another word.",
+  "fajrWakeNeedsExact": "The system does not let the alarm ring on the minute. Until you allow it you get the usual Fajr alert.",
+  "fajrWakeNeedsNotifications": "Notifications are off for this app, so the Fajr alarm cannot ring.",
+  "prayerExplainPolar": "Latitude used",
+  "prayerExplainPolarValue": "{latitude}° (the sun does not rise or set at your place these days, so the nearest place where it does is used)",
+  "@prayerExplainPolarValue": {
+    "placeholders": {
+      "latitude": {
+        "type": "String"
+      }
+    }
+  },
+  "@fajrWakeUntilSunrise": {
+    "description": "%s is replaced on the alarm screen with the minutes."
+  }
 }

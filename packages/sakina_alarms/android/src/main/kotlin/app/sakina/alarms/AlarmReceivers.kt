@@ -24,7 +24,12 @@ class AlarmEventReceiver : BroadcastReceiver() {
                         context.startService(start)
                     }
                 } catch (e: Exception) {
+                    // Android refuses a start from the background unless the
+                    // alarm was exact. Silence at Fajr is the one outcome to
+                    // avoid, so an ordinary notification with the alarm sound
+                    // takes over.
                     Log.e("SakinaAlarms", "Fajr wake could not start", e)
+                    FajrWakeService.notifyInstead(context, alarm)
                 }
             }
         }

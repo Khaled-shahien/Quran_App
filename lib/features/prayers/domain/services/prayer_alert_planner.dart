@@ -46,6 +46,8 @@ List<PlannedAlert> planPrayerAlerts({
   bool skipFajrAlert = false,
 }) {
   final plan = <PlannedAlert>[];
+  if (times.isEmpty) return plan;
+  final DateTime day = prayerDayOf(times);
   for (final prayer in DailyPrayer.values) {
     final at = times[prayer];
     if (at == null) continue;
@@ -55,7 +57,7 @@ List<PlannedAlert> planPrayerAlerts({
     if (at.isAfter(now) && !(skipFajrAlert && prayer == DailyPrayer.fajr)) {
       plan.add(
         PlannedAlert(
-          id: prayerNotificationId(prayerBaseId(prayer), at),
+          id: prayerNotificationId(prayerBaseId(prayer), day),
           kind: PlannedAlertKind.prayer,
           prayer: prayer,
           prayerName: name,
@@ -72,7 +74,7 @@ List<PlannedAlert> planPrayerAlerts({
       if (remindAt.isAfter(now)) {
         plan.add(
           PlannedAlert(
-            id: prayerReminderNotificationId(prayerBaseId(prayer), at),
+            id: prayerReminderNotificationId(prayerBaseId(prayer), day),
             kind: PlannedAlertKind.reminder,
             prayer: prayer,
             prayerName: name,

@@ -25,6 +25,15 @@ class IqamaSettings {
   DateTime? iqamaAt(DailyPrayer prayer, DateTime adhan) =>
       of(prayer) == 0 ? null : adhan.add(Duration(minutes: of(prayer)));
 
+  /// When the alert before the iqama is due, or null when there is none:
+  /// it is switched off, or would come before the adhan.
+  DateTime? alertAt(DailyPrayer prayer, DateTime adhan) {
+    final int lead = of(prayer) - alertMinutes;
+    return alertMinutes == 0 || lead <= 0
+        ? null
+        : adhan.add(Duration(minutes: lead));
+  }
+
   IqamaSettings withMinutes(DailyPrayer prayer, int value) => IqamaSettings(
     minutes: {...minutes, prayer: value},
     alertMinutes: alertMinutes,

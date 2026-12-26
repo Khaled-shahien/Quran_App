@@ -3128,7 +3128,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fajrWakeStop => 'أوقف المنبّه';
 
   @override
-  String get fajrWakeUntilSunrise => 'باقٍ على الشروق %s دقيقة';
+  String get fajrWakeUntilSunrise => 'الدقائق الباقية على الشروق: %s';
 
   @override
   String get fajrWakeSunriseReached => 'أشرقت الشمس';
@@ -4309,4 +4309,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hadithNoResults => 'لا يوجد حديث بهذه الكلمات. جرّب كلمة أخرى.';
+
+  @override
+  String get fajrWakeNeedsExact =>
+      'لا يسمح النظام للمنبه بالرنين في الدقيقة المحددة. حتى تسمح به يصلك تنبيه الفجر المعتاد.';
+
+  @override
+  String get fajrWakeNeedsNotifications =>
+      'إشعارات التطبيق متوقفة، فلن يرن منبه الفجر.';
+
+  @override
+  String get prayerExplainPolar => 'خط العرض المستخدم';
+
+  @override
+  String prayerExplainPolarValue(String latitude) {
+    return '$latitude° (لا تشرق الشمس أو لا تغرب عندك هذه الأيام، فنستخدم أقرب مكان فيه شروق وغروب)';
+  }
 }

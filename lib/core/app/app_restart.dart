@@ -23,11 +23,7 @@ Future<void> restartAfterDataChange() async {
   );
   try {
     await settings.resyncAlarms();
-    if (prayer.selectedCoordinates != null) {
-      await prayer.refresh();
-    } else {
-      await di<PrayerNotificationScheduler>().cancelPrayerNotifications();
-    }
+    await prayer.replanAlerts();
   } finally {
     settings.dispose();
     prayer.dispose();

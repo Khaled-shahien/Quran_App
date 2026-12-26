@@ -459,6 +459,18 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
                   NotificationService.instance.prayers.scheduleTestPrayerAlert,
               requestNotifications:
                   NotificationService.instance.requestPermissions,
+              notificationsAllowed: () async =>
+                  switch (await _notificationPermissions.status()) {
+                    NotificationPermissionStatus.granted => true,
+                    NotificationPermissionStatus.unsupported => null,
+                    _ => false,
+                  },
+              openNotifications: () async {
+                final status = await _notificationPermissions.request();
+                if (status == NotificationPermissionStatus.permanentlyDenied) {
+                  await _notificationPermissions.openSettings();
+                }
+              },
             ),
           ),
         ),

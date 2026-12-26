@@ -30,8 +30,9 @@ abstract final class PrayerCalculationPolicy {
 
   static const int defaultMethod = egyptian;
 
-  /// Display name of every offered method, in the order shown.
-  static final Map<int, String> methods = {
+  /// Display name of every offered method, in the order shown and in the
+  /// current language.
+  static Map<int, String> get methods => {
     egyptian: appL10n.prayerCalculationPolicyMessage3,
     ummAlQura: appL10n.prayerCalculationPolicyMessage2,
     muslimWorldLeague: appL10n.prayerCalculationPolicyMessage1,

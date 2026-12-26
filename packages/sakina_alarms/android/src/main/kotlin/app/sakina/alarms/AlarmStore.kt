@@ -76,11 +76,16 @@ internal object AlarmStore {
     fun nextWake(c: Context, now: Long): JSONObject? =
         wakeAlarms(c).filter { it.optLong("at") > now }.minByOrNull { it.optLong("at") }
 
-    /** The alarm that is due at [now]: started within a minute, before sunrise. */
+    /**
+     * The alarm that is due at [now]. The system may deliver it late, when
+     * exact alarms are not allowed or the phone was busy: until sunrise a
+     * late alarm is still worth ringing. The latest one wins, so that a
+     * snooze is not mistaken for the alarm it came from.
+     */
     fun dueWake(c: Context, now: Long): JSONObject? =
         wakeAlarms(c)
-            .filter { it.optLong("at") in (now - 120_000)..(now + 60_000) && it.optLong("sunrise") > now }
-            .minByOrNull { it.optLong("at") }
+            .filter { it.optLong("at") <= now + 60_000 && it.optLong("sunrise") > now }
+            .maxByOrNull { it.optLong("at") }
 
     fun setSnooze(c: Context, alarm: JSONObject?) = write(c, SNOOZE, alarm ?: JSONObject())
 

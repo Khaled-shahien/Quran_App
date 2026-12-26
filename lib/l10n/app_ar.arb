@@ -3867,9 +3867,9 @@
   "fajrWakeTitle": "حان وقت صلاة الفجر",
   "fajrWakeBody": "قم للصلاة قبل شروق الشمس",
   "fajrWakeStop": "أوقف المنبّه",
-  "fajrWakeUntilSunrise": "باقٍ على الشروق %s دقيقة",
+  "fajrWakeUntilSunrise": "الدقائق الباقية على الشروق: %s",
   "@fajrWakeUntilSunrise": {
-    "description": "%s is replaced natively with the minutes left; keep it"
+    "description": "%s is replaced on the alarm screen with the minutes."
   },
   "fajrWakeSunriseReached": "أشرقت الشمس",
   "fajrWakeChannel": "منبّه الفجر",
@@ -5030,5 +5030,16 @@
   },
   "khatmaPast": "ختماتك السابقة",
   "recitationDownloadCancel": "إلغاء التنزيل",
-  "hadithNoResults": "لا يوجد حديث بهذه الكلمات. جرّب كلمة أخرى."
+  "hadithNoResults": "لا يوجد حديث بهذه الكلمات. جرّب كلمة أخرى.",
+  "fajrWakeNeedsExact": "لا يسمح النظام للمنبه بالرنين في الدقيقة المحددة. حتى تسمح به يصلك تنبيه الفجر المعتاد.",
+  "fajrWakeNeedsNotifications": "إشعارات التطبيق متوقفة، فلن يرن منبه الفجر.",
+  "prayerExplainPolar": "خط العرض المستخدم",
+  "prayerExplainPolarValue": "{latitude}° (لا تشرق الشمس أو لا تغرب عندك هذه الأيام، فنستخدم أقرب مكان فيه شروق وغروب)",
+  "@prayerExplainPolarValue": {
+    "placeholders": {
+      "latitude": {
+        "type": "String"
+      }
+    }
+  }
 }

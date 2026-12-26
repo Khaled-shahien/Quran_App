@@ -3161,7 +3161,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fajrWakeStop => 'Stop the alarm';
 
   @override
-  String get fajrWakeUntilSunrise => '%s minutes until sunrise';
+  String get fajrWakeUntilSunrise => 'Minutes until sunrise: %s';
 
   @override
   String get fajrWakeSunriseReached => 'The sun has risen';
@@ -4329,4 +4329,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hadithNoResults => 'No hadith has these words. Try another word.';
+
+  @override
+  String get fajrWakeNeedsExact =>
+      'The system does not let the alarm ring on the minute. Until you allow it you get the usual Fajr alert.';
+
+  @override
+  String get fajrWakeNeedsNotifications =>
+      'Notifications are off for this app, so the Fajr alarm cannot ring.';
+
+  @override
+  String get prayerExplainPolar => 'Latitude used';
+
+  @override
+  String prayerExplainPolarValue(String latitude) {
+    return '$latitude° (the sun does not rise or set at your place these days, so the nearest place where it does is used)';
+  }
 }

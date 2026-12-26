@@ -2,6 +2,8 @@ import 'package:sakina_app/features/prayers/domain/entities/adhan_settings.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina_app/features/prayers/data/services/local_prayer_notification_scheduler.dart';
 import 'package:sakina_app/features/prayers/domain/entities/prayer_times_entity.dart';
+import 'package:sakina_app/features/prayers/domain/prayer_notification_ids.dart';
+import 'package:sakina_app/features/prayers/domain/services/prayer_alert_planner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FakePrayerNotificationGateway implements PrayerNotificationGateway {
@@ -84,7 +86,10 @@ void main() {
     );
   });
 
-  test('cancels prayer notifications when preference is disabled', () async {
+  // Switching prayer alerts off used to cancel the whole day, and with it
+  // the adhkar reminders, wird parts and Fajr alarm, which have switches of
+  // their own. The day is now planned with the alerts muted.
+  test('plans the day muted when prayer alerts are switched off', () async {
     SharedPreferences.setMockInitialValues({
       LocalPrayerNotificationScheduler.prayerNotificationsEnabledPreferenceKey:
           false,
@@ -101,7 +106,57 @@ void main() {
       prayerTimes: PrayerTimesEntity(fajr: '05:00'),
     );
 
-    expect(gateway.scheduleCalls, 0);
-    expect(gateway.cancelCalls, 1);
+    expect(gateway.scheduleCalls, 1);
+    expect(gateway.cancelCalls, 0);
+    final settings = gateway.scheduledSettings!;
+    expect(settings.hasReminder, isFalse);
+    for (final prayer in DailyPrayer.values) {
+      expect(settings.modeFor(prayer), PrayerAlertMode.silent);
+      expect(settings.chosenModeFor(prayer), isNot(PrayerAlertMode.silent));
+    }
+  });
+
+  group('buildPrayerSchedule', () {
+    test('an Isha after midnight belongs to the next day', () {
+      final schedule = LocalPrayerNotificationScheduler.buildPrayerSchedule(
+        date: DateTime(2026, 6, 21),
+        prayerTimes: PrayerTimesEntity(
+          fajr: '02:50',
+          dhuhr: '14:26',
+          asr: '18:42',
+          maghrib: '22:10',
+          isha: '00:24',
+          timezone: 'Europe/Madrid',
+        ),
+      );
+      expect(
+        schedule[DailyPrayer.maghrib]!.toUtc(),
+        DateTime.utc(2026, 6, 21, 20, 10),
+      );
+      expect(
+        schedule[DailyPrayer.isha]!.toUtc(),
+        DateTime.utc(2026, 6, 21, 22, 24),
+      );
+      expect(schedule.values, orderedEquals([...schedule.values]..sort()));
+    });
+
+    test('and keeps the notification slot of the day it closes', () {
+      Map<DailyPrayer, DateTime> on(int day) =>
+          LocalPrayerNotificationScheduler.buildPrayerSchedule(
+            date: DateTime(2026, 6, day),
+            prayerTimes: PrayerTimesEntity(
+              fajr: '02:50',
+              dhuhr: '14:26',
+              asr: '18:42',
+              maghrib: '22:10',
+              isha: '00:24',
+            ),
+          );
+      int id(int day) => prayerNotificationId(
+        prayerBaseId(DailyPrayer.isha),
+        prayerDayOf(on(day)),
+      );
+      expect(id(22), isNot(id(21)));
+    });
   });
 }

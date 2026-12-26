@@ -368,7 +368,6 @@ class NotificationService {
       hour,
       minute,
     );
-    final tz.TZDateTime twoMinutesFromNow = now.add(const Duration(minutes: 2));
 
     final String formattedTime = NotificationTiming.formatHHmm(hour, minute);
     final String triggerTime = NotificationTiming.formatHHmm(
@@ -381,10 +380,6 @@ class NotificationService {
       name: 'sakina_app.notifications',
     );
     developer.log('Current time: $now', name: 'sakina_app.notifications');
-    developer.log(
-      'Two minutes from now: $twoMinutesFromNow',
-      name: 'sakina_app.notifications',
-    );
     developer.log(
       'Will trigger at: $triggerTime',
       name: 'sakina_app.notifications',
@@ -491,6 +486,42 @@ class NotificationService {
       'Cancelled notification $id',
       name: 'sakina_app.notifications',
     );
+  }
+
+  /// Cancels those of [ids] that are still waiting. One already on screen
+  /// stays: cancelling it would stop an adhan that is playing and take away
+  /// a reminder nobody has read yet.
+  Future<void> cancelPending(Iterable<int> ids) async {
+    await initialize(requestPermissions: false);
+    if (!_isPluginAvailable) return;
+    final Set<int> waiting = {
+      for (final request
+          in await flutterLocalNotificationsPlugin
+              .pendingNotificationRequests())
+        request.id,
+    };
+    for (final int id in ids) {
+      if (waiting.contains(id)) {
+        await flutterLocalNotificationsPlugin.cancel(id: id);
+      }
+    }
+  }
+
+  /// Whether an alarm that must ring at the exact minute, over the lock
+  /// screen, will do so: exact timing and notifications are both allowed.
+  /// Android starts such an alarm from the background on no other terms.
+  Future<bool> canRingAlarm() async {
+    if (await canScheduleExactAlarms() == false) return false;
+    try {
+      return await flutterLocalNotificationsPlugin
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >()
+              ?.areNotificationsEnabled() ??
+          true;
+    } catch (_) {
+      return true;
+    }
   }
 
   /// Cancel all notifications.

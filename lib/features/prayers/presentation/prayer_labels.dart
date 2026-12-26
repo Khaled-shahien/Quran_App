@@ -1,6 +1,8 @@
 import 'package:sakina_app/l10n/app_localizations.dart';
 
+import '../domain/country_names_en.dart';
 import '../domain/entities/adhan_settings.dart';
+import '../domain/prayer_city.dart';
 
 /// Display names for prayers and alert modes. Logic keys on [DailyPrayer];
 /// these strings are only shown, never compared.
@@ -19,4 +21,18 @@ extension AdhanLabels on AppLocalizations {
     PrayerAlertMode.notificationOnly => prayerAlertModeNotification,
     PrayerAlertMode.silent => prayerAlertModeSilent,
   };
+}
+
+/// Names of a listed place in the language of [l10n].
+extension PrayerCityLabels on PrayerCity {
+  String nameIn(AppLocalizations l10n) =>
+      l10n.localeName == 'ar' ? name : englishName;
+
+  String countryIn(AppLocalizations l10n) => l10n.localeName == 'ar'
+      ? country
+      : countryNamesEn[countryCode] ?? country;
+
+  /// "Cairo, Egypt".
+  String labelIn(AppLocalizations l10n) =>
+      l10n.prayerLocationDialogMessage2(nameIn(l10n), countryIn(l10n));
 }

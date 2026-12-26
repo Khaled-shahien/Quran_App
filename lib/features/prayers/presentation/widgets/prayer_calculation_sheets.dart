@@ -196,6 +196,12 @@ class _ExplanationSheet extends StatelessWidget {
               : adhan.Coordinates(coordinates.latitude, coordinates.longitude),
           adjustments: provider.adjustments,
         );
+    final double? usedLatitude = coordinates == null
+        ? null
+        : PrayerTimesRepositoryImpl.latitudeWithSunrise(
+            coordinates.latitude,
+            today,
+          );
     final int ishaInterval = params.ishaInterval ?? 0;
     final bool ramadanRule =
         method == PrayerCalculationPolicy.ummAlQura &&
@@ -231,6 +237,13 @@ class _ExplanationSheet extends StatelessWidget {
             ? l10n.asrMadhabHanafi
             : l10n.asrMadhabStandard,
       ),
+      if (usedLatitude != null && usedLatitude != coordinates?.latitude)
+        (
+          l10n.prayerExplainPolar,
+          l10n.prayerExplainPolarValue(
+            context.digits(usedLatitude.toStringAsFixed(1)),
+          ),
+        ),
       if (highLatitude)
         (l10n.prayerExplainHighLatitude, l10n.prayerExplainSeventh)
       else

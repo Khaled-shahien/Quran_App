@@ -44,6 +44,57 @@ class FajrWakeService : Service() {
         @Volatile
         var onFinished: (() -> Unit)? = null
 
+        private const val FALLBACK_CHANNEL_ID = "sakina_fajr_wake_sound"
+
+        private fun smallIcon(c: Context): Icon {
+            val id = c.resources.getIdentifier("ic_notification", "drawable", c.packageName)
+                .takeIf { it != 0 } ?: c.applicationInfo.icon
+            return Icon.createWithResource(c, id)
+        }
+
+        /** A plain Fajr notification with the alarm sound, when the full alarm cannot start. */
+        fun notifyInstead(c: Context, alarm: JSONObject) {
+            val texts = alarm.optJSONObject("texts") ?: JSONObject()
+            val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            val attributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channel = NotificationChannel(
+                    FALLBACK_CHANNEL_ID,
+                    texts.optString("channelName", "Fajr"),
+                    NotificationManager.IMPORTANCE_HIGH,
+                )
+                channel.setSound(sound, attributes)
+                channel.enableVibration(true)
+                channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                nm.createNotificationChannel(channel)
+                Notification.Builder(c, FALLBACK_CHANNEL_ID)
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(c)
+                    .setPriority(Notification.PRIORITY_MAX)
+                    .setSound(sound, attributes)
+            }
+            val open = c.packageManager.getLaunchIntentForPackage(c.packageName)?.let {
+                PendingIntent.getActivity(c, 7107, it, PendingIntent.FLAG_IMMUTABLE)
+            }
+            nm.notify(
+                NOTIFICATION_ID,
+                builder
+                    .setSmallIcon(smallIcon(c))
+                    .setContentTitle(texts.optString("title"))
+                    .setContentText(texts.optString("body"))
+                    .setCategory(Notification.CATEGORY_ALARM)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC)
+                    .setAutoCancel(true)
+                    .setContentIntent(open)
+                    .build(),
+            )
+        }
+
         /** Snooze is offered only while it still ends well before sunrise. */
         fun canSnooze(alarm: JSONObject, now: Long): Boolean =
             now + alarm.optInt("snoozeMinutes", 5) * 60_000L <= alarm.optLong("sunrise") - SNOOZE_MARGIN_MS
@@ -75,10 +126,18 @@ class FajrWakeService : Service() {
         current = alarm
         val texts = alarm.optJSONObject("texts") ?: JSONObject()
         val notification = buildNotification(alarm, texts)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (e: Exception) {
+            Log.e("SakinaAlarms", "Fajr wake refused in the foreground", e)
+            current = null
+            notifyInstead(this, alarm)
+            stopSelf()
+            return
         }
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sakina:fajr_wake").apply {
@@ -194,9 +253,7 @@ class FajrWakeService : Service() {
         fun serviceIntent(action: String, code: Int) = PendingIntent.getService(
             this, code, Intent(this, FajrWakeService::class.java).setAction(action), flags,
         )
-        val iconId = resources.getIdentifier("ic_notification", "drawable", packageName)
-            .takeIf { it != 0 } ?: applicationInfo.icon
-        val icon = Icon.createWithResource(this, iconId)
+        val icon = smallIcon(this)
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, CHANNEL_ID)
         } else {

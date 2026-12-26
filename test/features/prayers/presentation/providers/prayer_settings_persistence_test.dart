@@ -4,11 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sakina_app/core/result/result.dart';
 import 'package:sakina_app/features/prayers/domain/entities/prayer_times_entity.dart';
 import 'package:sakina_app/features/prayers/domain/prayer_calculation_policy.dart';
+import 'package:sakina_app/features/prayers/domain/prayer_city.dart';
 import 'package:sakina_app/features/prayers/domain/repositories/prayer_times_repository.dart';
+import 'package:sakina_app/features/prayers/presentation/prayer_labels.dart';
 import 'package:sakina_app/features/prayers/presentation/providers/prayer_times_provider.dart';
+import 'package:sakina_app/l10n/localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _CapturingRepository implements PrayerTimesRepository {
+  _CapturingRepository({this.isha = '19:30'});
+
+  final String isha;
   final zones = <String?>[];
   final madhabs = <AsrMadhab>[];
   final methods = <int>[];
@@ -35,7 +41,7 @@ class _CapturingRepository implements PrayerTimesRepository {
         dhuhr: '12:00',
         asr: '15:00',
         maghrib: '18:00',
-        isha: '19:30',
+        isha: isha,
         timezone: timeZone ?? 'Africa/Cairo',
       ),
     );
@@ -175,6 +181,107 @@ void nextPrayerTests() {
       expect(next.wallTime.hour, 5);
       expect(next.remaining, const Duration(hours: 7));
       expect(provider.getCurrentAndNextPrayer()['nextTime'], isNot('--:--'));
+    });
+
+    test('an Isha after midnight stays next until it comes', () async {
+      final late = PrayerTimesProvider(
+        repository: _CapturingRepository(isha: '00:24'),
+        preferences: await SharedPreferences.getInstance(),
+        clock: clock,
+      );
+      addTearDown(late.dispose);
+      clock.value = DateTime.utc(2026, 11, 5, 21); // 23:00 in Cairo
+      await late.fetchTodayForCurrentLocation();
+      var next = late.nextPrayer!;
+      expect(next.prayer, DailyPrayer.isha);
+      expect(next.remaining, const Duration(hours: 1, minutes: 24));
+      expect(next.isTomorrow, isFalse);
+      expect(
+        late.getCurrentAndNextPrayer()['nextName'],
+        appL10n.prayerName(DailyPrayer.isha),
+      );
+
+      // The app is opened again ten minutes into the new day.
+      clock.value = DateTime.utc(2026, 11, 5, 22, 10);
+      await late.fetchTodayForCurrentLocation();
+      next = late.nextPrayer!;
+      expect(next.prayer, DailyPrayer.isha);
+      expect(next.remaining, const Duration(minutes: 14));
+
+      clock.value = DateTime.utc(2026, 11, 5, 22, 30);
+      expect(late.nextPrayer!.prayer, DailyPrayer.fajr);
+      expect(late.nextPrayer!.isTomorrow, isFalse);
+    });
+  });
+
+  group('the language of a place', () {
+    const cairo = PrayerCity(
+      name: 'القاهرة',
+      country: 'مصر',
+      englishName: 'Cairo',
+      latitude: 30.0444,
+      longitude: 31.2357,
+      timeZone: 'Africa/Cairo',
+      countryCode: 'EG',
+    );
+    late SharedPreferences prefs;
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+    });
+    tearDown(() => AppLanguage.set('ar'));
+
+    PrayerTimesProvider provider() {
+      final p = PrayerTimesProvider(
+        repository: _CapturingRepository(),
+        preferences: prefs,
+        nearestCity: (_, _) async => const CityMatch(
+          city: cairo,
+          distanceMeters: 0,
+          proximity: CityProximity.inCity,
+        ),
+      );
+      addTearDown(p.dispose);
+      return p;
+    }
+
+    test('a listed city is named again in the new language', () async {
+      await provider().selectLocation(
+        cairo.latitude,
+        cairo.longitude,
+        cairo.labelIn(appL10n),
+        5,
+      );
+      AppLanguage.set('en');
+      final p = provider();
+      expect(p.locationLabel, 'القاهرة، مصر');
+      await p.updateLocationCountry();
+      expect(p.locationLabel, 'Cairo, Egypt');
+      expect(p.locationCountryName, 'Egypt');
+      expect(prefs.getString('prayer_location_label'), 'Cairo, Egypt');
+    });
+
+    test('a name the user typed is kept', () async {
+      await provider().selectLocation(
+        cairo.latitude,
+        cairo.longitude,
+        'بيتي',
+        5,
+      );
+      AppLanguage.set('en');
+      final p = provider();
+      await p.updateLocationCountry();
+      expect(p.locationLabel, 'بيتي');
+    });
+
+    test('method names follow it too', () {
+      final arabic = {...PrayerCalculationPolicy.methods};
+      AppLanguage.set('en');
+      expect(PrayerCalculationPolicy.methods.keys, arabic.keys);
+      expect(
+        PrayerCalculationPolicy.methods.values.any(arabic.containsValue),
+        isFalse,
+      );
     });
   });
 }

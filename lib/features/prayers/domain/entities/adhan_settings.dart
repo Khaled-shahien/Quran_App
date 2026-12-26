@@ -24,6 +24,7 @@ class AdhanSettings {
     this.modes = const {},
     this.reminderMinutes = 0,
     this.voices = const {},
+    this.muted = false,
   });
 
   /// Allowed reminder offsets; 0 means no reminder.
@@ -39,18 +40,30 @@ class AdhanSettings {
   /// recording actually used when an id is missing or not valid.
   final Map<DailyPrayer, String> voices;
 
-  PrayerAlertMode modeFor(DailyPrayer prayer) => modes[prayer] ?? defaultMode;
+  /// Prayer alerts are switched off as a whole. The choices stay as they
+  /// were, and what only follows the prayer times (adhkar reminders, wird
+  /// parts, the Fajr alarm) goes on. Never stored here.
+  final bool muted;
 
-  bool get hasReminder => reminderMinutes > 0;
+  PrayerAlertMode modeFor(DailyPrayer prayer) =>
+      muted ? PrayerAlertMode.silent : chosenModeFor(prayer);
+
+  /// The mode the user chose, also while [muted].
+  PrayerAlertMode chosenModeFor(DailyPrayer prayer) =>
+      modes[prayer] ?? defaultMode;
+
+  bool get hasReminder => !muted && reminderMinutes > 0;
 
   AdhanSettings copyWith({
     Map<DailyPrayer, PrayerAlertMode>? modes,
     int? reminderMinutes,
     Map<DailyPrayer, String>? voices,
+    bool? muted,
   }) => AdhanSettings(
     modes: modes ?? this.modes,
     reminderMinutes: reminderMinutes ?? this.reminderMinutes,
     voices: voices ?? this.voices,
+    muted: muted ?? this.muted,
   );
 
   AdhanSettings withMode(DailyPrayer prayer, PrayerAlertMode mode) =>

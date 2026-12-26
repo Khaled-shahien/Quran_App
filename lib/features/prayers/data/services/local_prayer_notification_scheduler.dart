@@ -89,18 +89,6 @@ class LocalPrayerNotificationScheduler implements PrayerNotificationScheduler {
     required DateTime date,
   }) async {
     await _claim();
-    final bool notificationsEnabled =
-        _prefs.getBool(prayerNotificationsEnabledPreferenceKey) ?? true;
-
-    if (!notificationsEnabled) {
-      await _notificationGateway.cancelAllPrayerNotifications();
-      developer.log(
-        'Prayer notifications disabled by user preference',
-        name: 'sakina_app.prayer_notifications',
-      );
-      return;
-    }
-
     final Map<DailyPrayer, DateTime> schedule = buildPrayerSchedule(
       prayerTimes: prayerTimes,
       date: date,
@@ -117,9 +105,15 @@ class LocalPrayerNotificationScheduler implements PrayerNotificationScheduler {
     }
 
     // Read on every schedule so background reschedules use current choices.
+    // With prayer alerts off the day is still planned: adhkar reminders
+    // after Fajr and Asr, wird parts and the Fajr alarm have switches of
+    // their own.
     await _notificationGateway.scheduleAllPrayersForDate(
       prayerTimes: schedule,
-      settings: AdhanSettingsStore(_prefs).read(),
+      settings: AdhanSettingsStore(_prefs).read().copyWith(
+        muted:
+            !(_prefs.getBool(prayerNotificationsEnabledPreferenceKey) ?? true),
+      ),
       sunrise: _parsePrayerTime(
         prayerTimes.sunrise,
         date,
@@ -129,7 +123,12 @@ class LocalPrayerNotificationScheduler implements PrayerNotificationScheduler {
     await _onScheduled?.call();
   }
 
-  /// Parses a day's API timings without mutating pending notifications.
+  /// The instants of one day's five prayers.
+  ///
+  /// The entity holds wall-clock times only. Noon always falls on [date],
+  /// so a Maghrib or Isha that reads earlier than Dhuhr is after midnight
+  /// (Isha in June in northern Spain, both in Reykjavik) and belongs to the
+  /// next calendar day.
   static Map<DailyPrayer, DateTime> buildPrayerSchedule({
     required PrayerTimesEntity prayerTimes,
     required DateTime date,
@@ -150,7 +149,14 @@ class LocalPrayerNotificationScheduler implements PrayerNotificationScheduler {
         );
         return;
       }
-      schedule[prayer] = parsed;
+      final DateTime? noon = schedule[DailyPrayer.dhuhr];
+      schedule[prayer] = noon != null && parsed.isBefore(noon)
+          ? _parsePrayerTime(
+              rawTime,
+              DateTime(date.year, date.month, date.day + 1),
+              prayerTimes.timezone,
+            )!
+          : parsed;
     }
 
     addPrayer(DailyPrayer.fajr, prayerTimes.fajr);

@@ -2,10 +2,9 @@ import 'dart:math';
 import 'package:sakina_app/features/prayers/domain/iqama.dart';
 import 'package:sakina_app/features/prayers/data/services/local_prayer_notification_scheduler.dart';
 import 'package:sakina_app/features/prayers/data/services/prayer_widget_data.dart';
-import 'package:sakina_app/core/utils/dual_date.dart';
-import 'package:sakina_app/core/accessibility/digit_style.dart';
 import 'dart:async';
 import 'package:sakina_app/features/prayers/domain/prayer_time_adjustments.dart';
+import 'package:sakina_app/l10n/app_localizations.dart';
 import 'package:sakina_app/l10n/localization.dart';
 import '../../domain/entities/adhan_settings.dart';
 import '../../domain/prayer_time_zone.dart';
@@ -175,7 +174,16 @@ class PrayerTimesProvider extends ChangeNotifier {
 
   /// Tomorrow's times, so the next prayer after Isha (Fajr) is known.
   PrayerTimesEntity? _tomorrowPrayerTimes;
+
+  /// Yesterday's times, kept only where Isha comes after midnight: it is
+  /// then still ahead in the first minutes of the new day.
+  PrayerTimesEntity? _yesterdayPrayerTimes;
   int _requestId = 0;
+
+  /// The latest choice of a place (typed, listed or from the device). Kept
+  /// apart from [_requestId]: opening a prayer screen while a new place is
+  /// being saved loads the times again, and must not drop the new place.
+  int _selectionId = 0;
   bool _disposed = false;
   bool _isLoading = false;
   bool _needsLocation = false;
@@ -193,6 +201,7 @@ class PrayerTimesProvider extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _requestId++;
+    _selectionId++;
     super.dispose();
   }
 
@@ -346,7 +355,7 @@ class PrayerTimesProvider extends ChangeNotifier {
   /// within [NearestCity.nearCityMeters]; null elsewhere or until known.
   String? locationCountryCode;
 
-  /// Arabic name of the country of [locationCountryCode].
+  /// Name of the country of [locationCountryCode].
   String? locationCountryName;
 
   static const String methodSuggestionDismissedKey =
@@ -383,60 +392,15 @@ class PrayerTimesProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Saves today's and tomorrow's times for the home-screen widget.
+  /// Saves the next days' times for the home-screen widget.
   Future<void> _writeWidgetData() async {
     final SharedPreferences? prefs = _preferences;
-    final PrayerTimesEntity? today = _prayerTimes;
-    final DateTime? date = loadedDate;
-    if (prefs == null || today == null || date == null) return;
-    try {
-      final DigitStyle digits = digitStyleFromName(
-        prefs.get(digitStylePreferenceKey),
-      );
-      final prayers =
-          <({DailyPrayer prayer, String name, DateTime at, String label})>[];
-      for (final (PrayerTimesEntity? entity, DateTime day) in [
-        (today, date),
-        (_tomorrowPrayerTimes, DateTime(date.year, date.month, date.day + 1)),
-      ]) {
-        if (entity == null) continue;
-        final schedule = LocalPrayerNotificationScheduler.buildPrayerSchedule(
-          prayerTimes: entity,
-          date: day,
-        );
-        if (schedule.length != 5) continue;
-        final Map<DailyPrayer, String?> labels = {
-          DailyPrayer.fajr: entity.fajr,
-          DailyPrayer.dhuhr: entity.dhuhr,
-          DailyPrayer.asr: entity.asr,
-          DailyPrayer.maghrib: entity.maghrib,
-          DailyPrayer.isha: entity.isha,
-        };
-        for (final DailyPrayer p in DailyPrayer.values) {
-          prayers.add((
-            prayer: p,
-            name: appL10n.prayerName(p),
-            at: schedule[p]!,
-            label: applyDigitStyle(labels[p] ?? '', digits),
-          ));
-        }
-      }
-      final int offset = prefs.getInt('hijri_offset_days') ?? 0;
-      final String? hijri = DualDate.of(
-        locationNow,
-        hijriOffsetDays: offset,
-      ).hijri;
-      await PrayerWidgetData.write(
-        prefs,
-        PrayerWidgetData.encode(
-          place: locationLabel,
-          hijri: hijri == null ? null : applyDigitStyle(hijri, digits),
-          prayers: prayers,
-        ),
-      );
-    } catch (error) {
-      debugPrint('Prayer widget data not written: $error');
-    }
+    if (prefs == null) return;
+    await PrayerWidgetData.update(
+      prefs: prefs,
+      repository: _repository,
+      now: _clock.now,
+    );
   }
 
   /// Looks up the country of the active place offline (also started
@@ -451,10 +415,12 @@ class PrayerTimesProvider extends ChangeNotifier {
       match = null;
     }
     if (_disposed || _selectedCoordinates != coordinates) return;
+    await _translatePlaceLabel(match);
+    if (_disposed || _selectedCoordinates != coordinates) return;
     final String? code = match?.city.countryCode;
     if (code == locationCountryCode) return;
     locationCountryCode = code;
-    locationCountryName = match?.city.country;
+    locationCountryName = match?.city.countryIn(appL10n);
     notifyListeners();
   }
 
@@ -518,7 +484,7 @@ class PrayerTimesProvider extends ChangeNotifier {
     required PrayerLocationSource source,
     required DeviceLocationFix? fix,
   }) async {
-    final requestId = ++_requestId;
+    final selection = ++_selectionId;
     final nextLabel = label.trim().isEmpty
         ? appL10n.prayerTimesProviderMessage6
         : label.trim();
@@ -534,8 +500,8 @@ class PrayerTimesProvider extends ChangeNotifier {
     lastLocationError = null;
     notifyListeners();
     try {
-      await _notificationScheduler.cancelPrayerNotifications();
-      if (_disposed || requestId != _requestId) return;
+      await _inOrder(_notificationScheduler.cancelPrayerNotifications);
+      if (_disposed || selection != _selectionId) return;
       final preferences = _preferences;
       if (preferences != null) {
         for (final key in [
@@ -577,12 +543,12 @@ class PrayerTimesProvider extends ChangeNotifier {
         ];
         for (final write in writes) {
           final saved = await write();
-          if (_disposed || requestId != _requestId) return;
+          if (_disposed || selection != _selectionId) return;
           if (!saved) throw StateError('Prayer configuration was not saved');
         }
       }
     } catch (_) {
-      if (_disposed || requestId != _requestId) return;
+      if (_disposed || selection != _selectionId) return;
       // SharedPreferences writes are not transactional. Restore the snapshot
       // where storage permits, without letting recovery errors escape either.
       for (final entry in previousValues.entries) {
@@ -600,11 +566,17 @@ class PrayerTimesProvider extends ChangeNotifier {
         } catch (_) {
           // The localized retry below remains available during storage failure.
         }
-        if (_disposed || requestId != _requestId) return;
+        if (_disposed || selection != _selectionId) return;
       }
       _isLoading = false;
       _errorMessage = appL10n.prayerTimesProviderMessage7;
       notifyListeners();
+      // The earlier place stays, so its alerts must come back.
+      final PrayerTimesEntity? times = _prayerTimes;
+      final DateTime? date = loadedDate;
+      if (times != null && date != null) {
+        await _schedulePrayerNotifications(times, date);
+      }
       return;
     }
     final previous = _selectedCoordinates;
@@ -643,13 +615,30 @@ class PrayerTimesProvider extends ChangeNotifier {
     } catch (_) {
       match = null;
     }
-    if (match == null) return appL10n.prayerTimesProviderMessage8;
+    return _placeLabel(match, appL10n);
+  }
+
+  static String _placeLabel(CityMatch? match, AppLocalizations l10n) {
+    if (match == null) return l10n.prayerTimesProviderMessage8;
     return match.proximity == CityProximity.inCity
-        ? appL10n.prayerLocationDialogMessage2(
-            match.city.name,
-            match.city.country,
-          )
-        : appL10n.nearCityLabel(match.city.name);
+        ? match.city.labelIn(l10n)
+        : l10n.nearCityLabel(match.city.nameIn(l10n));
+  }
+
+  /// A name the app gave the place in another language is written again in
+  /// the current one. A name the user typed is left alone.
+  Future<void> _translatePlaceLabel(CityMatch? match) async {
+    final String label = _placeLabel(match, appL10n);
+    if (label == locationLabel ||
+        !AppLocalizations.supportedLocales.any(
+          (l) => _placeLabel(match, lookupAppLocalizations(l)) == locationLabel,
+        )) {
+      return;
+    }
+    locationLabel = label;
+    notifyListeners();
+    await _preferences?.setString('prayer_location_label', label);
+    await _writeWidgetData();
   }
 
   Future<DeviceLocationFix> _deviceFix({required bool requestAccess}) async {
@@ -677,19 +666,19 @@ class PrayerTimesProvider extends ChangeNotifier {
 
   Future<void> _useDeviceLocation() async {
     if (_disposed) return;
-    final requestId = ++_requestId;
+    final selection = ++_selectionId;
     _isLoading = true;
     _errorMessage = null;
     lastLocationError = null;
     notifyListeners();
     try {
       final fix = await _deviceFix(requestAccess: true);
-      if (_disposed || requestId != _requestId) return;
+      if (_disposed || selection != _selectionId) return;
       if (!isValidCoordinate(fix.latitude, fix.longitude)) {
         throw PrayerLocationException(appL10n.prayerTimesProviderMessage9);
       }
       final label = await _deviceLabel(fix);
-      if (_disposed || requestId != _requestId) return;
+      if (_disposed || selection != _selectionId) return;
       lastFixWasStale = fix.isStale;
       await selectLocation(
         fix.latitude,
@@ -700,7 +689,7 @@ class PrayerTimesProvider extends ChangeNotifier {
         fix: fix,
       );
     } catch (error) {
-      if (_disposed || requestId != _requestId) return;
+      if (_disposed || selection != _selectionId) return;
       final failure = error is PrayerLocationException
           ? error
           : PrayerLocationException(appL10n.prayerTimesProviderMessage9);
@@ -847,18 +836,27 @@ class PrayerTimesProvider extends ChangeNotifier {
     );
     if (_disposed || requestId != _requestId) return;
     _tomorrowPrayerTimes = null;
-    if (result.isSuccess) {
-      final tomorrowResult = await _repository.getPrayerTimes(
-        DateTime(date.year, date.month, date.day + 1),
-        latitude,
-        longitude,
-        calculationMethod: calculationMethod,
-        madhab: asrMadhab,
-        timeZone: selectedTimeZone,
-        adjustments: adjustments,
-      );
+    _yesterdayPrayerTimes = null;
+    if (result.valueOrNull case final today?) {
+      Future<PrayerTimesEntity?> on(int offset) async =>
+          (await _repository.getPrayerTimes(
+            DateTime(date.year, date.month, date.day + offset),
+            latitude,
+            longitude,
+            calculationMethod: calculationMethod,
+            madhab: asrMadhab,
+            timeZone: selectedTimeZone,
+            adjustments: adjustments,
+          )).valueOrNull;
+      final tomorrow = await on(1);
       if (_disposed || requestId != _requestId) return;
-      _tomorrowPrayerTimes = tomorrowResult.valueOrNull;
+      _tomorrowPrayerTimes = tomorrow;
+      final DateTime? isha = _scheduleOf(today, date)[DailyPrayer.isha];
+      if (isha != null && isha.day != date.day) {
+        final yesterday = await on(-1);
+        if (_disposed || requestId != _requestId) return;
+        _yesterdayPrayerTimes = yesterday;
+      }
     }
     switch (result) {
       case Success(:final value):
@@ -880,7 +878,7 @@ class PrayerTimesProvider extends ChangeNotifier {
   Future<void> _schedulePrayerNotifications(
     PrayerTimesEntity prayerTimes,
     DateTime date,
-  ) async {
+  ) => _inOrder(() async {
     try {
       await _notificationScheduler.schedulePrayerNotifications(
         prayerTimes: prayerTimes,
@@ -889,6 +887,23 @@ class PrayerTimesProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('Prayer notification scheduling failed: $e');
     }
+  });
+
+  /// Changes to the alerts, one after the other: the alerts of the place
+  /// just left must not be written over those of the new one.
+  Future<void> _alertChanges = Future<void>.value();
+
+  Future<void> _inOrder(Future<void> Function() change) {
+    final Future<void> done = _alertChanges.then((_) => change());
+    _alertChanges = done.catchError((Object _) {});
+    return done;
+  }
+
+  /// Plans every alert again from nothing, after prayer alerts were switched
+  /// on or off as a whole.
+  Future<void> replanAlerts() async {
+    await _inOrder(_notificationScheduler.cancelPrayerNotifications);
+    if (_selectedCoordinates != null) await refresh();
   }
 
   /// Fetch prayer times for today using current location service.
@@ -926,7 +941,7 @@ class PrayerTimesProvider extends ChangeNotifier {
           calculationMethod: selectedMethod,
         );
       }
-      unawaited(_writeWidgetData());
+      await _writeWidgetData();
       // The country (for the method suggestion) once the place is known.
       // Not awaited: the times are ready without it, and the city list
       // must not hold up the first screen.
@@ -1006,41 +1021,29 @@ class PrayerTimesProvider extends ChangeNotifier {
     return {};
   }
 
+  /// The prayer whose time it is and the next one, as display text.
   Map<String, String> getCurrentAndNextPrayer() {
-    final names = {
-      'Fajr': appL10n.prayerTimesWidgetMessage8,
-      'Dhuhr': appL10n.prayerTimesWidgetMessage9,
-      'Asr': appL10n.prayerTimesWidgetMessage10,
-      'Maghrib': appL10n.prayerTimesWidgetMessage11,
-      'Isha': appL10n.prayerTimesWidgetMessage12,
-    };
-    final raw = _prayerTimes?.getMainPrayerTimes() ?? {};
     final formatted = getMainPrayerTimes();
-    final now = locationNow;
     final result = <String, String>{
       'currentName': locationLabel,
       'currentTime': '--:--',
       'nextName': appL10n.prayerTimesProviderMessage11,
       'nextTime': '--:--',
     };
-    for (final entry in names.entries) {
-      final match = RegExp(
-        r'^(\d{1,2}):(\d{2})',
-      ).firstMatch(raw[entry.key] ?? '');
-      if (match == null) continue;
-      final time = prayerInstant(
-        now,
-        int.parse(match[1]!),
-        int.parse(match[2]!),
-        _prayerTimes?.timezone,
-      );
-      if (time.isAfter(now)) {
-        result['nextName'] = entry.value;
-        result['nextTime'] = formatted[entry.key]!;
+    final today = _prayerTimes;
+    if (today == null) return result;
+    final DateTime now = _clock.now();
+    final schedule = _scheduleOf(today, loadedDate ?? locationNow);
+    for (final MapEntry(key: prayer, value: at) in schedule.entries) {
+      final String name = appL10n.prayerName(prayer);
+      final String time = formatted[_entityKeys[prayer]] ?? '--:--';
+      if (at.isAfter(now)) {
+        result['nextName'] = name;
+        result['nextTime'] = time;
         return result;
       }
-      result['currentName'] = entry.value;
-      result['currentTime'] = formatted[entry.key]!;
+      result['currentName'] = name;
+      result['currentTime'] = time;
       result['nextName'] = appL10n.prayerTimesWidgetMessage13;
     }
     final tomorrowFajr = _tomorrowPrayerTimes
@@ -1051,57 +1054,57 @@ class PrayerTimesProvider extends ChangeNotifier {
     return result;
   }
 
-  /// The next of the five prayers from now, including tomorrow's Fajr after
-  /// Isha. [wallTime] is in the prayer location's timezone, for display.
+  static const Map<DailyPrayer, String> _entityKeys = {
+    DailyPrayer.fajr: 'Fajr',
+    DailyPrayer.dhuhr: 'Dhuhr',
+    DailyPrayer.asr: 'Asr',
+    DailyPrayer.maghrib: 'Maghrib',
+    DailyPrayer.isha: 'Isha',
+  };
+
+  static Map<DailyPrayer, DateTime> _scheduleOf(
+    PrayerTimesEntity? times,
+    DateTime date,
+  ) => times == null
+      ? const {}
+      : LocalPrayerNotificationScheduler.buildPrayerSchedule(
+          prayerTimes: times,
+          date: date,
+        );
+
+  /// The next of the five prayers from now: today's, yesterday's Isha where
+  /// it comes after midnight, or tomorrow's Fajr after Isha. [wallTime] is
+  /// in the prayer location's timezone, for display.
   NextPrayer? get nextPrayer {
     final today = _prayerTimes;
     final date = loadedDate;
     if (today == null || date == null) return null;
     final instantNow = _clock.now();
-    const keys = <DailyPrayer, String>{
-      DailyPrayer.fajr: 'Fajr',
-      DailyPrayer.dhuhr: 'Dhuhr',
-      DailyPrayer.asr: 'Asr',
-      DailyPrayer.maghrib: 'Maghrib',
-      DailyPrayer.isha: 'Isha',
-    };
-    final raw = today.getMainPrayerTimes();
-    for (final entry in keys.entries) {
-      final at = _instantFor(date, raw[entry.value], today.timezone);
-      if (at != null && at.isAfter(instantNow)) {
+    for (final (PrayerTimesEntity? times, int offset) in [
+      (_yesterdayPrayerTimes, -1),
+      (today, 0),
+      (_tomorrowPrayerTimes, 1),
+    ]) {
+      final schedule = _scheduleOf(
+        times,
+        DateTime(date.year, date.month, date.day + offset),
+      );
+      for (final MapEntry(key: prayer, value: at) in schedule.entries) {
+        if (!at.isAfter(instantNow)) continue;
+        final bool isTomorrow = offset == 1;
         return NextPrayer(
-          prayer: entry.key,
-          name: appL10n.prayerName(entry.key),
+          prayer: prayer,
+          name: isTomorrow
+              ? appL10n.prayerTimesWidgetMessage13
+              : appL10n.prayerName(prayer),
           at: at,
-          wallTime: prayerWallTime(at, today.timezone),
-          isTomorrow: false,
+          wallTime: prayerWallTime(at, times!.timezone),
+          isTomorrow: isTomorrow,
           remaining: at.difference(instantNow),
         );
       }
     }
-    final tomorrow = _tomorrowPrayerTimes;
-    final next = DateTime(date.year, date.month, date.day + 1);
-    final at = _instantFor(next, tomorrow?.fajr, tomorrow?.timezone);
-    if (tomorrow == null || at == null) return null;
-    return NextPrayer(
-      prayer: DailyPrayer.fajr,
-      name: appL10n.prayerTimesWidgetMessage13,
-      at: at,
-      wallTime: prayerWallTime(at, tomorrow.timezone),
-      isTomorrow: true,
-      remaining: at.difference(instantNow),
-    );
-  }
-
-  static DateTime? _instantFor(DateTime date, String? hhmm, String? zone) {
-    final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(hhmm ?? '');
-    if (match == null) return null;
-    return prayerInstant(
-      date,
-      int.parse(match[1]!),
-      int.parse(match[2]!),
-      zone,
-    );
+    return null;
   }
 }
 

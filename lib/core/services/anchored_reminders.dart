@@ -32,6 +32,12 @@ abstract final class AnchoredReminders {
   static int? morning(SharedPreferences prefs) => _minutes(prefs, morningKey);
   static int? evening(SharedPreferences prefs) => _minutes(prefs, eveningKey);
 
+  /// Whether there is a prayer place to calculate Fajr and Asr for. Without
+  /// one an anchored reminder rings at its clock time instead of never.
+  static bool hasPrayerPlace(SharedPreferences prefs) =>
+      prefs.get('prayer_latitude') is double &&
+      prefs.get('prayer_longitude') is double;
+
   static Future<void> setMorning(SharedPreferences prefs, int? minutes) =>
       minutes == null
       ? prefs.remove(morningKey)
