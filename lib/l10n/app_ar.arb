@@ -1355,7 +1355,7 @@
   "@prayerTimesScreenMessage1": {
     "description": "Display text used in lib/features/prayers/presentation/screens/prayer_times_screen.dart."
   },
-  "prayerTimesScreenMessage2": "استخدام موقع الجهاز وإرساله لحساب المواقيت",
+  "prayerTimesScreenMessage2": "استخدام موقع الجهاز لحساب المواقيت",
   "@prayerTimesScreenMessage2": {
     "description": "Display text used in lib/features/prayers/presentation/screens/prayer_times_screen.dart."
   },

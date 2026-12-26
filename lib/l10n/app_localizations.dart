@@ -1929,7 +1929,7 @@ abstract class AppLocalizations {
   /// Display text used in lib/features/prayers/presentation/screens/prayer_times_screen.dart.
   ///
   /// In ar, this message translates to:
-  /// **'استخدام موقع الجهاز وإرساله لحساب المواقيت'**
+  /// **'استخدام موقع الجهاز لحساب المواقيت'**
   String get prayerTimesScreenMessage2;
 
   /// Display text used in lib/features/prayers/presentation/screens/prayer_times_screen.dart.

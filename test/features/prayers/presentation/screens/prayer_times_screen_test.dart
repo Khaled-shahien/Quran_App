@@ -1,4 +1,5 @@
 import 'package:sakina_app/features/prayers/domain/prayer_time_adjustments.dart';
+import 'package:sakina_app/features/prayers/data/prayer_city_catalog.dart';
 import 'package:sakina_app/features/prayers/domain/prayer_calculation_policy.dart';
 import 'package:sakina_app/core/result/result.dart';
 import 'package:flutter/material.dart';
@@ -159,6 +160,14 @@ class FlakyPrayerTimesRepository implements PrayerTimesRepository {
   }
 }
 
+class _AskedForLocation extends IdlePrayerTimesProvider {
+  _AskedForLocation({required super.repository});
+  int asked = 0;
+
+  @override
+  Future<void> useDeviceLocation() async => asked++;
+}
+
 class IdlePrayerTimesProvider extends PrayerTimesProvider {
   IdlePrayerTimesProvider({required super.repository});
 
@@ -191,6 +200,12 @@ class FailingCancellationScheduler extends NoopPrayerNotificationScheduler {
 }
 
 void main() {
+  // Read once outside the test clock, which never finishes a real file read.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await PrayerCityCatalog.bundled.cities();
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {});
@@ -364,6 +379,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('حدد موقعك لعرض المواقيت'), findsOneWidget);
+  });
+
+  testWidgets('without a location the page offers both ways to set one', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final provider = _AskedForLocation(repository: FakePrayerTimesRepository());
+    await tester.pumpWidget(
+      ChangeNotifierProvider<PrayerTimesProvider>.value(
+        value: provider,
+        child: const MaterialApp(home: PrayerTimesScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final gps = find.text('تفعيل الموقع');
+    await tester.ensureVisible(gps);
+    await tester.pumpAndSettle();
+    await tester.tap(gps);
+    await tester.pump();
+    expect(provider.asked, 1);
+    await tester.pump(const Duration(seconds: 10)); // the notice leaves
+    await tester.pumpAndSettle();
+
+    final city = find.text('اختيار المدينة يدويًا');
+    await tester.ensureVisible(city);
+    await tester.pumpAndSettle();
+    await tester.tap(city);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
   });
 
   testWidgets('retry recovers from first failure to success', (tester) async {

@@ -1015,8 +1015,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerTimesScreenMessage1 => 'تعديل الموقع وطريقة الحساب';
 
   @override
-  String get prayerTimesScreenMessage2 =>
-      'استخدام موقع الجهاز وإرساله لحساب المواقيت';
+  String get prayerTimesScreenMessage2 => 'استخدام موقع الجهاز لحساب المواقيت';
 
   @override
   String get prayerTimesScreenMessage3 => 'إعادة تحميل مواقيت الصلاة';

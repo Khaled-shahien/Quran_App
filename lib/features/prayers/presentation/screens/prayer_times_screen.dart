@@ -97,6 +97,19 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   AppLocalizations get l10n =>
       AppLocalizations.of(context) ?? AppLocalizationsAr();
 
+  void _chooseLocation() =>
+      showPrayerLocationDialog(context, context.read<PrayerTimesProvider>());
+
+  Future<void> _useDeviceLocation() async {
+    final provider = context.read<PrayerTimesProvider>();
+    await provider.useDeviceLocation();
+    if (!mounted) return;
+    showDeviceLocationOutcome(context, provider);
+    if (provider.hasData && provider.lastLocationError == null) {
+      await promptForNotificationPermissionOnce(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return SakinaHeroScaffold(
@@ -115,23 +128,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         IconButton(
           tooltip: l10nOf(context).prayerTimesScreenMessage1,
           icon: const Icon(Icons.edit_location_alt_outlined),
-          onPressed: () => showPrayerLocationDialog(
-            context,
-            context.read<PrayerTimesProvider>(),
-          ),
+          onPressed: _chooseLocation,
         ),
         IconButton(
           tooltip: l10nOf(context).prayerTimesScreenMessage2,
           icon: const Icon(Icons.my_location_rounded),
-          onPressed: () async {
-            final provider = context.read<PrayerTimesProvider>();
-            await provider.useDeviceLocation();
-            if (!context.mounted) return;
-            showDeviceLocationOutcome(context, provider);
-            if (provider.hasData && provider.lastLocationError == null) {
-              await promptForNotificationPermissionOnce(context);
-            }
-          },
+          onPressed: _useDeviceLocation,
         ),
       ],
       slivers: [
@@ -203,6 +205,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               child: StatusView(
                 icon: Icons.location_on_outlined,
                 message: l10n.choosePrayerLocation,
+                detail: l10nOf(context).permissionIntroLocationBody,
+                actionIcon: Icons.my_location_rounded,
+                actionLabel: l10nOf(context).permissionIntroEnableLocation,
+                onAction: _useDeviceLocation,
+                secondaryLabel: l10nOf(context).permissionIntroChooseCity,
+                onSecondary: _chooseLocation,
               ),
             );
           },
