@@ -30,9 +30,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchAyah => 'Search for a verse';
 
   @override
-  String get searchHint => 'You can search without diacritics';
-
-  @override
   String get searchEmpty => 'No results. Try other words';
 
   @override
@@ -236,10 +233,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notificationServiceMessage18 =>
-      'Tap to open the app and continue your wird';
-
-  @override
   String get notificationServiceMessage19 => '⏰ Morning adhkar reminder';
 
   @override
@@ -266,12 +259,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationServiceMessage26 =>
       'It is time to read Surah Al-Baqarah. قال صلى الله عليه وسلم: \"اقرأوا سورة البقرة، فإن أخذها بركة وتركها حسرة ولا تستطيعها البطلة\"';
-
-  @override
-  String get placeholderScreenMessage1 => 'This feature is being built';
-
-  @override
-  String get placeholderScreenMessage2 => 'Coming soon, God willing';
 
   @override
   String get azkarDetailsScreenMessage1 => 'Back to the previous screen';
@@ -412,16 +399,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get khatmaDurationScreenMessage10 => 'Juz (30)';
 
   @override
-  String khatmaDurationScreenMessage11(String value1, String value2) {
-    return 'Suggested wird: $value1 $value2 a day';
-  }
-
-  @override
-  String khatmaDurationScreenMessage12(String value1) {
-    return 'Expected time to finish: $value1 days';
-  }
-
-  @override
   String get khatmaDurationScreenMessage13 => 'Khatma created!';
 
   @override
@@ -429,11 +406,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get khatmaDurationScreenMessage15 => 'Khatma length:';
-
-  @override
-  String khatmaDurationScreenMessage16(String value1) {
-    return '$value1 days';
-  }
 
   @override
   String get khatmaDurationScreenMessage17 => 'Daily wird:';
@@ -493,11 +465,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String audioRemoteDatasourceMessage1(String value1) {
-    return 'The list of reciters could not be loaded ($value1)';
-  }
-
-  @override
   String get videoRemoteDatasourceMessage1 =>
       'Add a YouTube API key to show videos';
 
@@ -517,9 +484,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaRepositoryImplMessage1 => 'Articles could not be loaded';
-
-  @override
-  String get mediaRepositoryImplMessage2 => 'Audio could not be loaded';
 
   @override
   String get mediaRepositoryImplMessage3 => 'Videos could not be loaded';
@@ -590,21 +554,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get audioScreenMessage1 => 'Audio';
 
   @override
-  String get audioScreenMessage2 => 'All reciters';
-
-  @override
-  String get audioScreenMessage3 => 'Search results';
-
-  @override
-  String get audioScreenMessage4 => 'No matching results';
-
-  @override
-  String get audioScreenMessage5 => 'Search by reciter name';
-
-  @override
-  String get audioScreenMessage6 => 'Clear search';
-
-  @override
   String get videoScreenMessage1 => 'Videos';
 
   @override
@@ -612,21 +561,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get articleCardMessage1 => 'The link could not be opened';
-
-  @override
-  String get audioPlayerSheetMessage1 =>
-      'Open the recitation in the audio player';
-
-  @override
-  String get audioPlayerSheetMessage2 => 'Play';
-
-  @override
-  String get audioPlayerSheetMessage3 => 'The audio file could not be opened';
-
-  @override
-  String reciterCardMessage1(String value1) {
-    return '$value1 surahs';
-  }
 
   @override
   String get homeScreenMessage1 => 'Open the side menu';
@@ -644,12 +578,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeScreenMessage5(String value1) {
     return '$value1 tab';
   }
-
-  @override
-  String get homeScreenMessage6 => 'On';
-
-  @override
-  String get homeScreenMessage7 => 'Off';
 
   @override
   String get homeScreenMessage8 => 'No active khatma';
@@ -734,71 +662,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeScreenMessage32 => 'Surah Al-Baqarah';
 
   @override
-  String get homeScreenMessage33 => 'Night mode';
-
-  @override
-  String get homeScreenMessage34 => 'Change the app\'s look';
-
-  @override
   String get homeScreenMessage35 => 'Start a new khatma';
-
-  @override
-  String get homeScreenMessage36 => 'Prayer time settings';
 
   @override
   String get homeScreenMessage37 => 'Qibla direction';
 
   @override
-  String get homeScreenMessage38 => 'Adhkar alarms';
-
-  @override
-  String get homeScreenMessage39 => 'Morning adhkar alarm';
-
-  @override
-  String get homeScreenMessage40 => 'Morning adhkar alarm time';
-
-  @override
-  String get homeScreenMessage41 => 'Evening adhkar alarm';
-
-  @override
-  String get homeScreenMessage42 => 'Evening adhkar alarm time';
-
-  @override
-  String get homeScreenMessage43 => 'Sunnah alarms';
-
-  @override
-  String get homeScreenMessage44 => 'Surah Al-Mulk alarm';
-
-  @override
-  String get homeScreenMessage45 => 'Surah Al-Mulk alarm time';
-
-  @override
-  String get homeScreenMessage46 => 'Surah Al-Baqarah alarm';
-
-  @override
-  String get homeScreenMessage47 => 'Surah Al-Baqarah alarm time';
-
-  @override
   String get homeScreenMessage48 => 'Sakina';
-
-  @override
-  String get homeScreenMessage49 => 'Language';
-
-  @override
-  String get homeScreenMessage50 => 'Language settings';
-
-  @override
-  String get homeScreenMessage51 => 'Choose the app\'s language in Settings.';
 
   @override
   String get homeScreenMessage52 => 'Contact us';
 
   @override
   String get homeScreenMessage56 => 'Share the app';
-
-  @override
-  String get homeScreenMessage57 =>
-      'Sakina - a complete Islamic app. Get it now!\n(app link coming soon)';
 
   @override
   String get homeScreenMessage58 => 'Rate Sakina';
@@ -827,11 +703,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingScreenMessage4 => 'Previous';
-
-  @override
-  String alarmMenuItemMessage1(String value1) {
-    return 'Change the $value1 time';
-  }
 
   @override
   String get alarmMenuItemMessage2 => 'PM';
@@ -886,11 +757,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String currentWirdWidgetMessage6(String value1) {
-    return '$value1 / day';
-  }
-
-  @override
   String currentWirdWidgetMessage7(
     String value1,
     String value2,
@@ -922,11 +788,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currentWirdWidgetMessage14 => 'Yes, cancel';
 
   @override
-  String currentWirdWidgetMessage15(String value1, String value2) {
-    return 'Left: $value1 $value2';
-  }
-
-  @override
   String currentWirdWidgetMessage16(String value1) {
     return 'Done: $value1%';
   }
@@ -955,9 +816,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyVerseSectionWidgetMessage1 => 'Daily verses';
-
-  @override
-  String get homeDrawerMessage1 => 'Close the menu';
 
   @override
   String get notificationPermissionDialogMessage1 => 'Turn on notifications';
@@ -1223,13 +1081,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Times appear once tomorrow is updated';
 
   @override
-  String get prayerTimesPerformanceWidgetMessage1 => 'Loading prayer times...';
-
-  @override
-  String get prayerTimesPerformanceWidgetMessage2 =>
-      'Prayer times could not be loaded';
-
-  @override
   String get qiblaScreenMessage1 =>
       'Open the phone settings and turn on location and its permission for Sakina.';
 
@@ -1453,9 +1304,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasbeehScreenMessage5 => 'Tasbih counter';
-
-  @override
-  String get tasbeehScreenMessage6 => 'Tasbih';
 
   @override
   String get tasbeehScreenMessage7 => 'Add new';
@@ -1709,15 +1557,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeReminderTime1 => '07:00 AM';
 
   @override
-  String get homeReminderTime2 => '05:30 PM';
-
-  @override
-  String get homeReminderTime3 => '09:00 PM';
-
-  @override
-  String get homeReminderTime4 => '08:30 PM';
-
-  @override
   String get startupFailureTitle => 'The app could not start';
 
   @override
@@ -1759,11 +1598,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String guideSource(String source) {
     return 'Source: $source';
-  }
-
-  @override
-  String guideItemCount(String count) {
-    return '$count topics';
   }
 
   @override
@@ -2424,10 +2258,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionIntroEnableNotifications => 'Turn on notifications';
-
-  @override
-  String get permissionIntroNotificationsGranted =>
-      'Notifications are on; the alerts you choose will reach you.';
 
   @override
   String get permissionIntroNotificationsDenied =>
@@ -3986,12 +3816,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get siraFactEnemy => 'Opposing side';
 
   @override
-  String get siraFactMuslims => 'Muslim forces';
-
-  @override
-  String get siraFactEnemyForces => 'Opposing forces';
-
-  @override
   String siraAltNames(String names) {
     return 'Also called: $names';
   }
@@ -4074,9 +3898,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get siraAlphabetical => 'Alphabetical';
-
-  @override
-  String get siraProfileInfo => 'Profile';
 
   @override
   String get siraFullName => 'Full name';
@@ -4204,9 +4025,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String siraStatQuote(String quote) {
     return 'In the text: “$quote”';
   }
-
-  @override
-  String get siraOutcomeFigures => 'The toll';
 
   @override
   String get siraDidYouKnow => 'Did you know?';

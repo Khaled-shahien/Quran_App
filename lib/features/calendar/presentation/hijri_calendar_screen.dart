@@ -101,7 +101,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                       children: [
                         IconButton(
                           tooltip: l10n.calendarPrevious,
-                          icon: const Icon(Icons.chevron_right_rounded),
+                          icon: const Icon(Icons.chevron_left_rounded),
                           onPressed: () => _move(-1, shown),
                         ),
                         Expanded(
@@ -116,7 +116,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                         ),
                         IconButton(
                           tooltip: l10n.calendarNext,
-                          icon: const Icon(Icons.chevron_left_rounded),
+                          icon: const Icon(Icons.chevron_right_rounded),
                           onPressed: () => _move(1, shown),
                         ),
                       ],

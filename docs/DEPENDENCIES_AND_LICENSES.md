@@ -10,7 +10,6 @@ lints) are not shipped and are not listed.
 | audio_service | 0.18.19 | MIT | Background recitation and lock-screen controls |
 | audio_session | 0.2.4 | MIT | Audio focus (pausing for calls, adhan) |
 | just_audio | 0.10.6 | Apache-2.0 | Recitation playback |
-| cupertino_icons | 1.0.9 | MIT | iOS icons |
 | firebase_core | 3.15.2 | BSD-3-Clause | Firebase setup (monitoring, opt-in) |
 | firebase_crashlytics | 4.3.10 | BSD-3-Clause | Opt-in crash reports |
 | flutter_local_notifications | 18.0.1 | BSD-3-Clause | Prayer alerts and reminders |

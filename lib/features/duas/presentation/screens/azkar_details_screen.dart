@@ -14,6 +14,7 @@ import '../widgets/dhikr_text_block.dart';
 
 import 'package:provider/provider.dart';
 import '../../../../core/widgets/pulse_loader.dart';
+import 'package:sakina_app/features/duas/domain/azkar_category.dart';
 import '../azkar_categories.dart';
 import '../providers/azkar_provider.dart';
 
@@ -26,7 +27,7 @@ class AzkarDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SakinaHeroScaffold(
-      title: AzkarCategory.titleOf(l10nOf(context), categoryName),
+      title: azkarCategoryTitle(l10nOf(context), categoryName),
       slivers: [
         Directionality(
           textDirection: TextDirection.rtl,
@@ -126,7 +127,7 @@ class _AdhkarList extends StatelessWidget {
                     child: Text(
                       p.allComplete
                           ? l10n.adhkarCompleted(
-                              AzkarCategory.titleOf(l10n, p.category),
+                              azkarCategoryTitle(l10n, p.category),
                             )
                           : l10n.adhkarTapToCount,
                       style: theme.textTheme.bodyMedium?.copyWith(

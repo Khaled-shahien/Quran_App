@@ -8,6 +8,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/geometric_pattern.dart';
 import '../../../../core/widgets/pressable.dart';
+import 'package:sakina_app/features/duas/domain/azkar_category.dart';
 import '../azkar_categories.dart';
 
 /// The adhkar categories: morning and evening first, then the rest.

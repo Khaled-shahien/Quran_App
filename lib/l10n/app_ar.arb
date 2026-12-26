@@ -7,7 +7,6 @@
   "todayPrayerTimes": "مواقيت اليوم",
   "searchQuran": "البحث في القرآن",
   "searchAyah": "ابحث عن آية",
-  "searchHint": "يمكن البحث دون تشكيل",
   "searchEmpty": "لا توجد نتائج. جرّب تعديل كلمات البحث",
   "appConstantsMessage1": "سكينة",
   "@appConstantsMessage1": {
@@ -262,10 +261,6 @@
       }
     }
   },
-  "notificationServiceMessage18": "اضغط لفتح التطبيق ومتابعة وردك",
-  "@notificationServiceMessage18": {
-    "description": "Display text used in lib/core/services/notification_service.dart."
-  },
   "notificationServiceMessage19": "⏰ تذكير أذكار الصباح",
   "@notificationServiceMessage19": {
     "description": "Display text used in lib/core/services/notification_service.dart."
@@ -297,14 +292,6 @@
   "notificationServiceMessage26": "حان وقت قراءة سورة البقرة. قال صلى الله عليه وسلم: \"اقرأوا سورة البقرة، فإن أخذها بركة وتركها حسرة ولا تستطيعها البطلة\"",
   "@notificationServiceMessage26": {
     "description": "Display text used in lib/core/services/notification_service.dart."
-  },
-  "placeholderScreenMessage1": "هذه الميزة تحت التطوير",
-  "@placeholderScreenMessage1": {
-    "description": "Display text used in lib/core/widgets/placeholder_screen.dart."
-  },
-  "placeholderScreenMessage2": "ستتوفر قريباً إن شاء الله",
-  "@placeholderScreenMessage2": {
-    "description": "Display text used in lib/core/widgets/placeholder_screen.dart."
   },
   "azkarDetailsScreenMessage1": "الرجوع للشاشة السابقة",
   "@azkarDetailsScreenMessage1": {
@@ -507,27 +494,6 @@
   "@khatmaDurationScreenMessage10": {
     "description": "Display text used in lib/features/khatma/presentation/screens/khatma_duration_screen.dart."
   },
-  "khatmaDurationScreenMessage11": "وردك المقترح: {value1} {value2} يومياً",
-  "@khatmaDurationScreenMessage11": {
-    "description": "Display text used in lib/features/khatma/presentation/screens/khatma_duration_screen.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      },
-      "value2": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaDurationScreenMessage12": "المدة المتوقعة للإتمام: {value1} يوماً",
-  "@khatmaDurationScreenMessage12": {
-    "description": "Display text used in lib/features/khatma/presentation/screens/khatma_duration_screen.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      }
-    }
-  },
   "khatmaDurationScreenMessage13": "تم إنشاء الختمة بنجاح!",
   "@khatmaDurationScreenMessage13": {
     "description": "Display text used in lib/features/khatma/presentation/screens/khatma_duration_screen.dart."
@@ -539,15 +505,6 @@
   "khatmaDurationScreenMessage15": "مدة الختمة:",
   "@khatmaDurationScreenMessage15": {
     "description": "Display text used in lib/features/khatma/presentation/screens/khatma_duration_screen.dart."
-  },
-  "khatmaDurationScreenMessage16": "{value1} يوماً",
-  "@khatmaDurationScreenMessage16": {
-    "description": "Display text used in lib/features/khatma/presentation/screens/khatma_duration_screen.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      }
-    }
   },
   "khatmaDurationScreenMessage17": "الورد اليومي:",
   "@khatmaDurationScreenMessage17": {
@@ -630,15 +587,6 @@
       }
     }
   },
-  "audioRemoteDatasourceMessage1": "تعذر تحميل قائمة القراء ({value1})",
-  "@audioRemoteDatasourceMessage1": {
-    "description": "Display text used in lib/features/media/data/datasources/audio_remote_datasource.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      }
-    }
-  },
   "videoRemoteDatasourceMessage1": "أضف مفتاح YouTube API لعرض الفيديوهات مباشرة",
   "@videoRemoteDatasourceMessage1": {
     "description": "Display text used in lib/features/media/data/datasources/video_remote_datasource.dart."
@@ -667,10 +615,6 @@
   },
   "mediaRepositoryImplMessage1": "تعذر تحميل المقالات",
   "@mediaRepositoryImplMessage1": {
-    "description": "Display text used in lib/features/media/data/repositories/media_repository_impl.dart."
-  },
-  "mediaRepositoryImplMessage2": "تعذر تحميل الصوتيات",
-  "@mediaRepositoryImplMessage2": {
     "description": "Display text used in lib/features/media/data/repositories/media_repository_impl.dart."
   },
   "mediaRepositoryImplMessage3": "تعذر تحميل الفيديوهات",
@@ -762,26 +706,6 @@
   "@audioScreenMessage1": {
     "description": "Display text used in lib/features/media/presentation/screens/audio_screen.dart."
   },
-  "audioScreenMessage2": "كل القراء",
-  "@audioScreenMessage2": {
-    "description": "Display text used in lib/features/media/presentation/screens/audio_screen.dart."
-  },
-  "audioScreenMessage3": "نتائج البحث",
-  "@audioScreenMessage3": {
-    "description": "Display text used in lib/features/media/presentation/screens/audio_screen.dart."
-  },
-  "audioScreenMessage4": "لا توجد نتائج مطابقة",
-  "@audioScreenMessage4": {
-    "description": "Display text used in lib/features/media/presentation/screens/audio_screen.dart."
-  },
-  "audioScreenMessage5": "ابحث باسم القارئ",
-  "@audioScreenMessage5": {
-    "description": "Display text used in lib/features/media/presentation/screens/audio_screen.dart."
-  },
-  "audioScreenMessage6": "مسح البحث",
-  "@audioScreenMessage6": {
-    "description": "Display text used in lib/features/media/presentation/screens/audio_screen.dart."
-  },
   "videoScreenMessage1": "الفيديوهات",
   "@videoScreenMessage1": {
     "description": "Display text used in lib/features/media/presentation/screens/video_screen.dart."
@@ -793,27 +717,6 @@
   "articleCardMessage1": "تعذر فتح الرابط",
   "@articleCardMessage1": {
     "description": "Display text used in lib/features/media/presentation/widgets/article_card.dart."
-  },
-  "audioPlayerSheetMessage1": "فتح التلاوة في مشغل الصوت",
-  "@audioPlayerSheetMessage1": {
-    "description": "Display text used in lib/features/media/presentation/widgets/audio_player_sheet.dart."
-  },
-  "audioPlayerSheetMessage2": "تشغيل",
-  "@audioPlayerSheetMessage2": {
-    "description": "Display text used in lib/features/media/presentation/widgets/audio_player_sheet.dart."
-  },
-  "audioPlayerSheetMessage3": "تعذر فتح ملف الصوت",
-  "@audioPlayerSheetMessage3": {
-    "description": "Display text used in lib/features/media/presentation/widgets/audio_player_sheet.dart."
-  },
-  "reciterCardMessage1": "{value1} سورة",
-  "@reciterCardMessage1": {
-    "description": "Display text used in lib/features/media/presentation/widgets/reciter_card.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      }
-    }
   },
   "homeScreenMessage1": "فتح القائمة الجانبية",
   "@homeScreenMessage1": {
@@ -839,14 +742,6 @@
         "type": "String"
       }
     }
-  },
-  "homeScreenMessage6": "مفعل",
-  "@homeScreenMessage6": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage7": "معطل",
-  "@homeScreenMessage7": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
   "homeScreenMessage8": "لا توجد ختمة نشطة حالياً",
   "@homeScreenMessage8": {
@@ -975,80 +870,16 @@
   "@homeScreenMessage32": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
-  "homeScreenMessage33": "تفعيل الوضع الليلي",
-  "@homeScreenMessage33": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage34": "تغيير مظهر التطبيق",
-  "@homeScreenMessage34": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
   "homeScreenMessage35": "بدء ختمة جديدة",
   "@homeScreenMessage35": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage36": "إعدادات مواقيت الصلاة",
-  "@homeScreenMessage36": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
   "homeScreenMessage37": "اتجاه القبلة",
   "@homeScreenMessage37": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
-  "homeScreenMessage38": "منبهات الأذكار",
-  "@homeScreenMessage38": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage39": "منبه أذكار الصباح",
-  "@homeScreenMessage39": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage40": "وقت منبه أذكار الصباح",
-  "@homeScreenMessage40": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage41": "منبه أذكار المساء",
-  "@homeScreenMessage41": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage42": "وقت منبه أذكار المساء",
-  "@homeScreenMessage42": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage43": "منبهات السنن",
-  "@homeScreenMessage43": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage44": "منبه سورة الملك",
-  "@homeScreenMessage44": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage45": "وقت منبه سورة الملك",
-  "@homeScreenMessage45": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage46": "منبه سورة البقرة",
-  "@homeScreenMessage46": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage47": "وقت منبه سورة البقرة",
-  "@homeScreenMessage47": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
   "homeScreenMessage48": "تطبيق سكينة",
   "@homeScreenMessage48": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage49": "اللغة",
-  "@homeScreenMessage49": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage50": "إعدادات اللغة",
-  "@homeScreenMessage50": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage51": "اللغة الحالية للتطبيق هي العربية. سيتم دعم لغات إضافية لاحقاً بإذن الله.",
-  "@homeScreenMessage51": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
   "homeScreenMessage52": "تواصل معنا",
@@ -1057,10 +888,6 @@
   },
   "homeScreenMessage56": "انشر التطبيق",
   "@homeScreenMessage56": {
-    "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
-  },
-  "homeScreenMessage57": "تطبيق سكينة - تطبيق إسلامي شامل. حمل الآن! \n(رابط التطبيق قريباً)",
-  "@homeScreenMessage57": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/home_screen.dart."
   },
   "homeScreenMessage58": "قيم تطبيق سكينة",
@@ -1107,15 +934,6 @@
   "onboardingScreenMessage4": "السابق",
   "@onboardingScreenMessage4": {
     "description": "Display text used in lib/features/onboarding/presentation/screens/onboarding_screen.dart."
-  },
-  "alarmMenuItemMessage1": "تعديل وقت {value1}",
-  "@alarmMenuItemMessage1": {
-    "description": "Display text used in lib/features/onboarding/presentation/widgets/alarms/alarm_menu_item.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      }
-    }
   },
   "alarmMenuItemMessage2": "م",
   "@alarmMenuItemMessage2": {
@@ -1187,15 +1005,6 @@
       }
     }
   },
-  "currentWirdWidgetMessage6": "{value1} / يوم",
-  "@currentWirdWidgetMessage6": {
-    "description": "Display text used in lib/features/onboarding/presentation/widgets/current_wird_widget.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      }
-    }
-  },
   "currentWirdWidgetMessage7": "ورد اليوم: من {value1} إلى {value2} ({value3})",
   "@currentWirdWidgetMessage7": {
     "description": "Display text used in lib/features/onboarding/presentation/widgets/current_wird_widget.dart.",
@@ -1238,18 +1047,6 @@
   "currentWirdWidgetMessage14": "نعم، إلغاء",
   "@currentWirdWidgetMessage14": {
     "description": "Display text used in lib/features/onboarding/presentation/widgets/current_wird_widget.dart."
-  },
-  "currentWirdWidgetMessage15": "المتبقي: {value1} {value2}",
-  "@currentWirdWidgetMessage15": {
-    "description": "Display text used in lib/features/onboarding/presentation/widgets/current_wird_widget.dart.",
-    "placeholders": {
-      "value1": {
-        "type": "String"
-      },
-      "value2": {
-        "type": "String"
-      }
-    }
   },
   "currentWirdWidgetMessage16": "الإنجاز: {value1}%",
   "@currentWirdWidgetMessage16": {
@@ -1294,10 +1091,6 @@
   "dailyVerseSectionWidgetMessage1": "الآيات اليومية",
   "@dailyVerseSectionWidgetMessage1": {
     "description": "Display text used in lib/features/onboarding/presentation/widgets/daily_verse_section_widget.dart."
-  },
-  "homeDrawerMessage1": "إغلاق القائمة",
-  "@homeDrawerMessage1": {
-    "description": "Display text used in lib/features/onboarding/presentation/widgets/home_drawer.dart."
   },
   "notificationPermissionDialogMessage1": "تفعيل الإشعارات",
   "@notificationPermissionDialogMessage1": {
@@ -1645,14 +1438,6 @@
   "@prayerTimesScreenMessage9": {
     "description": "Display text used in lib/features/prayers/presentation/screens/prayer_times_screen.dart."
   },
-  "prayerTimesPerformanceWidgetMessage1": "جاري تحميل أوقات الصلاة...",
-  "@prayerTimesPerformanceWidgetMessage1": {
-    "description": "Display text used in lib/features/prayers/presentation/widgets/prayer_times_performance_widget.dart."
-  },
-  "prayerTimesPerformanceWidgetMessage2": "حدث خطأ في تحميل أوقات الصلاة",
-  "@prayerTimesPerformanceWidgetMessage2": {
-    "description": "Display text used in lib/features/prayers/presentation/widgets/prayer_times_performance_widget.dart."
-  },
   "qiblaScreenMessage1": "افتح إعدادات الهاتف وفعّل الموقع وصلاحيته لتطبيق سكينة.",
   "@qiblaScreenMessage1": {
     "description": "Display text used in lib/features/qibla/presentation/screens/qibla_screen.dart."
@@ -1960,10 +1745,6 @@
   },
   "tasbeehScreenMessage5": "التسبيح الإلكتروني",
   "@tasbeehScreenMessage5": {
-    "description": "Display text used in lib/features/quran/presentation/screens/tasbeeh_screen.dart."
-  },
-  "tasbeehScreenMessage6": "تسبيحة",
-  "@tasbeehScreenMessage6": {
     "description": "Display text used in lib/features/quran/presentation/screens/tasbeeh_screen.dart."
   },
   "tasbeehScreenMessage7": "إضافة جديد",
@@ -2296,18 +2077,6 @@
   "@homeReminderTime1": {
     "description": "Existing reminder preview time."
   },
-  "homeReminderTime2": "PM 05:30",
-  "@homeReminderTime2": {
-    "description": "Existing reminder preview time."
-  },
-  "homeReminderTime3": "PM 09:00",
-  "@homeReminderTime3": {
-    "description": "Existing reminder preview time."
-  },
-  "homeReminderTime4": "PM 08:30",
-  "@homeReminderTime4": {
-    "description": "Existing reminder preview time."
-  },
   "startupFailureTitle": "تعذر تشغيل التطبيق",
   "@startupFailureTitle": {
     "description": "Title of the screen shown when required startup fails."
@@ -2361,15 +2130,6 @@
     "description": "Citation line under a guide block.",
     "placeholders": {
       "source": {
-        "type": "String"
-      }
-    }
-  },
-  "guideItemCount": "{count} موضوعات",
-  "@guideItemCount": {
-    "description": "Number of entries in a guide section.",
-    "placeholders": {
-      "count": {
         "type": "String"
       }
     }
@@ -2883,10 +2643,6 @@
   "permissionIntroEnableNotifications": "تفعيل الإشعارات",
   "@permissionIntroEnableNotifications": {
     "description": "Asks the system for notification permission."
-  },
-  "permissionIntroNotificationsGranted": "الإشعارات مفعّلة، وستصلك التنبيهات التي تختارها.",
-  "@permissionIntroNotificationsGranted": {
-    "description": "Notifications were allowed."
   },
   "permissionIntroNotificationsDenied": "لم تُفعَّل الإشعارات، ويمكنك تفعيلها لاحقًا من الإعدادات.",
   "@permissionIntroNotificationsDenied": {
@@ -4573,14 +4329,6 @@
   "@siraFactEnemy": {
     "description": "Fact label."
   },
-  "siraFactMuslims": "عدد المسلمين",
-  "@siraFactMuslims": {
-    "description": "Fact label."
-  },
-  "siraFactEnemyForces": "عدد الطرف المقابل",
-  "@siraFactEnemyForces": {
-    "description": "Fact label."
-  },
   "siraAltNames": "وتسمى أيضًا: {names}",
   "@siraAltNames": {
     "description": "Other names of a battle.",
@@ -4707,10 +4455,6 @@
   "siraAlphabetical": "ترتيب أبجدي",
   "@siraAlphabetical": {
     "description": "Chip that sorts companions alphabetically."
-  },
-  "siraProfileInfo": "البطاقة التعريفية",
-  "@siraProfileInfo": {
-    "description": "Companion page block title."
   },
   "siraFullName": "الاسم والنسب القريب",
   "@siraFullName": {
@@ -4887,10 +4631,6 @@
         "type": "String"
       }
     }
-  },
-  "siraOutcomeFigures": "حصيلة المعركة",
-  "@siraOutcomeFigures": {
-    "description": "Heading over the outcome numbers."
   },
   "siraDidYouKnow": "هل تعلم؟",
   "@siraDidYouKnow": {

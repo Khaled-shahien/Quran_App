@@ -241,7 +241,7 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
             children: [
               IconButton(
                 tooltip: l10n.monthTablePrevious,
-                icon: const Icon(Icons.chevron_right_rounded),
+                icon: const Icon(Icons.chevron_left_rounded),
                 onPressed: () => _shift(-1),
               ),
               Expanded(
@@ -253,7 +253,7 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
               ),
               IconButton(
                 tooltip: l10n.monthTableNext,
-                icon: const Icon(Icons.chevron_left_rounded),
+                icon: const Icon(Icons.chevron_right_rounded),
                 onPressed: () => _shift(1),
               ),
             ],

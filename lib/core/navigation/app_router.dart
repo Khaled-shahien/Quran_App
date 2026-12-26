@@ -26,7 +26,7 @@ import '../di/service_locator.dart';
 import '../result/result.dart';
 import '../router/fade_slide_route.dart';
 import '../widgets/pulse_loader.dart';
-import '../../features/duas/presentation/azkar_categories.dart';
+import 'package:sakina_app/features/duas/domain/azkar_category.dart';
 import '../../features/duas/presentation/screens/azkar_details_screen.dart';
 import '../../features/duas/presentation/screens/azkar_screen.dart';
 import '../../features/duas/presentation/screens/duas_screen.dart';

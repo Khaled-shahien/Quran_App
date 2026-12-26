@@ -89,7 +89,7 @@ class _PracticeLogView extends StatelessWidget {
                   children: [
                     IconButton(
                       tooltip: l10n.practiceLogPreviousDay,
-                      icon: const Icon(Icons.chevron_right_rounded),
+                      icon: const Icon(Icons.chevron_left_rounded),
                       onPressed: c.previousDay,
                     ),
                     Expanded(
@@ -103,7 +103,7 @@ class _PracticeLogView extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: l10n.practiceLogNextDay,
-                      icon: const Icon(Icons.chevron_left_rounded),
+                      icon: const Icon(Icons.chevron_right_rounded),
                       onPressed: c.isToday ? null : c.nextDay,
                     ),
                   ],

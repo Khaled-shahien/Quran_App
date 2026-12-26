@@ -30,9 +30,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchAyah => 'ابحث عن آية';
 
   @override
-  String get searchHint => 'يمكن البحث دون تشكيل';
-
-  @override
   String get searchEmpty => 'لا توجد نتائج. جرّب تعديل كلمات البحث';
 
   @override
@@ -230,9 +227,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get notificationServiceMessage18 => 'اضغط لفتح التطبيق ومتابعة وردك';
-
-  @override
   String get notificationServiceMessage19 => '⏰ تذكير أذكار الصباح';
 
   @override
@@ -259,12 +253,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get notificationServiceMessage26 =>
       'حان وقت قراءة سورة البقرة. قال صلى الله عليه وسلم: \"اقرأوا سورة البقرة، فإن أخذها بركة وتركها حسرة ولا تستطيعها البطلة\"';
-
-  @override
-  String get placeholderScreenMessage1 => 'هذه الميزة تحت التطوير';
-
-  @override
-  String get placeholderScreenMessage2 => 'ستتوفر قريباً إن شاء الله';
 
   @override
   String get azkarDetailsScreenMessage1 => 'الرجوع للشاشة السابقة';
@@ -403,16 +391,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get khatmaDurationScreenMessage10 => 'جزء (30)';
 
   @override
-  String khatmaDurationScreenMessage11(String value1, String value2) {
-    return 'وردك المقترح: $value1 $value2 يومياً';
-  }
-
-  @override
-  String khatmaDurationScreenMessage12(String value1) {
-    return 'المدة المتوقعة للإتمام: $value1 يوماً';
-  }
-
-  @override
   String get khatmaDurationScreenMessage13 => 'تم إنشاء الختمة بنجاح!';
 
   @override
@@ -420,11 +398,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmaDurationScreenMessage15 => 'مدة الختمة:';
-
-  @override
-  String khatmaDurationScreenMessage16(String value1) {
-    return '$value1 يوماً';
-  }
 
   @override
   String get khatmaDurationScreenMessage17 => 'الورد اليومي:';
@@ -484,11 +457,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String audioRemoteDatasourceMessage1(String value1) {
-    return 'تعذر تحميل قائمة القراء ($value1)';
-  }
-
-  @override
   String get videoRemoteDatasourceMessage1 =>
       'أضف مفتاح YouTube API لعرض الفيديوهات مباشرة';
 
@@ -508,9 +476,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mediaRepositoryImplMessage1 => 'تعذر تحميل المقالات';
-
-  @override
-  String get mediaRepositoryImplMessage2 => 'تعذر تحميل الصوتيات';
 
   @override
   String get mediaRepositoryImplMessage3 => 'تعذر تحميل الفيديوهات';
@@ -578,21 +543,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get audioScreenMessage1 => 'الصوتيات';
 
   @override
-  String get audioScreenMessage2 => 'كل القراء';
-
-  @override
-  String get audioScreenMessage3 => 'نتائج البحث';
-
-  @override
-  String get audioScreenMessage4 => 'لا توجد نتائج مطابقة';
-
-  @override
-  String get audioScreenMessage5 => 'ابحث باسم القارئ';
-
-  @override
-  String get audioScreenMessage6 => 'مسح البحث';
-
-  @override
   String get videoScreenMessage1 => 'الفيديوهات';
 
   @override
@@ -600,20 +550,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get articleCardMessage1 => 'تعذر فتح الرابط';
-
-  @override
-  String get audioPlayerSheetMessage1 => 'فتح التلاوة في مشغل الصوت';
-
-  @override
-  String get audioPlayerSheetMessage2 => 'تشغيل';
-
-  @override
-  String get audioPlayerSheetMessage3 => 'تعذر فتح ملف الصوت';
-
-  @override
-  String reciterCardMessage1(String value1) {
-    return '$value1 سورة';
-  }
 
   @override
   String get homeScreenMessage1 => 'فتح القائمة الجانبية';
@@ -631,12 +567,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String homeScreenMessage5(String value1) {
     return 'تبويب $value1';
   }
-
-  @override
-  String get homeScreenMessage6 => 'مفعل';
-
-  @override
-  String get homeScreenMessage7 => 'معطل';
 
   @override
   String get homeScreenMessage8 => 'لا توجد ختمة نشطة حالياً';
@@ -722,72 +652,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeScreenMessage32 => 'سورة البقرة';
 
   @override
-  String get homeScreenMessage33 => 'تفعيل الوضع الليلي';
-
-  @override
-  String get homeScreenMessage34 => 'تغيير مظهر التطبيق';
-
-  @override
   String get homeScreenMessage35 => 'بدء ختمة جديدة';
-
-  @override
-  String get homeScreenMessage36 => 'إعدادات مواقيت الصلاة';
 
   @override
   String get homeScreenMessage37 => 'اتجاه القبلة';
 
   @override
-  String get homeScreenMessage38 => 'منبهات الأذكار';
-
-  @override
-  String get homeScreenMessage39 => 'منبه أذكار الصباح';
-
-  @override
-  String get homeScreenMessage40 => 'وقت منبه أذكار الصباح';
-
-  @override
-  String get homeScreenMessage41 => 'منبه أذكار المساء';
-
-  @override
-  String get homeScreenMessage42 => 'وقت منبه أذكار المساء';
-
-  @override
-  String get homeScreenMessage43 => 'منبهات السنن';
-
-  @override
-  String get homeScreenMessage44 => 'منبه سورة الملك';
-
-  @override
-  String get homeScreenMessage45 => 'وقت منبه سورة الملك';
-
-  @override
-  String get homeScreenMessage46 => 'منبه سورة البقرة';
-
-  @override
-  String get homeScreenMessage47 => 'وقت منبه سورة البقرة';
-
-  @override
   String get homeScreenMessage48 => 'تطبيق سكينة';
-
-  @override
-  String get homeScreenMessage49 => 'اللغة';
-
-  @override
-  String get homeScreenMessage50 => 'إعدادات اللغة';
-
-  @override
-  String get homeScreenMessage51 =>
-      'اللغة الحالية للتطبيق هي العربية. سيتم دعم لغات إضافية لاحقاً بإذن الله.';
 
   @override
   String get homeScreenMessage52 => 'تواصل معنا';
 
   @override
   String get homeScreenMessage56 => 'انشر التطبيق';
-
-  @override
-  String get homeScreenMessage57 =>
-      'تطبيق سكينة - تطبيق إسلامي شامل. حمل الآن! \n(رابط التطبيق قريباً)';
 
   @override
   String get homeScreenMessage58 => 'قيم تطبيق سكينة';
@@ -816,11 +693,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingScreenMessage4 => 'السابق';
-
-  @override
-  String alarmMenuItemMessage1(String value1) {
-    return 'تعديل وقت $value1';
-  }
 
   @override
   String get alarmMenuItemMessage2 => 'م';
@@ -874,11 +746,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String currentWirdWidgetMessage6(String value1) {
-    return '$value1 / يوم';
-  }
-
-  @override
   String currentWirdWidgetMessage7(
     String value1,
     String value2,
@@ -910,11 +777,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currentWirdWidgetMessage14 => 'نعم، إلغاء';
 
   @override
-  String currentWirdWidgetMessage15(String value1, String value2) {
-    return 'المتبقي: $value1 $value2';
-  }
-
-  @override
   String currentWirdWidgetMessage16(String value1) {
     return 'الإنجاز: $value1%';
   }
@@ -943,9 +805,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dailyVerseSectionWidgetMessage1 => 'الآيات اليومية';
-
-  @override
-  String get homeDrawerMessage1 => 'إغلاق القائمة';
 
   @override
   String get notificationPermissionDialogMessage1 => 'تفعيل الإشعارات';
@@ -1206,14 +1065,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerTimesScreenMessage9 => 'تتوفر المواقيت عند تحديث يوم الغد';
 
   @override
-  String get prayerTimesPerformanceWidgetMessage1 =>
-      'جاري تحميل أوقات الصلاة...';
-
-  @override
-  String get prayerTimesPerformanceWidgetMessage2 =>
-      'حدث خطأ في تحميل أوقات الصلاة';
-
-  @override
   String get qiblaScreenMessage1 =>
       'افتح إعدادات الهاتف وفعّل الموقع وصلاحيته لتطبيق سكينة.';
 
@@ -1434,9 +1285,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasbeehScreenMessage5 => 'التسبيح الإلكتروني';
-
-  @override
-  String get tasbeehScreenMessage6 => 'تسبيحة';
 
   @override
   String get tasbeehScreenMessage7 => 'إضافة جديد';
@@ -1686,15 +1534,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeReminderTime1 => 'AM 07:00';
 
   @override
-  String get homeReminderTime2 => 'PM 05:30';
-
-  @override
-  String get homeReminderTime3 => 'PM 09:00';
-
-  @override
-  String get homeReminderTime4 => 'PM 08:30';
-
-  @override
   String get startupFailureTitle => 'تعذر تشغيل التطبيق';
 
   @override
@@ -1736,11 +1575,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String guideSource(String source) {
     return 'المصدر: $source';
-  }
-
-  @override
-  String guideItemCount(String count) {
-    return '$count موضوعات';
   }
 
   @override
@@ -2398,10 +2232,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get permissionIntroEnableNotifications => 'تفعيل الإشعارات';
-
-  @override
-  String get permissionIntroNotificationsGranted =>
-      'الإشعارات مفعّلة، وستصلك التنبيهات التي تختارها.';
 
   @override
   String get permissionIntroNotificationsDenied =>
@@ -3945,12 +3775,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get siraFactEnemy => 'الطرف المقابل';
 
   @override
-  String get siraFactMuslims => 'عدد المسلمين';
-
-  @override
-  String get siraFactEnemyForces => 'عدد الطرف المقابل';
-
-  @override
   String siraAltNames(String names) {
     return 'وتسمى أيضًا: $names';
   }
@@ -4033,9 +3857,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get siraAlphabetical => 'ترتيب أبجدي';
-
-  @override
-  String get siraProfileInfo => 'البطاقة التعريفية';
 
   @override
   String get siraFullName => 'الاسم والنسب القريب';
@@ -4163,9 +3984,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String siraStatQuote(String quote) {
     return 'في النص: «$quote»';
   }
-
-  @override
-  String get siraOutcomeFigures => 'حصيلة المعركة';
 
   @override
   String get siraDidYouKnow => 'هل تعلم؟';
