@@ -7,15 +7,15 @@ A Quran, prayer times and adhkar app in Arabic and English, built with Flutter. 
 
 ## Screenshots
 
-Captured from the running app on Android. Source files live in [`store/screenshots/phone/`](store/screenshots/phone/).
+Captured from the running app on Android.
 
 | Home | Quran reader | Prayer times | Recitation |
 |:---:|:---:|:---:|:---:|
-| <img src="store/screenshots/phone/01_home.png" width="200" alt="Home screen with next prayer, Hijri date and current daily portion"> | <img src="store/screenshots/phone/02_quran_reader.png" width="200" alt="Mushaf-style Quran reader"> | <img src="store/screenshots/phone/03_prayer_times.png" width="200" alt="Prayer times screen"> | <img src="store/screenshots/phone/07_recitation.png" width="200" alt="Quran recitation player"> |
+| <img src="docs/screenshots/home.png" width="200" alt="Home screen with next prayer, Hijri date and current daily portion"> | <img src="docs/screenshots/quran_reader.png" width="200" alt="Mushaf-style Quran reader"> | <img src="docs/screenshots/prayer_times.png" width="200" alt="Prayer times screen"> | <img src="docs/screenshots/recitation.png" width="200" alt="Quran recitation player"> |
 
 | Adhkar | Khatma progress | Dark theme |
 |:---:|:---:|:---:|
-| <img src="store/screenshots/phone/05_adhkar.png" width="200" alt="Adhkar list"> | <img src="store/screenshots/phone/06_khatma.png" width="200" alt="Current khatma progress and daily reading portion"> | <img src="store/screenshots/phone/08_dark_home.png" width="200" alt="Home screen in dark theme"> |
+| <img src="docs/screenshots/adhkar.png" width="200" alt="Adhkar list"> | <img src="docs/screenshots/khatma.png" width="200" alt="Current khatma progress and daily reading portion"> | <img src="docs/screenshots/dark_home.png" width="200" alt="Home screen in dark theme"> |
 
 More reader and notification captures are in [`docs/reader-screenshots/`](docs/reader-screenshots/) and [`docs/notification-screenshots/`](docs/notification-screenshots/).
 
