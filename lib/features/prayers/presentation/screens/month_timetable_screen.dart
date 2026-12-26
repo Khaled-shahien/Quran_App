@@ -79,6 +79,7 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
   bool _busy = false;
   final GlobalKey _table = GlobalKey();
   final ScrollController _scroll = ScrollController();
+  final ScrollController _sideways = ScrollController();
 
   final GlobalKey _rows = GlobalKey();
 
@@ -122,6 +123,7 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _sideways.dispose();
     super.dispose();
   }
 
@@ -338,9 +340,15 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
           ],
         );
         return Center(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(width: width, height: box.maxHeight, child: view),
+          child: Scrollbar(
+            controller: _sideways,
+            // Shown at rest too: nothing else says there is more to the side.
+            thumbVisibility: width > room,
+            child: SingleChildScrollView(
+              controller: _sideways,
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(width: width, height: box.maxHeight, child: view),
+            ),
           ),
         );
       },
@@ -439,7 +447,7 @@ double _textScale(BuildContext context) =>
 double _rowHeight(BuildContext context) =>
     math.max(40, 28 * _textScale(context));
 
-/// A month's rows across the width there is, so no time is ever off screen.
+/// A month's rows across the width they are given.
 class _MonthTable extends StatelessWidget {
   const _MonthTable({super.key, required this.rows});
 

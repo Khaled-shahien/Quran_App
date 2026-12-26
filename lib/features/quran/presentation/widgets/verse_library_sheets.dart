@@ -32,6 +32,19 @@ void _snack(ScaffoldMessengerState? messenger, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
+/// Whether what is stored is known. Without it a sheet would open empty over
+/// an existing note or label, and saving would replace that.
+Future<bool> _readable(
+  BuildContext context,
+  VerseLibraryController library,
+) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final String failed = l10nOf(context).savedVerseFailed;
+  await library.ensureLoaded();
+  if (!library.loaded) _snack(messenger, failed);
+  return library.loaded;
+}
+
 /// Saves the verse with a colour and an optional label, or removes it.
 Future<void> showSaveVerseSheet(
   BuildContext context, {
@@ -40,8 +53,7 @@ Future<void> showSaveVerseSheet(
   required int ayah,
   required String title,
 }) async {
-  await library.ensureLoaded();
-  if (!context.mounted) return;
+  if (!await _readable(context, library) || !context.mounted) return;
   final SavedVerse? existing = library.savedAt(surah, ayah);
   int color = existing?.color ?? 0;
   final l10n = l10nOf(context);
@@ -152,8 +164,7 @@ Future<void> showVerseNoteEditor(
   required int ayah,
   required String title,
 }) async {
-  await library.ensureLoaded();
-  if (!context.mounted) return;
+  if (!await _readable(context, library) || !context.mounted) return;
   final l10n = l10nOf(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
   final String? text = await showDialog<String>(

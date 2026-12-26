@@ -1388,13 +1388,7 @@ abstract class AppLocalizations {
   /// **'الأحاديث'**
   String get categoryGridWidgetMessage3;
 
-  /// Display text used in lib/features/onboarding/presentation/widgets/continue_reading_card.dart.
-  ///
-  /// In ar, this message translates to:
-  /// **'متابعة القراءة'**
-  String get continueReadingCardMessage1;
-
-  /// Display text used in lib/features/onboarding/presentation/widgets/continue_reading_card.dart.
+  /// Display text used in lib/features/quran/presentation/screens/quran_screen.dart.
   ///
   /// In ar, this message translates to:
   /// **'القرآن الكريم'**

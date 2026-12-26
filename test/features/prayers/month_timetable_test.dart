@@ -144,6 +144,9 @@ void main() {
   testWidgets('with large text the times grow and today is still in view', (
     tester,
   ) async {
+    Scrollbar bar() => tester.widget<Scrollbar>(
+      find.byWidgetPredicate((w) => w is Scrollbar && w.controller != null),
+    );
     double shown() {
       final box = tester.renderObject<RenderBox>(find.text('18:18').first);
       return MatrixUtils.transformRect(
@@ -154,9 +157,12 @@ void main() {
 
     await open(tester, size: const Size(360, 640));
     final double before = shown();
+    expect(bar().thumbVisibility, isFalse);
     await tester.pumpWidget(const SizedBox());
     await open(tester, size: const Size(360, 640), textScale: 2);
     expect(shown(), greaterThan(before * 1.6));
+    // Part of the table is to the side now, and a bar says so.
+    expect(bar().thumbVisibility, isTrue);
     final Rect today = tester.getRect(find.byKey(const Key('month-today')));
     expect(today.top, greaterThan(100));
     expect(today.bottom, lessThan(640));

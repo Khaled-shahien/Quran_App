@@ -173,6 +173,14 @@ void main() {
     expect(today.wirdsAhead, hasLength(29));
     expect(today.wirdsAhead.first, (fromUnit: 22, toUnit: 42));
     expect(today.wirdsAhead.last.toUnit, 604);
+    // And the card and the reminder already say the same.
+    expect((today.todayFromUnit, today.todayToUnit), (22, 42));
+    expect(today.daysToCome, 29);
+    // On the last day of the plan there is still a day to come.
+    expect(
+      _plan(completed: 600, startedDaysAgo: 29, wirds: [read(now)]).daysToCome,
+      1,
+    );
 
     final yesterday = _plan(
       completed: 21,

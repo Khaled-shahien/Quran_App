@@ -268,7 +268,8 @@ class KhatmaProvider extends ChangeNotifier {
   }
 
   /// Changes how the rest of the khatma is read; what was read stays.
-  /// [daysLeft] counts today. Give it for a plan by duration, or
+  /// [daysLeft] counts from today, or from tomorrow once the wird of the day
+  /// is read. Give it for a plan by duration, or
   /// [dailyTargetUnits] for a plan by daily amount.
   Future<void> updatePlan({
     int? daysLeft,
@@ -284,7 +285,8 @@ class KhatmaProvider extends ChangeNotifier {
       final int days = daysLeft.clamp(1, 3650);
       updated = current.copyWith(
         goalType: KhatmaGoalType.byDuration,
-        plannedDurationDays: current.daysSinceStart + days,
+        plannedDurationDays:
+            current.daysSinceStart + days + (current.isTodayRead ? 1 : 0),
         dailyTargetUnits: math.max(1, current.remainingUnits / days),
         reminderHour: reminder.hour,
         reminderMinute: reminder.minute,

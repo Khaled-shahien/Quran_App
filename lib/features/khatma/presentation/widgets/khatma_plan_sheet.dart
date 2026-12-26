@@ -50,7 +50,7 @@ class _KhatmaPlanSheetState extends State<_KhatmaPlanSheet> {
   late int _days = KhatmaModel.daysToFinish(
     units: _units,
     goalType: widget.khatma.goalType,
-    durationDays: widget.khatma.daysLeft,
+    durationDays: widget.khatma.daysToCome,
     dailyTarget: widget.khatma.dailyTargetUnits,
   );
   late double _amount = widget.khatma.recommendedDailyTarget
@@ -139,6 +139,7 @@ class _KhatmaPlanSheetState extends State<_KhatmaPlanSheet> {
               goalType: _goalType,
               durationDays: _days,
               dailyTarget: _amount,
+              todayRead: widget.khatma.isTodayRead,
             ),
             const SizedBox(height: AppSpacing.lg),
             FilledButton(onPressed: _save, child: Text(l10n.khatmaSavePlan)),

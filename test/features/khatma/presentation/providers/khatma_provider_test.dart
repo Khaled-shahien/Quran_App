@@ -302,6 +302,23 @@ void main() {
       expect(provider.activeKhatma!.wirdsLeft, 5);
     });
 
+    test('a pace chosen after the wird of the day starts tomorrow', () async {
+      await open(_baseKhatma(completedUnits: 10));
+      const morning = TimeOfDay(hour: 8, minute: 0);
+      await provider.markCurrentWirdAsFinished();
+      final read = provider.activeKhatma!;
+      expect(read.isTodayRead, isTrue);
+      await provider.updatePlan(daysLeft: 5, reminder: morning);
+      final plan = provider.activeKhatma!;
+      expect(plan.wirdsLeft, 5);
+      expect(plan.daysToCome, 5);
+      expect(
+        plan.todayUnits,
+        (read.remainingUnits / 5).ceil(),
+        reason: 'what the plan sheet promised a day',
+      );
+    });
+
     test('an unreadable list of finished khatmas is kept aside', () async {
       SharedPreferences.setMockInitialValues({'completed_khatmas': '[{"id'});
       prefs = await SharedPreferences.getInstance();

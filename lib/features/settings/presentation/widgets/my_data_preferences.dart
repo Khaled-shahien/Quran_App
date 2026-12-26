@@ -95,13 +95,18 @@ class MyDataPreferences extends StatelessWidget {
       showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (_) => AlertDialog(
-          content: Row(
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(width: 16),
-              Expanded(child: Text(working)),
-            ],
+        // Only the end of the work closes it: a page closed in its place
+        // would leave the app with nothing to show.
+        builder: (_) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(width: 16),
+                Expanded(child: Text(working)),
+              ],
+            ),
           ),
         ),
       ),
@@ -171,6 +176,10 @@ class MyDataPreferences extends StatelessWidget {
         return;
       } on FormatException {
         if (context.mounted) _snack(context, l10n.myDataInvalidFile);
+        return;
+      } catch (_) {
+        // Not enough memory for the key, or damage found by the cipher.
+        if (context.mounted) _snack(context, l10n.myDataFailed);
         return;
       }
       if (!context.mounted) return;

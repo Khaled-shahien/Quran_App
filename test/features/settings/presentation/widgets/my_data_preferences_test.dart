@@ -52,18 +52,21 @@ void main() {
   });
   tearDown(() => database.close());
 
-  Future<void> pump(WidgetTester tester) => tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: MyDataPreferences(
-          files: files,
-          backup: backup,
-          restart: () async => restarts++,
-          cipherCost: (memoryKiB: 64, iterations: 1, parallelism: 1),
+  const Argon2Cost quick = (memoryKiB: 64, iterations: 1, parallelism: 1);
+
+  Future<void> pump(WidgetTester tester, {Argon2Cost cost = quick}) =>
+      tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MyDataPreferences(
+              files: files,
+              backup: backup,
+              restart: () async => restarts++,
+              cipherCost: cost,
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   testWidgets('export saves a backup file', (tester) async {
     await pump(tester);
@@ -244,6 +247,80 @@ void main() {
     await tester.pumpAndSettle();
     expect(files.savedBytes, isNotNull);
     expect(find.text(AppLocalizationsAr().myDataExported), findsOneWidget);
+  });
+
+  testWidgets('going back while the copy is prepared does not leave the page', (
+    tester,
+  ) async {
+    // Slow enough to go back before it ends.
+    await pump(tester, cost: BackupCipher.defaultCost);
+    await tester.tap(find.text('حفظ نسخة من بياناتي'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('passphrase')),
+      'correct horse',
+    );
+    await tester.enterText(
+      find.byKey(const Key('passphrase-repeat')),
+      'correct horse',
+    );
+    await tester.tap(find.byKey(const Key('passphrase-ok')));
+    final Finder busy = find.byType(CircularProgressIndicator);
+    await waitFor(tester, () => busy.evaluate().isNotEmpty);
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(seconds: 1));
+    expect(busy, findsOneWidget);
+    await waitFor(tester, () => files.savedBytes != null);
+    await tester.pumpAndSettle();
+    expect(busy, findsNothing);
+    expect(find.byType(MyDataPreferences), findsOneWidget);
+    expect(find.text(AppLocalizationsAr().myDataExported), findsOneWidget);
+  });
+
+  testWidgets('a damaged encrypted file says so', (tester) async {
+    final String whole = (await tester.runAsync(
+      () => BackupCipher.encrypt(
+        '{}',
+        'correct horse',
+        cost: (memoryKiB: 64, iterations: 1, parallelism: 1),
+      ),
+    ))!;
+    final l10n = AppLocalizationsAr();
+    final Finder said = find.byWidgetPredicate(
+      (w) =>
+          w is Text &&
+          {
+            l10n.myDataFailed,
+            l10n.myDataInvalidFile,
+            l10n.myDataWrongPassphrase,
+          }.contains(w.data),
+    );
+    // Cut short: not a wrong passphrase, and not a missing field either.
+    final String short = base64Encode([1, 2, 3]);
+    for (final String part in ['mac', 'nonce', 'salt']) {
+      final damaged = jsonDecode(whole) as Map<String, dynamic>;
+      switch (part) {
+        case 'mac':
+          damaged['mac'] = short;
+        case 'nonce':
+          (damaged['cipher'] as Map)['nonce'] = short;
+        case 'salt':
+          (damaged['kdf'] as Map)['salt'] = short;
+      }
+      files.picked = jsonEncode(damaged);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester);
+      await tester.tap(find.text('استعادة بياناتي من ملف'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('passphrase')),
+        'correct horse',
+      );
+      await tester.tap(find.byKey(const Key('passphrase-ok')));
+      await waitFor(tester, () => said.evaluate().isNotEmpty);
+      expect(said, findsOneWidget, reason: part);
+      expect(restarts, 0);
+    }
   });
 
   testWidgets('a foreign file is refused without changes', (tester) async {

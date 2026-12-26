@@ -29,6 +29,7 @@ Future<void> showPrayerLocationDialog(
   // What follows the dialog cannot rely on the caller: the keyboard may push
   // its settings row off the screen.
   final BuildContext host = Navigator.of(context).context;
+  final ModalRoute<Object?>? page = ModalRoute.of(context);
   final name = TextEditingController(
     text: provider.selectedCoordinates == null ? '' : provider.locationLabel,
   );
@@ -216,7 +217,11 @@ Future<void> showPrayerLocationDialog(
   name.dispose();
   latitude.dispose();
   longitude.dispose();
-  if (promptForReminders && provider.hasData && host.mounted) {
+  // A slow lookup may end after the user moved on: do not ask over that page.
+  if (promptForReminders &&
+      provider.hasData &&
+      host.mounted &&
+      (page?.isCurrent ?? true)) {
     await promptForNotificationPermissionOnce(host);
   }
 }

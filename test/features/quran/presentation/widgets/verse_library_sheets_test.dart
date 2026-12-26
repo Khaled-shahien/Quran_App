@@ -68,6 +68,54 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('a note that cannot be read is not opened as an empty one', (
+    tester,
+  ) async {
+    final broken = VerseLibraryController(
+      VerseLibraryRepository(() async => throw StateError('locked')),
+    );
+    addTearDown(broken.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                TextButton(
+                  onPressed: () => showVerseNoteEditor(
+                    context,
+                    library: broken,
+                    surah: 18,
+                    ayah: 10,
+                    title: 'title',
+                  ),
+                  child: const Text('note'),
+                ),
+                TextButton(
+                  onPressed: () => showSaveVerseSheet(
+                    context,
+                    library: broken,
+                    surah: 18,
+                    ayah: 10,
+                    title: 'title',
+                  ),
+                  child: const Text('save'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    for (final opener in ['note', 'save']) {
+      await tester.tap(find.text(opener));
+      await tester.pumpAndSettle();
+      // An empty field here would replace what is stored when saved.
+      expect(find.byType(TextField), findsNothing, reason: opener);
+      expect(find.text(l10n.savedVerseFailed), findsOneWidget, reason: opener);
+    }
+  });
+
   testWidgets('a note is kept although its row went away', (tester) async {
     await openFromLostRow(
       tester,

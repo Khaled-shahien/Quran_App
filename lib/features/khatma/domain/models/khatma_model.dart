@@ -337,7 +337,7 @@ class KhatmaModel {
       return dailyTargetUnits;
     }
 
-    return remainingUnits / daysLeft;
+    return remainingUnits / daysToCome;
   }
 
   /// Whole calendar days since the khatma started, counted in UTC: a day the
@@ -353,6 +353,11 @@ class KhatmaModel {
 
   /// Days left of a plan by duration, today included.
   int get daysLeft => math.max(1, plannedDurationDays - daysSinceStart);
+
+  /// Days left for the wirds still to come: from today, or from tomorrow once
+  /// [isTodayRead]. What the card, the reminder and the plan sheet ask for is
+  /// counted from it, so they agree with [wirdsAhead].
+  int get daysToCome => math.max(1, daysLeft - (isTodayRead ? 1 : 0));
 
   /// Days a plan takes when the day's wird is always read in whole units.
   static int daysToFinish({
@@ -371,7 +376,7 @@ class KhatmaModel {
       : daysToFinish(
           units: remainingUnits.ceil(),
           goalType: goalType,
-          durationDays: math.max(1, daysLeft - (isTodayRead ? 1 : 0)),
+          durationDays: daysToCome,
           dailyTarget: dailyTargetUnits,
         );
 

@@ -959,13 +959,9 @@
   "@categoryGridWidgetMessage3": {
     "description": "Display text used in lib/features/onboarding/presentation/widgets/category_grid_widget.dart."
   },
-  "continueReadingCardMessage1": "متابعة القراءة",
-  "@continueReadingCardMessage1": {
-    "description": "Display text used in lib/features/onboarding/presentation/widgets/continue_reading_card.dart."
-  },
   "continueReadingCardMessage2": "القرآن الكريم",
   "@continueReadingCardMessage2": {
-    "description": "Display text used in lib/features/onboarding/presentation/widgets/continue_reading_card.dart."
+    "description": "Display text used in lib/features/quran/presentation/screens/quran_screen.dart."
   },
   "currentWirdWidgetMessage1": "تم إتمام ورد اليوم، انتقل إلى الورد التالي",
   "@currentWirdWidgetMessage1": {

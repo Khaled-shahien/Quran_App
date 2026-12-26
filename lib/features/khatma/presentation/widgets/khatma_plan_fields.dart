@@ -296,6 +296,7 @@ class KhatmaPlanSummary extends StatelessWidget {
     required this.goalType,
     required this.durationDays,
     required this.dailyTarget,
+    this.todayRead = false,
   });
 
   final KhatmaTrackingUnit unit;
@@ -309,6 +310,9 @@ class KhatmaPlanSummary extends StatelessWidget {
 
   /// Units a day; used by a plan by daily amount.
   final double dailyTarget;
+
+  /// The wird of the day is read, so the days start tomorrow.
+  final bool todayRead;
 
   @override
   Widget build(BuildContext context) {
@@ -325,7 +329,11 @@ class KhatmaPlanSummary extends StatelessWidget {
     );
     final DateTime now = DateTime.now();
     // Counted from the calendar, so a clock change cannot move the date.
-    final DateTime last = DateTime(now.year, now.month, now.day + days - 1);
+    final DateTime last = DateTime(
+      now.year,
+      now.month,
+      now.day + days - (todayRead ? 0 : 1),
+    );
     return Container(
       padding: const EdgeInsets.all(AppSpacing.ms),
       decoration: BoxDecoration(

@@ -713,9 +713,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoryGridWidgetMessage3 => 'الأحاديث';
 
   @override
-  String get continueReadingCardMessage1 => 'متابعة القراءة';
-
-  @override
   String get continueReadingCardMessage2 => 'القرآن الكريم';
 
   @override
