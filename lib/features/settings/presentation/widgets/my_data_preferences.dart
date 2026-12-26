@@ -75,6 +75,11 @@ class MyDataPreferences extends StatelessWidget {
         ],
       );
 
+  /// Where the steps below continue. The section itself goes away while its
+  /// passphrase is typed: the keyboard pushes it out of the settings list.
+  static BuildContext _host(BuildContext section) =>
+      Navigator.of(section, rootNavigator: true).context;
+
   /// Replaces any message still showing, so the latest outcome is seen.
   void _snack(BuildContext context, String text) =>
       ScaffoldMessenger.maybeOf(context)
@@ -84,7 +89,6 @@ class MyDataPreferences extends StatelessWidget {
   /// Runs [work] in another isolate behind a "one moment" dialog, so key
   /// derivation never freezes the screen.
   Future<T> _busy<T>(BuildContext context, Future<T> work) async {
-    // Where showDialog puts it: this screen has a navigator of its own.
     final navigator = Navigator.of(context, rootNavigator: true);
     final String working = l10nOf(context).myDataWorking;
     unawaited(
@@ -109,7 +113,8 @@ class MyDataPreferences extends StatelessWidget {
     }
   }
 
-  Future<void> _export(BuildContext context) async {
+  Future<void> _export(BuildContext section) async {
+    final BuildContext context = _host(section);
     final l10n = l10nOf(context);
     final String? passphrase = await showDialog<String>(
       context: context,
@@ -141,7 +146,8 @@ class MyDataPreferences extends StatelessWidget {
     }
   }
 
-  Future<void> _import(BuildContext context) async {
+  Future<void> _import(BuildContext section) async {
+    final BuildContext context = _host(section);
     final l10n = l10nOf(context);
     String? raw;
     try {
@@ -215,7 +221,8 @@ class MyDataPreferences extends StatelessWidget {
     await restart();
   }
 
-  Future<void> _reset(BuildContext context) async {
+  Future<void> _reset(BuildContext section) async {
+    final BuildContext context = _host(section);
     final l10n = l10nOf(context);
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -294,6 +301,7 @@ class _PassphraseDialog extends StatefulWidget {
 class _PassphraseDialogState extends State<_PassphraseDialog> {
   final _first = TextEditingController();
   final _second = TextEditingController();
+  final _repeat = GlobalKey();
   String? _error;
 
   @override
@@ -303,17 +311,28 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
     super.dispose();
   }
 
+  /// Says what is wrong, above the keyboard.
+  void _refuse(String reason) {
+    setState(() => _error = reason);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? field = _repeat.currentContext;
+      if (field == null || !field.mounted) return;
+      Scrollable.ensureVisible(
+        field,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
   void _submit() {
     final l10n = l10nOf(context);
     final String value = _first.text;
     if (widget.forExport) {
       if (value.length < BackupCipher.minPassphraseLength) {
-        setState(() => _error = l10n.myDataPassphraseTooShort);
-        return;
+        return _refuse(l10n.myDataPassphraseTooShort);
       }
       if (value != _second.text) {
-        setState(() => _error = l10n.myDataPassphraseMismatch);
-        return;
+        return _refuse(l10n.myDataPassphraseMismatch);
       }
     } else if (value.isEmpty) {
       return;
@@ -328,23 +347,26 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
       title: Text(
         widget.forExport ? l10n.myDataPassphraseTitle : l10n.myDataUnlockTitle,
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (widget.forExport) Text(l10n.myDataPassphraseHelp),
-            TextField(
-              key: const Key('passphrase'),
-              controller: _first,
-              obscureText: true,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: InputDecoration(labelText: l10n.myDataPassphrase),
-              onSubmitted: widget.forExport ? null : (_) => _submit(),
-            ),
-            if (widget.forExport)
-              TextField(
+      // With the title, so that the fields keep room above the keyboard.
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.forExport) Text(l10n.myDataPassphraseHelp),
+          TextField(
+            key: const Key('passphrase'),
+            controller: _first,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(labelText: l10n.myDataPassphrase),
+            onSubmitted: widget.forExport ? null : (_) => _submit(),
+          ),
+          if (widget.forExport)
+            KeyedSubtree(
+              key: _repeat,
+              child: TextField(
                 key: const Key('passphrase-repeat'),
                 controller: _second,
                 obscureText: true,
@@ -356,8 +378,8 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
                 ),
                 onSubmitted: (_) => _submit(),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
       actions: [
         TextButton(

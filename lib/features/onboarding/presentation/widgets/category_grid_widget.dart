@@ -45,23 +45,30 @@ class CategoryGridWidget extends StatelessWidget {
 
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-      sliver: SliverGrid.builder(
-        // Three columns normally; two taller ones when large text needs room.
-        gridDelegate: textScale <= 1.15
-            ? const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                mainAxisSpacing: AppSpacing.ms,
-                crossAxisSpacing: AppSpacing.ms,
-                childAspectRatio: 0.86,
-              )
-            : SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: AppSpacing.ms,
-                crossAxisSpacing: AppSpacing.ms,
-                mainAxisExtent: 84 + 48 * textScale,
-              ),
-        itemCount: tiles.length,
-        itemBuilder: (context, index) => _CategoryTile(tile: tiles[index]),
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          // The ten tiles make two full rows on a tablet.
+          final bool wide = constraints.crossAxisExtent >= 560;
+          return SliverGrid.builder(
+            // Three columns on a phone; two taller ones when large text needs
+            // room.
+            gridDelegate: textScale <= 1.15
+                ? SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: wide ? 5 : 3,
+                    mainAxisSpacing: AppSpacing.ms,
+                    crossAxisSpacing: AppSpacing.ms,
+                    childAspectRatio: 0.86,
+                  )
+                : SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: wide ? 4 : 2,
+                    mainAxisSpacing: AppSpacing.ms,
+                    crossAxisSpacing: AppSpacing.ms,
+                    mainAxisExtent: 84 + 48 * textScale,
+                  ),
+            itemCount: tiles.length,
+            itemBuilder: (context, index) => _CategoryTile(tile: tiles[index]),
+          );
+        },
       ),
     );
   }
@@ -122,14 +129,18 @@ class _CategoryTile extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Flexible(
-              child: Text(
-                tile.title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: scheme.onSecondary,
-                  fontWeight: FontWeight.w700,
+              // Capped, so that a long word such as "Companions" stays whole.
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.7,
+                child: Text(
+                  tile.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onSecondary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sakina_app/core/widgets/text_scope.dart';
 import 'package:sakina_app/core/feedback/feedback_service.dart';
 import 'package:sakina_app/core/theme/app_spacing.dart';
 import 'package:sakina_app/l10n/app_localizations.dart';
@@ -25,8 +26,8 @@ String savedVerseColorName(AppLocalizations l10n, int index) => switch (index) {
   _ => l10n.savedColorViolet,
 };
 
-void _snack(BuildContext context, String message) {
-  ScaffoldMessenger.maybeOf(context)
+void _snack(ScaffoldMessengerState? messenger, String message) {
+  messenger
     ?..clearSnackBars()
     ..showSnackBar(SnackBar(content: Text(message)));
 }
@@ -42,99 +43,102 @@ Future<void> showSaveVerseSheet(
   await library.ensureLoaded();
   if (!context.mounted) return;
   final SavedVerse? existing = library.savedAt(surah, ayah);
-  final TextEditingController label = TextEditingController(
-    text: existing?.label ?? '',
-  );
   int color = existing?.color ?? 0;
   final l10n = l10nOf(context);
-  final String? outcome = await showModalBottomSheet<String>(
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  // The label to save, or null to remove the verse.
+  final ({String? label})? outcome = await showModalBottomSheet(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (sheetContext) => StatefulBuilder(
-      builder: (sheetContext, setState) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          0,
-          AppSpacing.lg,
-          AppSpacing.lg + MediaQuery.viewInsetsOf(sheetContext).bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title, style: Theme.of(sheetContext).textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                for (int i = 0; i < savedVerseColors.length; i++)
-                  Semantics(
-                    button: true,
-                    selected: i == color,
-                    label: savedVerseColorName(l10n, i),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => setState(() => color = i),
-                      child: SizedBox.square(
-                        dimension: 48,
-                        child: Center(
-                          child: CircleAvatar(
-                            radius: 16,
-                            backgroundColor: savedVerseColors[i],
-                            child: i == color
-                                ? const Icon(
-                                    Icons.check_rounded,
-                                    color: Colors.white,
-                                    size: 18,
-                                  )
-                                : null,
+    builder: (_) => TextScope(
+      initial: existing?.label ?? '',
+      builder: (_, label) => StatefulBuilder(
+        builder: (sheetContext, setState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.lg + MediaQuery.viewInsetsOf(sheetContext).bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: Theme.of(sheetContext).textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.md),
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  for (int i = 0; i < savedVerseColors.length; i++)
+                    Semantics(
+                      button: true,
+                      selected: i == color,
+                      label: savedVerseColorName(l10n, i),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => setState(() => color = i),
+                        child: SizedBox.square(
+                          dimension: 48,
+                          child: Center(
+                            child: CircleAvatar(
+                              radius: 16,
+                              backgroundColor: savedVerseColors[i],
+                              child: i == color
+                                  ? const Icon(
+                                      Icons.check_rounded,
+                                      color: Colors.white,
+                                      size: 18,
+                                    )
+                                  : null,
+                            ),
                           ),
                         ),
                       ),
                     ),
+                ],
+              ),
+              TextField(
+                controller: label,
+                maxLength: 40,
+                decoration: InputDecoration(labelText: l10n.savedVerseLabel),
+              ),
+              Row(
+                children: [
+                  if (existing != null)
+                    TextButton.icon(
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      label: Text(l10n.savedVerseRemove),
+                      onPressed: () =>
+                          Navigator.pop(sheetContext, (label: null)),
+                    ),
+                  const Spacer(),
+                  FilledButton(
+                    onPressed: () =>
+                        Navigator.pop(sheetContext, (label: label.text)),
+                    child: Text(l10n.savedVerseSave),
                   ),
-              ],
-            ),
-            TextField(
-              controller: label,
-              maxLength: 40,
-              decoration: InputDecoration(labelText: l10n.savedVerseLabel),
-            ),
-            Row(
-              children: [
-                if (existing != null)
-                  TextButton.icon(
-                    icon: const Icon(Icons.delete_outline_rounded),
-                    label: Text(l10n.savedVerseRemove),
-                    onPressed: () => Navigator.pop(sheetContext, 'remove'),
-                  ),
-                const Spacer(),
-                FilledButton(
-                  onPressed: () => Navigator.pop(sheetContext, 'save'),
-                  child: Text(l10n.savedVerseSave),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     ),
   );
-  final String text = label.text;
-  label.dispose();
-  if (outcome == null || !context.mounted) return;
-  final bool ok = outcome == 'remove'
+  // What was typed is saved even if the page behind the sheet is gone.
+  if (outcome == null) return;
+  final String? label = outcome.label;
+  final bool ok = label == null
       ? await library.removeVerse(surah, ayah)
-      : await library.saveVerse(surah, ayah, color: color, label: text);
-  if (!context.mounted) return;
-  playFeedback(context, FeedbackEvent.bookmark);
+      : await library.saveVerse(surah, ayah, color: color, label: label);
+  if (context.mounted) playFeedback(context, FeedbackEvent.bookmark);
   _snack(
-    context,
+    messenger,
     !ok
         ? l10n.savedVerseFailed
-        : outcome == 'remove'
+        : label == null
         ? l10n.savedVerseRemoved
         : l10n.savedVerseSaved,
   );
@@ -151,44 +155,43 @@ Future<void> showVerseNoteEditor(
   await library.ensureLoaded();
   if (!context.mounted) return;
   final l10n = l10nOf(context);
-  final TextEditingController body = TextEditingController(
-    text: library.noteAt(surah, ayah)?.body ?? '',
-  );
-  final bool? save = await showDialog<bool>(
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final String? text = await showDialog<String>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(title),
-      content: TextField(
-        controller: body,
-        autofocus: true,
-        minLines: 4,
-        maxLines: 10,
-        maxLength: VerseNote.maxLength,
-        decoration: InputDecoration(
-          hintText: l10n.verseNoteHint,
-          helperText: l10n.verseNotePrivacy,
-          helperMaxLines: 2,
+    builder: (_) => TextScope(
+      initial: library.noteAt(surah, ayah)?.body ?? '',
+      builder: (dialogContext, body) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: body,
+          autofocus: true,
+          minLines: 4,
+          maxLines: 10,
+          maxLength: VerseNote.maxLength,
+          decoration: InputDecoration(
+            hintText: l10n.verseNoteHint,
+            helperText: l10n.verseNotePrivacy,
+            helperMaxLines: 2,
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.appStringsMessage9),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, body.text),
+            child: Text(l10n.verseNoteSave),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text(l10n.appStringsMessage9),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          child: Text(l10n.verseNoteSave),
-        ),
-      ],
     ),
   );
-  final String text = body.text;
-  body.dispose();
-  if (save != true || !context.mounted) return;
+  // What was typed is saved even if the page behind the dialog is gone.
+  if (text == null) return;
   final bool ok = await library.saveNote(surah, ayah, text);
-  if (!context.mounted) return;
   _snack(
-    context,
+    messenger,
     !ok
         ? l10n.savedVerseFailed
         : text.trim().isEmpty

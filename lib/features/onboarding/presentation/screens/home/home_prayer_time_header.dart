@@ -3,6 +3,11 @@ part of '../home_screen.dart';
 class _PrayerTimeHeader extends StatelessWidget {
   const _PrayerTimeHeader();
 
+  static Widget _oneLine(String text, TextStyle? style) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(text, style: style),
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -85,24 +90,33 @@ class _PrayerTimeHeader extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            Text(
-                              title,
-                              style:
-                                  (next == null
-                                          ? theme.textTheme.titleLarge
-                                          : theme.textTheme.displaySmall)
-                                      ?.copyWith(
-                                        color: onPrimary,
-                                        fontWeight: FontWeight.w800,
-                                        // Tight, so a long prompt still
-                                        // fits the header at large text.
-                                        height: 1.2,
-                                      ),
-                            ),
-                            if (countdown != null)
+                            // The next prayer keeps to one line, however long
+                            // ("Fajr tomorrow"): the header has no room for a
+                            // second one. A sentence wraps.
+                            if (next != null)
+                              _oneLine(
+                                title,
+                                theme.textTheme.displaySmall?.copyWith(
+                                  color: onPrimary,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.2,
+                                ),
+                              )
+                            else
                               Text(
+                                title,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: onPrimary,
+                                  fontWeight: FontWeight.w800,
+                                  // Tight, so a long prompt still fits the
+                                  // header at large text.
+                                  height: 1.2,
+                                ),
+                              ),
+                            if (countdown != null)
+                              _oneLine(
                                 countdown,
-                                style: theme.textTheme.titleMedium?.copyWith(
+                                theme.textTheme.titleMedium?.copyWith(
                                   color: onPrimary,
                                   fontWeight: FontWeight.w700,
                                 ),

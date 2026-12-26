@@ -190,48 +190,37 @@ class CurrentWirdWidget extends StatelessWidget {
                       const SizedBox(height: AppSpacing.md),
 
                       // Action Buttons
-                      Row(
-                        children: [
-                          // Finished: the quieter of the two actions.
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () =>
-                                  _finishWird(context, khatmaProvider),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.sm,
-                                  vertical: AppSpacing.ms,
-                                ),
-                              ),
-                              icon: const Icon(Icons.check_rounded, size: 20),
-                              label: Text(
-                                l10nOf(context).currentWirdWidgetMessage9,
-                              ),
+                      _WirdActions(
+                        // Finished: the quieter of the two actions.
+                        finished: OutlinedButton.icon(
+                          onPressed: () => _finishWird(context, khatmaProvider),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.ms,
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.ms),
-
-                          // Read: the primary action.
-                          Expanded(
-                            child: FilledButton(
-                              onPressed: () async {
-                                await _openWirdAtStart(
-                                  context: context,
-                                  khatma: activeKhatma,
-                                );
-                              },
-                              style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.sm,
-                                  vertical: AppSpacing.ms,
-                                ),
-                              ),
-                              child: Text(
-                                l10nOf(context).currentWirdWidgetMessage10,
-                              ),
+                          icon: const Icon(Icons.check_rounded, size: 20),
+                          label: Text(
+                            l10nOf(context).currentWirdWidgetMessage9,
+                          ),
+                        ),
+                        // Read: the primary action.
+                        read: FilledButton(
+                          onPressed: () => _openWirdAtStart(
+                            context: context,
+                            khatma: activeKhatma,
+                          ),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.ms,
                             ),
                           ),
-                        ],
+                          child: Text(
+                            l10nOf(context).currentWirdWidgetMessage10,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -668,6 +657,33 @@ class _AnimatedWirdAyahPreviewState extends State<_AnimatedWirdAyahPreview> {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// The two buttons of the wird: side by side, or one above the other when
+/// large text would break their words.
+class _WirdActions extends StatelessWidget {
+  const _WirdActions({required this.finished, required this.read});
+
+  final Widget finished;
+  final Widget read;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [read, finished],
+      );
+    }
+    return Row(
+      spacing: AppSpacing.ms,
+      children: [
+        Expanded(child: finished),
+        Expanded(child: read),
       ],
     );
   }

@@ -126,6 +126,11 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    // One above the other, so that no word is broken over two lines.
+    final Rect read = tester.getRect(find.byType(FilledButton));
+    final Rect finished = tester.getRect(find.byType(OutlinedButton));
+    expect(finished.top, greaterThanOrEqualTo(read.bottom));
+    expect(finished.width, read.width);
     await tester.ensureVisible(find.byTooltip('Edit the plan'));
     await tester.tap(find.byTooltip('Edit the plan'));
     await tester.pumpAndSettle();

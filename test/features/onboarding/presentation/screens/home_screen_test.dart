@@ -12,6 +12,7 @@ import 'package:sakina_app/core/providers/settings_provider.dart';
 import 'package:sakina_app/core/result/result.dart';
 import 'package:sakina_app/core/services/alarm_reschedule_task_service.dart';
 import 'package:sakina_app/core/services/alarm_scheduler.dart';
+import 'package:sakina_app/core/widgets/pressable.dart';
 import 'package:sakina_app/core/theme/theme_provider.dart';
 import 'package:sakina_app/features/hadeath/domain/repositories/hadeath_repository.dart';
 import 'package:sakina_app/features/hadeath/presentation/providers/hadeath_provider.dart';
@@ -25,6 +26,7 @@ import 'package:sakina_app/features/khatma/data/repositories/khatma_repository.d
 import 'package:sakina_app/features/khatma/presentation/providers/khatma_provider.dart';
 import 'package:sakina_app/features/onboarding/presentation/providers/favorites_provider.dart';
 import 'package:sakina_app/features/onboarding/presentation/screens/home_screen.dart';
+import 'package:sakina_app/features/prayers/domain/entities/adhan_settings.dart';
 import 'package:sakina_app/features/prayers/domain/entities/prayer_times_entity.dart';
 import 'package:sakina_app/features/prayers/domain/repositories/prayer_times_repository.dart';
 
@@ -152,10 +154,28 @@ class FakeHadeathRepository implements HadeathRepository {
   Future<List<HadeathEntity>> _legacyGetAllAhadeth() async => <HadeathEntity>[];
 }
 
+/// Knows the next prayer without a location, a clock or a calculation.
+class _NextPrayerKnown extends PrayerTimesProvider {
+  _NextPrayerKnown({required super.repository});
+
+  @override
+  NextPrayer? get nextPrayer => NextPrayer(
+    prayer: DailyPrayer.fajr,
+    name: 'Fajr tomorrow',
+    at: DateTime(2026, 12, 27, 5, 19),
+    wallTime: DateTime(2026, 12, 27, 5, 19),
+    isTomorrow: true,
+    remaining: const Duration(hours: 10, minutes: 45),
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<Widget> buildHome({GoRouter? router}) async {
+  Future<Widget> buildHome({
+    GoRouter? router,
+    PrayerTimesProvider Function(PrayerTimesRepository)? prayers,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
@@ -180,7 +200,9 @@ void main() {
           ),
         ),
         ChangeNotifierProvider<PrayerTimesProvider>(
-          create: (_) => PrayerTimesProvider(repository: prayerRepository),
+          create: (_) =>
+              prayers?.call(prayerRepository) ??
+              PrayerTimesProvider(repository: prayerRepository),
         ),
 
         ChangeNotifierProvider<KhatmaProvider>(
@@ -359,5 +381,51 @@ void main() {
       );
     }
     expect(find.byKey(const Key('home-settings')), findsNothing);
+  });
+
+  testWidgets('with large text the header leaves room for the page', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      await buildHome(
+        prayers: (repository) => _NextPrayerKnown(repository: repository),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Fajr tomorrow'), findsOneWidget);
+    final double header = tester
+        .getRect(find.byType(FlexibleSpaceBar).first)
+        .bottom;
+    expect(header, lessThan(640 * 0.6));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('on a tablet the sections fill two rows', (tester) async {
+    tester.view
+      ..physicalSize = const Size(800, 1280)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(await buildHome());
+    await tester.pumpAndSettle();
+    final Finder grid = find.byType(SliverGrid);
+    await tester.scrollUntilVisible(
+      grid,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    final tiles = find.descendant(of: grid, matching: find.byType(Pressable));
+    expect(tiles, findsNWidgets(10));
+    final rows = {
+      for (final tile in tiles.evaluate())
+        (tile.renderObject! as RenderBox).localToGlobal(Offset.zero).dy.round(),
+    };
+    expect(rows, hasLength(2));
   });
 }

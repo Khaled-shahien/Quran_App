@@ -26,6 +26,9 @@ Future<void> showPrayerLocationDialog(
   final PrayerCityCatalog catalog = PrayerCityCatalog.bundled;
   await catalog.cities();
   if (!context.mounted) return;
+  // What follows the dialog cannot rely on the caller: the keyboard may push
+  // its settings row off the screen.
+  final BuildContext host = Navigator.of(context).context;
   final name = TextEditingController(
     text: provider.selectedCoordinates == null ? '' : provider.locationLabel,
   );
@@ -206,15 +209,15 @@ Future<void> showPrayerLocationDialog(
     );
   } else if (useDevice) {
     await provider.useDeviceLocation();
-    if (context.mounted) showDeviceLocationOutcome(context, provider);
+    if (host.mounted) showDeviceLocationOutcome(host, provider);
   }
   // Wait until the dialog's reverse transition releases its text fields.
   await Future<void>.delayed(const Duration(milliseconds: 300));
   name.dispose();
   latitude.dispose();
   longitude.dispose();
-  if (promptForReminders && provider.hasData && context.mounted) {
-    await promptForNotificationPermissionOnce(context);
+  if (promptForReminders && provider.hasData && host.mounted) {
+    await promptForNotificationPermissionOnce(host);
   }
 }
 

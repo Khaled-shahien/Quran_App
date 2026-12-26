@@ -152,11 +152,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final decor = SakinaDecor.of(context);
 
+    // Without a location the header holds a sentence, which wraps.
+    final bool hasNext = context.select<PrayerTimesProvider, bool>(
+      (prayers) => prayers.nextPrayer != null,
+    );
     return SliverAppBar(
-      // Grows with large text so the next-prayer details never clip.
+      // Grows with large text so what the header says never clips.
       expandedHeight:
           220 +
-          250 * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
+          (hasNext ? 150 : 250) *
+              (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
       pinned: true,
       stretch: true,
       backgroundColor: decor.heroColors.last,
