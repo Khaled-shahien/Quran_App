@@ -39,13 +39,30 @@ void main() {
     expect(downloads.progressOf(7, 2), isNull);
     expect(await result, isNull);
 
-    // Not started again over a file that is still being removed.
-    expect(await downloads.start(7, 2), isNull);
+    // Started again at once: it waits for the partial file to be removed.
+    unawaited(downloads.start(7, 2));
+    expect(downloads.progressOf(7, 2)?.received, 0);
+    await pumpEventQueue();
     expect(repository.started, 1);
     repository.cleanedUp.complete();
     await cancelled;
-    unawaited(downloads.start(7, 2));
+    await pumpEventQueue();
     expect(repository.started, 2);
+    expect(downloads.progressOf(7, 2), isNotNull);
+  });
+
+  test('one cancelled while it waits does not begin', () async {
+    final repository = _SlowRepository();
+    final downloads = RecitationDownloadsController(repository: repository);
+    unawaited(downloads.start(7, 2));
+    unawaited(downloads.cancel(7, 2));
+    final again = downloads.start(7, 2);
+    unawaited(downloads.cancel(7, 2));
+    expect(await again, isNull);
+    repository.cleanedUp.complete();
+    await pumpEventQueue();
+    expect(repository.started, 1);
+    expect(downloads.progressOf(7, 2), isNull);
   });
 
   test('a download that fails says so', () async {

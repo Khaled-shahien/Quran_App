@@ -16,6 +16,9 @@ class RecitationDownloadsController extends ChangeNotifier {
   final Map<(int, int), DownloadProgress> _active = {};
   final Map<(int, int), StreamSubscription<DownloadProgress>> _subs = {};
   final Map<(int, int), Completer<bool?>> _waiting = {};
+
+  /// Cancelled downloads whose partial file is still being removed.
+  final Map<(int, int), Future<void>> _leaving = {};
   List<DownloadedSurah> _downloads = const [];
   final Set<(int, int)> _pendingDelete = {};
   bool _loaded = false;
@@ -49,15 +52,30 @@ class RecitationDownloadsController extends ChangeNotifier {
       _repository.downloadSize(reciterId, surah);
 
   /// Starts a download; completes with true when the file is saved, false
-  /// when it could not be, and null when the user cancelled it.
+  /// when it could not be, and null when the user cancelled it. One that was
+  /// just cancelled begins once its partial file is gone.
   Future<bool?> start(int reciterId, int surah) {
     final key = (reciterId, surah);
-    if (_subs.containsKey(key)) return Future.value();
+    if (_waiting.containsKey(key)) return Future.value();
     final done = _waiting[key] = Completer<bool?>();
     _active[key] = const DownloadProgress(received: 0);
     _notify();
+    final leaving = _leaving[key];
+    if (leaving == null) {
+      _listen(key, done);
+    } else {
+      unawaited(
+        leaving.then((_) {
+          if (!_disposed && identical(_waiting[key], done)) _listen(key, done);
+        }),
+      );
+    }
+    return done.future;
+  }
+
+  void _listen((int, int) key, Completer<bool?> done) {
     _subs[key] = _repository
-        .download(reciterId, surah)
+        .download(key.$1, key.$2)
         .listen(
           (progress) {
             _active[key] = progress;
@@ -74,21 +92,23 @@ class RecitationDownloadsController extends ChangeNotifier {
           },
           cancelOnError: true,
         );
-    return done.future;
   }
 
   Future<void> cancel(int reciterId, int surah) async {
     final key = (reciterId, surah);
+    final done = _waiting[key];
+    if (done == null) return;
     final sub = _subs[key];
-    if (sub == null) return;
-    // Gone from the screen at once. The slot stays taken until the partial
-    // file is deleted, so that a new start cannot write to the same file.
-    _active.remove(key);
-    final done = _waiting.remove(key);
-    if (done != null && !done.isCompleted) done.complete(null);
-    _notify();
-    await sub.cancel();
+    // Gone from the screen at once.
     _finish(key);
+    if (!done.isCompleted) done.complete(null);
+    if (sub == null) return;
+    // Slow when the connection hangs. Until then a new start waits: it would
+    // write to the file that is being removed.
+    final Future<void> left = sub.cancel().catchError((Object _) {});
+    _leaving[key] = left;
+    await left;
+    if (identical(_leaving[key], left)) unawaited(_leaving.remove(key));
   }
 
   /// Hides the download now and deletes it unless [undo] is called before

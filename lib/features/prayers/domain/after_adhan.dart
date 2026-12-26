@@ -74,7 +74,8 @@ class AfterAdhanSettingsStore {
 
 /// The quiet windows of one day: after each prayer that alerts, starting
 /// [AfterAdhanSettings.quietDelay] after its time, or once the [iqama] alert
-/// has been heard. Windows already over at [now] are left out.
+/// has been heard. An alert that comes when the window is about to end, or
+/// after it, does not move it. Windows already over at [now] are left out.
 List<({DateTime start, DateTime end})> planQuietWindows({
   required Map<DailyPrayer, DateTime> times,
   required AdhanSettings alerts,
@@ -90,28 +91,35 @@ List<({DateTime start, DateTime end})> planQuietWindows({
       continue;
     }
     final delayed = at.add(AfterAdhanSettings.quietDelay);
-    final end = delayed.add(Duration(minutes: after.quietMinutes));
-    final heard = iqama.alertAt(prayer, at)?.add(const Duration(minutes: 1));
-    final start = heard != null && heard.isAfter(delayed) ? heard : delayed;
+    var start = delayed;
+    var end = delayed.add(Duration(minutes: after.quietMinutes));
+    final alert = iqama.alertAt(prayer, at);
+    if (alert != null) {
+      final heard = alert.add(const Duration(minutes: 1));
+      final before = alert.subtract(const Duration(minutes: 1));
+      if (heard.isBefore(end)) {
+        if (heard.isAfter(start)) start = heard;
+      } else if (before.isBefore(end)) {
+        end = before;
+      }
+    }
     if (!end.isAfter(start)) continue;
     if (end.isAfter(now)) windows.add((start: start, end: end));
   }
   return windows;
 }
 
-/// Whether a wake alarm replaces the Fajr notification on this day: the
-/// user turned it on, the phone lets it ring ([canRing]), Fajr is still
-/// ahead and sunrise follows it. Where it cannot ring, the ordinary Fajr
-/// alert stays, so there is never silence at Fajr.
+/// Whether a wake alarm is wanted for this day's Fajr: the user turned it
+/// on, Fajr is still ahead and sunrise follows it. Where the phone does not
+/// let it ring, an ordinary alert takes its place (`callForFajr` of
+/// `planPrayerAlerts`), so there is never silence at Fajr.
 bool wakesForFajr({
   required AfterAdhanSettings after,
   required DateTime? fajr,
   required DateTime? sunrise,
   required DateTime now,
-  bool canRing = true,
 }) =>
     after.fajrWake &&
-    canRing &&
     fajr != null &&
     sunrise != null &&
     fajr.isAfter(now) &&

@@ -80,6 +80,29 @@ void main() {
       );
     }
 
+    test('only turning the Fajr alarm off forgets a snoozed one', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      var forgotten = 0;
+      final c = AdhanSettingsController(
+        store: AdhanSettingsStore(prefs),
+        afterStore: AfterAdhanSettingsStore(prefs),
+        platform: AdhanPlatform(
+          reschedule: () async {},
+          canScheduleExact: () async => true,
+          requestExact: () async => true,
+          scheduleTest: (_) async {},
+          cancelSnooze: () async => forgotten++,
+        ),
+      );
+      addTearDown(c.dispose);
+      await c.setFajrWake(true);
+      await c.setSnoozeMinutes(10);
+      expect(forgotten, 0);
+      await c.setFajrWake(false);
+      expect(forgotten, 1);
+    });
+
     test('changing a prayer\'s alert saves and reschedules', () async {
       final c = await build();
       await c.setMode(DailyPrayer.fajr, PrayerAlertMode.notificationOnly);

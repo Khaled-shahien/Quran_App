@@ -450,6 +450,7 @@ class _AppRootState extends State<AppRoot> with WidgetsBindingObserver {
               openQuietAccess: SakinaAlarms.openDndAccessSettings,
               fullScreenAllowed: SakinaAlarms.canUseFullScreenIntent,
               openFullScreen: SakinaAlarms.openFullScreenIntentSettings,
+              cancelSnooze: SakinaAlarms.cancelSnooze,
               reschedule: _prayerTimesProvider.refresh,
               canScheduleExact:
                   NotificationService.instance.canScheduleExactAlarms,

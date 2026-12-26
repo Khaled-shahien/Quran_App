@@ -6,6 +6,12 @@ import 'package:sakina_app/core/services/anchored_reminders.dart';
 import 'package:sakina_app/features/prayers/presentation/providers/prayer_times_provider.dart';
 import 'package:sakina_app/l10n/localization.dart';
 
+/// Plans the reminders tied to a prayer again; they go with its alerts.
+Future<void> replanAnchoredReminders(BuildContext context) async {
+  final PrayerTimesProvider? prayerTimes = context.read<PrayerTimesProvider?>();
+  if (prayerTimes?.selectedCoordinates != null) await prayerTimes!.refresh();
+}
+
 /// Chooses whether the morning (or evening) adhkar reminder rings at its
 /// clock time or a number of minutes after Fajr (or Asr).
 class AnchoredReminderTile extends StatefulWidget {
@@ -58,13 +64,8 @@ class _AnchoredReminderTileState extends State<AnchoredReminderTile> {
               ? await AnchoredReminders.setMorning(settings.prefs, minutes)
               : await AnchoredReminders.setEvening(settings.prefs, minutes);
           if (!context.mounted) return;
-          final PrayerTimesProvider? prayerTimes = context
-              .read<PrayerTimesProvider?>();
           await settings.resyncAlarms();
-          // Anchored reminders are planned with the prayer alerts.
-          if (prayerTimes?.selectedCoordinates != null) {
-            await prayerTimes!.refresh();
-          }
+          if (context.mounted) await replanAnchoredReminders(context);
           if (mounted) setState(() {});
         },
       ),

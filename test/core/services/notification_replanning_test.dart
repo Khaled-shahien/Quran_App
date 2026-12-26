@@ -100,6 +100,19 @@ void main() {
       expect(android.fajrWakes, isEmpty);
       expect(android.pending.keys, contains(alertId(DailyPrayer.fajr)));
 
+      // Also where Fajr itself is silent: the alarm was asked for.
+      await plan(muted: true);
+      expect(android.fajrWakes, isEmpty);
+      expect(android.pending.keys, [alertId(DailyPrayer.fajr)]);
+      await service.prayers.scheduleAllPrayersForDate(
+        prayerTimes: times,
+        settings: const AdhanSettings(
+          modes: {DailyPrayer.fajr: PrayerAlertMode.silent},
+        ),
+        sunrise: tomorrowAt(6, 15),
+      );
+      expect(android.pending.keys, contains(alertId(DailyPrayer.fajr)));
+
       android
         ..exactAllowed = true
         ..enabled = false;

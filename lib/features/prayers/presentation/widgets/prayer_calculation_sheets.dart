@@ -201,6 +201,7 @@ class _ExplanationSheet extends StatelessWidget {
         : PrayerTimesRepositoryImpl.latitudeWithSunrise(
             coordinates.latitude,
             today,
+            longitude: coordinates.longitude,
           );
     final int ishaInterval = params.ishaInterval ?? 0;
     final bool ramadanRule =

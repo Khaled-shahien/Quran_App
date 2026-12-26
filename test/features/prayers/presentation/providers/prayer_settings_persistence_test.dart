@@ -6,6 +6,7 @@ import 'package:sakina_app/features/prayers/domain/entities/prayer_times_entity.
 import 'package:sakina_app/features/prayers/domain/prayer_calculation_policy.dart';
 import 'package:sakina_app/features/prayers/domain/prayer_city.dart';
 import 'package:sakina_app/features/prayers/domain/repositories/prayer_times_repository.dart';
+import 'package:sakina_app/features/prayers/domain/services/prayer_notification_scheduler.dart';
 import 'package:sakina_app/features/prayers/presentation/prayer_labels.dart';
 import 'package:sakina_app/features/prayers/presentation/providers/prayer_times_provider.dart';
 import 'package:sakina_app/l10n/localization.dart';
@@ -46,6 +47,19 @@ class _CapturingRepository implements PrayerTimesRepository {
       ),
     );
   }
+}
+
+class _DaysPlanned implements PrayerNotificationScheduler {
+  final List<int> days = [];
+
+  @override
+  Future<void> cancelPrayerNotifications() async {}
+
+  @override
+  Future<void> schedulePrayerNotifications({
+    required PrayerTimesEntity prayerTimes,
+    required DateTime date,
+  }) async => days.add(date.day);
 }
 
 void main() {
@@ -227,6 +241,27 @@ void nextPrayerTests() {
       expect(late.nextPrayer!.prayer, DailyPrayer.fajr);
       expect(late.nextPrayer!.isTomorrow, isFalse);
     });
+
+    // Planning starts from nothing when alerts are switched or the place
+    // changes: the Isha still to come was lost.
+    test('and is planned again as long as it is to come', () async {
+      final scheduler = _DaysPlanned();
+      final late = PrayerTimesProvider(
+        repository: _CapturingRepository(isha: '00:24'),
+        preferences: await SharedPreferences.getInstance(),
+        clock: clock,
+        notificationScheduler: scheduler,
+      );
+      addTearDown(late.dispose);
+      clock.value = DateTime.utc(2026, 11, 5, 22, 10); // 00:10 on the 6th
+      await late.fetchTodayForCurrentLocation();
+      expect(scheduler.days, [5, 6]);
+
+      scheduler.days.clear();
+      clock.value = DateTime.utc(2026, 11, 5, 22, 30); // 00:30, after Isha
+      await late.replanAlerts();
+      expect(scheduler.days, [6]);
+    });
   });
 
   group('the language of a place', () {
@@ -274,6 +309,22 @@ void nextPrayerTests() {
       expect(p.locationLabel, 'Cairo, Egypt');
       expect(p.locationCountryName, 'Egypt');
       expect(prefs.getString('prayer_location_label'), 'Cairo, Egypt');
+    });
+
+    test('so is one that version 1.0.0 saved in Arabic', () async {
+      for (final old in ['القاهرة, مصر', 'Near القاهرة']) {
+        await provider().selectLocation(
+          cairo.latitude,
+          cairo.longitude,
+          old,
+          5,
+        );
+        AppLanguage.set('en');
+        final p = provider();
+        await p.updateLocationCountry();
+        expect(p.locationLabel, 'Cairo, Egypt');
+        AppLanguage.set('ar');
+      }
     });
 
     test('a name the user typed is kept', () async {

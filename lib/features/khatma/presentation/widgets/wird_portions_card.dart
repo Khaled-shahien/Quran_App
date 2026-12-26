@@ -95,6 +95,17 @@ class _WirdPortionsCardState extends State<WirdPortionsCard> {
   }
 }
 
+/// Plans the after-prayer portions again when they are on: they name the
+/// pages of today's wird and go with the prayer alerts.
+Future<void> replanWirdPortions(
+  SharedPreferences? prefs,
+  PrayerTimesProvider? prayerTimes,
+) async {
+  if (prefs?.getBool(wirdAfterPrayersKey) != true) return;
+  if (prayerTimes?.selectedCoordinates == null) return;
+  await prayerTimes!.refresh();
+}
+
 /// "pages 5–8" or "page 5".
 String wirdPagesLabel(int from, int to) => from == to
     ? appL10n.wirdPortionPage('$from')

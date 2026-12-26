@@ -140,6 +140,17 @@ void main() {
       ('النبيين', 2, 61),
       ('الرحمن', 55, 1),
       ('الله لا إله إلا هو', 2, 255),
+      ('الأخرة', 2, 4),
+      ('القرأن', 2, 185),
+      ('السماء', 2, 19),
+      ('العلماء', 35, 28),
+      ('جزاء', 5, 33),
+      ('خاطئين', 12, 97),
+      ('مستهزئون', 2, 14),
+      ('مائة', 2, 259),
+      ('امرأة', 3, 35),
+      ('جاءوا', 3, 184),
+      ('سيئة', 2, 81),
     ]) {
       test('finds "$query" in $surah:$ayah', () {
         final hits = index.search(query);
@@ -166,6 +177,33 @@ void main() {
         }
       }
     });
+
+    // A hamza that may be left out of the search turned ماء into ما, and the
+    // few verses that have the word came after hundreds that do not.
+    for (final (query, surah, ayah) in [
+      ('ماء', 2, 22),
+      ('مؤمن', 2, 221),
+      ('لؤلؤ', 52, 24),
+      ('بئر', 22, 45),
+      ('ذئب', 12, 13),
+    ]) {
+      test('"$query" finds the word itself first', () {
+        final hits = index.search(query).take(30).toList();
+        final first = hits.first;
+        expect(
+          normalizeArabicSearch(
+            first.ayah.text.substring(first.start, first.end),
+          ).trim(),
+          normalizeArabicSearch(query),
+        );
+        expect(
+          hits.any(
+            (r) => r.surahNumber == surah && r.ayah.numberInSurah == ayah,
+          ),
+          isTrue,
+        );
+      });
+    }
 
     test('a written alif is still needed: كتاب is not كتب', () {
       final hits = index.search('كتاب');

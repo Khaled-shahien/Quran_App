@@ -364,6 +364,17 @@ class KhatmaModel {
       ? math.max(1, math.min(units, durationDays))
       : math.max(1, (units / dailyTarget.ceil()).ceil());
 
+  /// Wirds still to read with the plan as it is now, whatever was read under
+  /// an earlier one.
+  int get wirdsLeft => isCompleted
+      ? 0
+      : daysToFinish(
+          units: remainingUnits.ceil(),
+          goalType: goalType,
+          durationDays: daysLeft,
+          dailyTarget: dailyTargetUnits,
+        );
+
   /// When the last wird was read; null while the khatma is under way.
   DateTime? get finishedOn =>
       isCompleted ? lastCompletedWird?.completedAt : null;

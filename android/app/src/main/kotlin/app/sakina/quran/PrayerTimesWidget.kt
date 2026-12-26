@@ -56,10 +56,15 @@ class PrayerTimesWidget : AppWidgetProvider() {
             val now = System.currentTimeMillis()
             val views = build(context, data, now)
             for (id in ids) manager.updateAppWidget(id, views)
-            // Inexact and without waking the phone: nobody looks at a
-            // widget on a phone that sleeps.
+            // Without waking the phone: nobody looks at a widget on a phone
+            // that sleeps. Ten minutes is the shortest window Android keeps.
             data.next(now)?.let { (day, index) ->
-                alarms(context).set(AlarmManager.RTC, day.prayers[index].at + 1000, redrawIntent(context))
+                alarms(context).setWindow(
+                    AlarmManager.RTC,
+                    day.prayers[index].at + 1000,
+                    10 * 60_000L,
+                    redrawIntent(context),
+                )
             }
         }
 

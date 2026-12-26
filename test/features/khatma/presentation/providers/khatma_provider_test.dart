@@ -290,6 +290,27 @@ void main() {
       expect(plan.goalType, KhatmaGoalType.byDailyAmount);
       expect((plan.todayFromUnit, plan.todayToUnit), (11, 12));
     });
+
+    // The days of the old plan used to be taken from those of the new one.
+    test('and the wirds left follow the new pace', () async {
+      await open(_baseKhatma(completedUnits: 10));
+      expect(provider.activeKhatma!.wirdsLeft, 20);
+      const morning = TimeOfDay(hour: 8, minute: 0);
+      await provider.updatePlan(dailyTargetUnits: 3, reminder: morning);
+      expect(provider.activeKhatma!.wirdsLeft, 7);
+      await provider.updatePlan(daysLeft: 5, reminder: morning);
+      expect(provider.activeKhatma!.wirdsLeft, 5);
+    });
+
+    test('an unreadable list of finished khatmas is kept aside', () async {
+      SharedPreferences.setMockInitialValues({'completed_khatmas': '[{"id'});
+      prefs = await SharedPreferences.getInstance();
+      repository = KhatmaRepositoryImpl(prefs: prefs);
+      expect(repository.getCompletedKhatmas(), isA<Err<Object?>>());
+      await repository.saveCompletedKhatmas(const []);
+      expect(prefs.getString('completed_khatmas'), '[]');
+      expect(prefs.getString('completed_khatmas_unreadable'), '[{"id');
+    });
   });
 
   khatmaRepositoryResultTests();

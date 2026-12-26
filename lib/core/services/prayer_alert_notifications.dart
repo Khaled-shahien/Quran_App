@@ -170,15 +170,15 @@ class PrayerAlertNotifications {
     final AfterAdhanSettings after = AfterAdhanSettingsStore(prefs).read();
     final bool android =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
-    final bool wake =
+    final bool wakeWanted =
         android &&
         wakesForFajr(
           after: after,
           fajr: prayerTimes[DailyPrayer.fajr],
           sunrise: sunrise,
           now: now,
-          canRing: await _core.canRingAlarm(),
         );
+    final bool wake = wakeWanted && await _core.canRingAlarm();
 
     for (final alert in planPrayerAlerts(
       times: prayerTimes,
@@ -186,6 +186,7 @@ class PrayerAlertNotifications {
       settings: settings,
       now: now,
       skipFajrAlert: wake,
+      callForFajr: wakeWanted && !wake,
     )) {
       await schedulePrayerNotification(
         id: alert.id,

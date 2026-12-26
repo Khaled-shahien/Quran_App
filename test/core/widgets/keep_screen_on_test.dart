@@ -54,4 +54,26 @@ void main() {
     await tester.pumpWidget(page(enabled: false));
     expect(calls, [true, false]);
   });
+
+  // Going on to the next surah opens the new reader before the finished one
+  // is gone; its goodbye used to turn the hold off for both.
+  testWidgets('a reader that leaves does not let go for the one that came', (
+    tester,
+  ) async {
+    Widget readers(List<String> names) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(
+        children: [
+          for (final name in names)
+            KeyedSubtree(key: ValueKey(name), child: page(enabled: true)),
+        ],
+      ),
+    );
+    await tester.pumpWidget(readers(['finished']));
+    await tester.pumpWidget(readers(['finished', 'next']));
+    await tester.pumpWidget(readers(['next']));
+    expect(calls, [true]);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(calls, [true, false]);
+  });
 }

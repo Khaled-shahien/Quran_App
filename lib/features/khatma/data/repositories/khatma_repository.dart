@@ -16,6 +16,9 @@ class KhatmaRepositoryImpl implements KhatmaRepository {
   static const String _activeKhatmaKey = 'active_khatma_plan';
   static const String _savedWirdPositionKey = 'saved_wird_position';
   static const String _completedKhatmasKey = 'completed_khatmas';
+
+  /// A stored list that could not be read, kept before it is replaced.
+  static const String _unreadableKhatmasKey = 'completed_khatmas_unreadable';
   final SharedPreferences prefs;
 
   Result<T?> _read<T>(String key, T Function(Map<String, dynamic>) parse) {
@@ -75,10 +78,16 @@ class KhatmaRepositoryImpl implements KhatmaRepository {
 
   @override
   Future<Result<void>> saveCompletedKhatmas(List<CompletedKhatma> khatmas) =>
-      _write(
-        () => prefs.setString(
+      _write(() async {
+        if (getCompletedKhatmas() is Err) {
+          await prefs.setString(
+            _unreadableKhatmasKey,
+            '${prefs.get(_completedKhatmasKey)}',
+          );
+        }
+        return prefs.setString(
           _completedKhatmasKey,
           jsonEncode([for (final khatma in khatmas) khatma.toJson()]),
-        ),
-      );
+        );
+      });
 }

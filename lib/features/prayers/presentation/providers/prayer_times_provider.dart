@@ -626,14 +626,30 @@ class PrayerTimesProvider extends ChangeNotifier {
         : l10n.nearCityLabel(match.city.nameIn(l10n));
   }
 
+  /// The names version 1.0.0 gave a place: Arabic whatever the language.
+  static List<String> _formerLabels(CityMatch? match, AppLocalizations l10n) =>
+      match == null
+      ? const []
+      : [
+          l10n.prayerLocationDialogMessage2(
+            match.city.name,
+            match.city.country,
+          ),
+          l10n.nearCityLabel(match.city.name),
+        ];
+
   /// A name the app gave the place in another language is written again in
   /// the current one. A name the user typed is left alone.
   Future<void> _translatePlaceLabel(CityMatch? match) async {
     final String label = _placeLabel(match, appL10n);
     if (label == locationLabel ||
-        !AppLocalizations.supportedLocales.any(
-          (l) => _placeLabel(match, lookupAppLocalizations(l)) == locationLabel,
-        )) {
+        !AppLocalizations.supportedLocales
+            .map(lookupAppLocalizations)
+            .any(
+              (l) =>
+                  _placeLabel(match, l) == locationLabel ||
+                  _formerLabels(match, l).contains(locationLabel),
+            )) {
       return;
     }
     locationLabel = label;
@@ -871,6 +887,18 @@ class PrayerTimesProvider extends ChangeNotifier {
     notifyListeners();
 
     if (loadedPrayerTimes != null) {
+      // An Isha after midnight that is still to come belongs to yesterday.
+      final yesterday = _yesterdayPrayerTimes;
+      final before = DateTime(date.year, date.month, date.day - 1);
+      if (yesterday != null &&
+          (_scheduleOf(
+                yesterday,
+                before,
+              )[DailyPrayer.isha]?.isAfter(_clock.now()) ??
+              false)) {
+        await _schedulePrayerNotifications(yesterday, before);
+        if (_disposed || requestId != _requestId) return;
+      }
       await _schedulePrayerNotifications(loadedPrayerTimes, date);
     }
   }

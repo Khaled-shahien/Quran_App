@@ -250,6 +250,9 @@ class RecitationController extends ChangeNotifier {
   }
 
   Future<void> togglePlay() async {
+    // It plays as soon as it is there; a second tap must not start what was
+    // loaded before it.
+    if (_status == RecitationStatus.loading && _requested != null) return;
     // After an error the engine may still report "playing"; retry first.
     if (_status == RecitationStatus.error) {
       final place = _requested;
@@ -349,10 +352,9 @@ class RecitationController extends ChangeNotifier {
     _reciter = reciter;
     await _prefs.setInt(_reciterKey, reciter.id);
     _notify();
-    final chapter = _chapter;
-    if (chapter != null) {
-      await playSurah(chapter.surah, fromAyah: _currentAyah ?? 1);
-    }
+    // What was asked for, also when it is still loading or has failed.
+    final wanted = surah;
+    if (wanted != null) await playSurah(wanted, fromAyah: currentAyah ?? 1);
   }
 
   /// Pauses for something more important (e.g. the adhan). Returns whether
@@ -434,6 +436,8 @@ class RecitationController extends ChangeNotifier {
             : RecitationStatus.paused;
         _notify();
       case EngineStatus.completed:
+        // The old surah ran out while the next one is on its way.
+        if (_requested != null) return;
         final chapter = _chapter;
         final last = _currentAyah;
         if (_repeat != null) {

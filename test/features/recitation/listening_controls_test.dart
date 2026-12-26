@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sakina_app/core/audio/recitation_audio_engine.dart';
 import 'package:sakina_app/features/recitation/presentation/providers/recitation_controller.dart';
+import 'package:sakina_app/features/recitation/presentation/recitation_labels.dart';
 import 'package:sakina_app/features/recitation/presentation/screens/recitation_listen_screen.dart';
 import 'package:sakina_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -140,5 +141,34 @@ void main() {
     await tester.pump();
     expect(c.currentAyah, 2);
     semantics.dispose();
+  });
+
+  testWidgets('listening mode says aloud that a surah did not start', (
+    tester,
+  ) async {
+    final c = (await tester.runAsync(controller))!;
+    repository.offline = true;
+    await tester.runAsync(() => c.playSurah(1));
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: c,
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: RecitationListenScreen(),
+        ),
+      ),
+    );
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(RecitationListenScreen)),
+    )!;
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('listen-swipe-area')),
+        matching: find.textContaining(l10n.recitationFailure(c.failure)),
+      ),
+      findsOneWidget,
+    );
   });
 }

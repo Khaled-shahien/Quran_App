@@ -101,6 +101,10 @@ const _optional = 1;
 /// starts or ends on it.
 const _fromMark = 2;
 
+/// A hamza, whatever carries it: the two spellings choose different seats
+/// (رؤوف and رَءُوف), but neither writes one where the other has none.
+const _hamzaLetter = 4;
+
 bool _isMark(int c) =>
     (c >= 0x0610 && c <= 0x061A) ||
     (c >= 0x064B && c <= 0x065F) ||
@@ -134,7 +138,13 @@ class _Letters {
           _smallYa || _smallHighYa => _ya,
           _ => null,
         };
-        if (letter != null) add(letter, _optional | _fromMark, i);
+        if (letter != null) {
+          add(
+            letter,
+            _optional | _fromMark | (letter == _hamza ? _hamzaLetter : 0),
+            i,
+          );
+        }
         // ٱلَّيْل: one lam with a shadda where people write two.
         if (c == _shadda && codes.isNotEmpty && codes.last == _lam) {
           add(_lam, _optional | _fromMark, i);
@@ -149,6 +159,11 @@ class _Letters {
       final bool silent = _hasMark(text, i, _silentLetter, _silentAlif);
       final bool carriesAlif =
           i + 1 < text.length && text.codeUnitAt(i + 1) == _daggerAlif;
+      final int hamza = switch (c) {
+        0x0622 || 0x0623 || 0x0625 => _hamzaLetter,
+        _hamza || _wawHamza || _yaHamza => _hamzaLetter,
+        _ => 0,
+      };
       add(
         switch (c) {
           0x0622 || 0x0623 || 0x0625 || _alifWasla => _alif,
@@ -160,8 +175,8 @@ class _Letters {
                 c == _hamza ||
                 // ٱلصَّلَوٰةَ and هَدَىٰنَا: the letter only carries the alif.
                 (carriesAlif && (c == _waw || c == _alifMaqsura))
-            ? _optional
-            : 0,
+            ? _optional | hamza
+            : hamza,
         i,
       );
     }
@@ -210,10 +225,18 @@ class SearchQuery {
   SearchQuery(String query) : _letters = _Letters(query.trim()) {
     for (var i = 0; i < _letters.length; i++) {
       final c = _letters.codes[i];
-      final startsWord = i == 0 || _letters.codes[i - 1] == _space;
-      // يا أيها is one word in the mushaf, and hamzas have other seats.
-      if (c == _space || (!startsWord && _isHamzaSeat(query.trim(), i))) {
+      // يا أيها is one word in the mushaf.
+      if (c == _space) _letters.flags[i] |= _optional;
+      // The mushaf writes جَآءُو without the alif of جاءوا.
+      if (c == _alif &&
+          i > 0 &&
+          _letters.codes[i - 1] == _waw &&
+          (i + 1 == _letters.length || _letters.codes[i + 1] == _space)) {
         _letters.flags[i] |= _optional;
+      }
+      // A typed hamza has to be there, or ماء would find every ما.
+      if (_letters.flags[i] & _hamzaLetter != 0) {
+        _letters.flags[i] &= ~_optional;
       }
     }
   }
@@ -221,12 +244,6 @@ class SearchQuery {
   final _Letters _letters;
 
   bool get isEmpty => _letters.length == 0;
-
-  bool _isHamzaSeat(String query, int i) =>
-      switch (query.codeUnitAt(_letters.offsets[i])) {
-        0x0623 || 0x0625 || _wawHamza || _yaHamza || _hamza => true,
-        _ => false,
-      };
 }
 
 /// A text prepared for searching, keeping where each letter came from so a
@@ -248,8 +265,7 @@ class SearchText {
     }
     ({int start, int end, QuranMatchRank rank})? best;
     for (var i = 0; i < _letters.length; i++) {
-      if (_letters.flags[i] & _fromMark != 0 ||
-          !_same(query._letters.codes[0], _letters.codes[i])) {
+      if (_letters.flags[i] & _fromMark != 0 || !_same(query._letters, 0, i)) {
         continue;
       }
       final after = _match(query._letters, 0, i);
@@ -275,7 +291,7 @@ class SearchText {
   int _match(_Letters query, int q, int t) {
     if (q == query.length) return t;
     if (t < _letters.length) {
-      if (_same(query.codes[q], _letters.codes[t])) {
+      if (_same(query, q, t)) {
         final after = _match(query, q + 1, t + 1);
         if (after >= 0) return after;
       }
@@ -287,18 +303,22 @@ class SearchText {
     return query.flags[q] & _optional != 0 ? _match(query, q + 1, t) : -1;
   }
 
-  static bool _same(int typed, int written) =>
-      typed == written ||
-      switch (typed) {
-        _taaMarbuta => written == _taa,
-        _haa => written == _taaMarbuta,
-        _hamza => written == _wawHamza || written == _yaHamza,
-        _waw => written == _wawHamza,
-        _ya => written == _yaHamza,
-        _wawHamza => written == _waw || written == _hamza,
-        _yaHamza => written == _ya || written == _hamza,
-        _ => false,
-      };
+  bool _same(_Letters query, int q, int t) {
+    final typed = query.codes[q], written = _letters.codes[t];
+    return typed == written ||
+        switch (typed) {
+          // نبأ is also نَبَؤُا۟ and نَبَإِى۟; a hamza typed on waw or ya may only
+          // have lost its seat.
+          _alif ||
+          _hamza => query.flags[q] & _letters.flags[t] & _hamzaLetter != 0,
+          _wawHamza || _yaHamza => written == _hamza,
+          _taaMarbuta => written == _taa,
+          _haa => written == _taaMarbuta,
+          _waw => written == _wawHamza,
+          _ya => written == _yaHamza,
+          _ => false,
+        };
+  }
 
   /// Whether [i] opens a word, and the letter that word really opens with.
   (int, bool) _wordStart(int i) {

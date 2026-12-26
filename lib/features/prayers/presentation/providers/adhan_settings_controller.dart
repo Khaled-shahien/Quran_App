@@ -20,6 +20,7 @@ class AdhanPlatform {
     this.openQuietAccess,
     this.fullScreenAllowed,
     this.openFullScreen,
+    this.cancelSnooze,
   });
 
   /// Re-plans today's alerts with the new settings.
@@ -46,6 +47,9 @@ class AdhanPlatform {
   /// Full-screen alarms (Android 14+ lets the user withdraw them).
   final Future<bool?> Function()? fullScreenAllowed;
   final Future<void> Function()? openFullScreen;
+
+  /// Forgets a snoozed Fajr alarm.
+  final Future<void> Function()? cancelSnooze;
 }
 
 class AdhanSettingsController extends ChangeNotifier {
@@ -107,7 +111,7 @@ class AdhanSettingsController extends ChangeNotifier {
   Future<void> setFajrWake(bool on) async {
     await _updateAfter(
       _after.copyWith(fajrWake: on),
-      beforePlanning: on ? _askForNotifications : null,
+      beforePlanning: on ? _askForNotifications : _platform.cancelSnooze,
     );
   }
 

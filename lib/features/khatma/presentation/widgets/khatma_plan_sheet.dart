@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sakina_app/core/feedback/feedback_service.dart';
 import 'package:sakina_app/core/theme/app_spacing.dart';
+import 'package:sakina_app/features/prayers/presentation/providers/prayer_times_provider.dart';
 import 'package:sakina_app/l10n/localization.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/khatma_model.dart';
 import '../providers/khatma_provider.dart';
 import 'khatma_plan_fields.dart';
+import 'wird_portions_card.dart';
 
 /// Changes the pace and the reminder of the khatma under way.
 Future<void> showKhatmaPlanSheet(BuildContext context) {
@@ -57,6 +60,8 @@ class _KhatmaPlanSheetState extends State<_KhatmaPlanSheet> {
     final bool byDuration = _goalType == KhatmaGoalType.byDuration;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final String saved = l10nOf(context).khatmaPlanSaved;
+    final prefs = context.read<SharedPreferences?>();
+    final prayerTimes = context.read<PrayerTimesProvider?>();
     playFeedback(context, FeedbackEvent.success);
     Navigator.of(context).pop();
     await widget.provider.updatePlan(
@@ -64,6 +69,7 @@ class _KhatmaPlanSheetState extends State<_KhatmaPlanSheet> {
       dailyTargetUnits: byDuration ? null : _amount,
       reminder: _reminder,
     );
+    await replanWirdPortions(prefs, prayerTimes);
     if (messenger == null || !messenger.mounted) return;
     messenger
       ..clearSnackBars()

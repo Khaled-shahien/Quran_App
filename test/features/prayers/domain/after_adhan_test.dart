@@ -66,6 +66,38 @@ void main() {
       expect(windows[0].end, DateTime(2026, 11, 18, 12, 5));
       expect(windows[1].start, DateTime(2026, 11, 18, 14, 41));
     });
+
+    test('an iqama alert after the quiet period does not take it away', () {
+      ({DateTime start, DateTime end}) dhuhr({
+        required int quiet,
+        required int iqama,
+        required int alert,
+      }) => planQuietWindows(
+        times: times,
+        alerts: const AdhanSettings(),
+        after: AfterAdhanSettings(quietMinutes: quiet),
+        now: DateTime(2026, 11, 18, 11),
+        iqama: IqamaSettings(
+          minutes: {DailyPrayer.dhuhr: iqama},
+          alertMinutes: alert,
+        ),
+      ).first;
+      DateTime at(int minute) => DateTime(2026, 11, 18, 11, 40 + minute);
+
+      // Quiet from 5 to 20 minutes after Dhuhr; alert at 25, 20 and 19.
+      expect(dhuhr(quiet: 15, iqama: 30, alert: 5), (
+        start: at(5),
+        end: at(20),
+      ));
+      expect(dhuhr(quiet: 15, iqama: 25, alert: 5), (
+        start: at(5),
+        end: at(19),
+      ));
+      expect(dhuhr(quiet: 15, iqama: 24, alert: 5), (
+        start: at(5),
+        end: at(18),
+      ));
+    });
   });
 
   group('Fajr wake', () {

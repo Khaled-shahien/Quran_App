@@ -112,6 +112,10 @@ abstract final class SakinaAlarms {
   static Future<void> setFajrWake(DateTime day, FajrWakeAlarm? alarm) =>
       _call<void>('setFajrWake', {'day': dayKey(day), 'alarm': alarm?.toMap()});
 
+  /// Forgets an alarm the user snoozed, once the wake alarm is turned off.
+  /// Planning a day again does not: the snooze is still wanted then.
+  static Future<void> cancelSnooze() => _call<void>('cancelSnooze');
+
   /// Removes every quiet window and wake alarm (and ends a quiet period
   /// this app started).
   static Future<void> clearAll() => _call<void>('clearAll');

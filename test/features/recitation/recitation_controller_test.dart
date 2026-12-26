@@ -202,6 +202,53 @@ void main() {
     expect(c.isPlaying, isTrue);
   });
 
+  test('a second tap while a surah loads does not play another', () async {
+    final c = await controller({
+      'recitation_last_surah': 2,
+      'recitation_last_ayah': 3,
+    });
+    final starting = c.playSurah(1);
+    await c.togglePlay();
+    await starting;
+    expect(c.surah, 1);
+    expect(engine.calls.where((x) => x == 'load'), hasLength(1));
+    expect(c.isPlaying, isTrue);
+
+    // The same with a surah that is loaded and paused.
+    await c.pause();
+    final next = c.playSurah(2);
+    await c.togglePlay();
+    await next;
+    expect(engine.loadedSource, 'https://example.org/2.mp3');
+    expect(c.isPlaying, isTrue);
+  });
+
+  test(
+    'another reciter plays the surah that failed, not the one before',
+    () async {
+      final c = await controller();
+      await c.playSurah(1);
+      repository.offline = true;
+      await c.playSurah(2, fromAyah: 4);
+      repository.offline = false;
+      await c.selectReciter(c.reciters.last);
+      expect((c.surah, c.currentAyah), (2, 4));
+      expect(c.isPlaying, isTrue);
+    },
+  );
+
+  test('a surah ending while the next loads does not disturb it', () async {
+    final c = await controller();
+    await c.setAutoNext(true);
+    await c.playSurah(1, fromAyah: 7);
+    final starting = c.playSurah(5, fromAyah: 2);
+    engine.status.add(EngineStatus.completed);
+    await starting;
+    await pumpEventQueue();
+    expect((c.surah, c.currentAyah), (5, 2));
+    expect(c.isPlaying, isTrue);
+  });
+
   test('pausing for the adhan and resuming afterwards', () async {
     final c = await controller();
     await c.playSurah(1);

@@ -140,6 +140,28 @@ void main() {
       expect(schedule.values, orderedEquals([...schedule.values]..sort()));
     });
 
+    // Vorkuta lies far east in Moscow's time zone: noon is at 11:45 and in
+    // June dawn comes before midnight.
+    test('a Fajr before midnight belongs to the day before', () {
+      final schedule = LocalPrayerNotificationScheduler.buildPrayerSchedule(
+        date: DateTime(2026, 6, 21),
+        prayerTimes: PrayerTimesEntity(
+          fajr: '23:52',
+          sunrise: '00:15',
+          dhuhr: '11:46',
+          asr: '16:30',
+          maghrib: '23:14',
+          isha: '23:33',
+          timezone: 'Europe/Moscow',
+        ),
+      );
+      expect(
+        schedule[DailyPrayer.fajr]!.toUtc(),
+        DateTime.utc(2026, 6, 20, 20, 52),
+      );
+      expect(schedule.values, orderedEquals([...schedule.values]..sort()));
+    });
+
     test('and keeps the notification slot of the day it closes', () {
       Map<DailyPrayer, DateTime> on(int day) =>
           LocalPrayerNotificationScheduler.buildPrayerSchedule(

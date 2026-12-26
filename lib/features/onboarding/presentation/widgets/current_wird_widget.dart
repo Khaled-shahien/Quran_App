@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:sakina_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/feedback/feedback_service.dart';
 import '../../../../core/theme/app_motion.dart';
@@ -16,6 +17,7 @@ import '../../../khatma/domain/models/completed_khatma.dart';
 import '../../../khatma/domain/models/khatma_model.dart';
 import '../../../khatma/domain/models/wird_reading_position.dart';
 import '../../../khatma/domain/services/khatma_quran_locator.dart';
+import '../../../prayers/presentation/providers/prayer_times_provider.dart';
 import '../../../quran/domain/entities/surah_entity.dart';
 import '../../../quran/domain/repositories/surah_repository.dart';
 import 'package:provider/provider.dart';
@@ -407,6 +409,8 @@ class CurrentWirdWidget extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = l10nOf(context);
     final bool persist = MediaQuery.accessibleNavigationOf(context);
+    final prefs = context.read<SharedPreferences?>();
+    final prayerTimes = context.read<PrayerTimesProvider?>();
     await provider.markCurrentWirdAsFinished();
     if (context.mounted) playFeedback(context, FeedbackEvent.success);
     if (!messenger.mounted) return;
@@ -423,7 +427,10 @@ class CurrentWirdWidget extends StatelessWidget {
           persist: persist,
           action: SnackBarAction(
             label: l10n.currentWirdWidgetMessage13,
-            onPressed: provider.undoLastWird,
+            onPressed: () async {
+              await provider.undoLastWird();
+              await replanWirdPortions(prefs, prayerTimes);
+            },
           ),
         ),
       );

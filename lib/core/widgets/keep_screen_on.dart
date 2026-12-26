@@ -32,8 +32,12 @@ class KeepScreenOn extends StatefulWidget {
 class _KeepScreenOnState extends State<KeepScreenOn> {
   static const MethodChannel _channel = MethodChannel('sakina/screen');
 
+  /// Everyone who wants the screen on. The phone has a single switch, and
+  /// for a moment two readers exist: the next surah opens before the
+  /// finished one is gone.
+  static final Set<_KeepScreenOnState> _holders = {};
+
   Timer? _idle;
-  bool _held = false;
 
   @override
   void initState() {
@@ -65,8 +69,9 @@ class _KeepScreenOnState extends State<KeepScreenOn> {
   }
 
   void _hold(bool on) {
-    if (on == _held) return;
-    _held = on;
+    final bool before = _holders.isNotEmpty;
+    on ? _holders.add(this) : _holders.remove(this);
+    if (_holders.isNotEmpty == before) return;
     // Not worth an error to the reader: the page works either way.
     unawaited(
       _channel.invokeMethod<void>('keepOn', on).catchError((Object _) {}),
