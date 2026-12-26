@@ -1,7 +1,8 @@
 # Sakina
 
-A modern Islamic Flutter application for Quran reading, prayer times, adhkar/duas, hadith, and daily worship tools.
+A Quran, prayer times and adhkar app in Arabic and English, built with Flutter. No account and no ads; everything except recitation audio and the media feeds works offline.
 
+[![Flutter quality](https://github.com/Khaled-shahien/Quran_App/actions/workflows/flutter-quality.yml/badge.svg?branch=main)](https://github.com/Khaled-shahien/Quran_App/actions/workflows/flutter-quality.yml)
 [![Get it on Google Play](https://img.shields.io/badge/Google_Play-Download-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=io.github.khaledshahien.sakina)
 
 ## Screenshots
@@ -20,14 +21,28 @@ More reader and notification captures are in [`docs/reader-screenshots/`](docs/r
 
 ## Features
 
-- **Quran Reading** - Browse surahs and read verses with an Arabic-first experience.
-- **Prayer Times** - Calculated on the device with `adhan_dart` (no network), for a bundled city, typed coordinates or the device location.
-- **Duas & Adhkar** - Dedicated sections for daily azkar and supplications.
-- **Hadith Section** - Read hadith collections from local assets.
-- **Tasbih Counter** - Digital tasbih with simple interaction flow.
-- **Khatma Tracking** - Track recitation progress and reminders.
-- **Notifications** - Local prayer alerts (sound, silent, or a chosen adhan recording on Android), adhkar and reading reminders, rescheduled after reboot and timezone changes.
-- **Dark/Light Theme** - Theme switching with persisted settings.
+**Quran**
+
+- The whole mushaf offline, as a continuous scroll, fixed pages or verse by verse, with a night reading mode, adjustable size, and the screen kept on while reading.
+- Resumes where you stopped, saves verses with notes and collections, searches the text, and opens tafsir from any verse.
+- Recitation by several reciters with background playback, verse highlighting, repeat, and downloads for offline listening.
+- Khatma plans with a daily portion, reminders, undo, and a history of finished khatmas; group khatmas; memorisation review.
+
+**Prayer**
+
+- Times calculated on the device with `adhan_dart` for a bundled city, typed coordinates or the device location, with the method, Asr school and minute adjustments you choose. Places near the poles use the nearest latitude where the sun rises and sets.
+- Alerts per prayer (adhan recording, sound, silent or none), a reminder before, the iqama, a quiet period after the adhan, and a full-screen Fajr alarm on Android.
+- Middle and last third of the night, a month table to share, Hijri calendar with occasions, qibla compass, prayer and fasting log, and an Android home-screen widget.
+
+**Adhkar and learning**
+
+- Morning, evening and other adhkar with counters, tied to Fajr and Asr or to the clock; tasbih; the names of Allah.
+- Hadith collections, and the Sira: battles and companions with sources.
+- Articles and videos from selected feeds (needs a connection).
+
+**Everywhere**
+
+- Arabic and English, several light and dark designs, Arabic or Western digits, text size, a simple mode, and a backup file you keep yourself, with an optional password.
 
 ### Design
 
@@ -158,8 +173,8 @@ Each feature is isolated and modular:
 ### Installation
 
 ```bash
-git clone https://github.com/Khaled-shahien/quran_app.git
-cd quran_app
+git clone https://github.com/Khaled-shahien/Quran_App.git
+cd Quran_App
 flutter pub get
 copy .env.example .env
 flutter run --dart-define-from-file=.env
