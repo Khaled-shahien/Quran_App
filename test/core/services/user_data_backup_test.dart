@@ -92,6 +92,20 @@ void main() {
     expect((await library.notes()).single.body, 'الحمد لله');
   });
 
+  test('verses marked on the home page count as saved verses', () async {
+    final int settings = backup.inspect(await backup.export()).preferenceCount;
+    await prefs.setString(
+      'favorite_verses',
+      jsonEncode([
+        {'arabic': 'a'},
+        {'arabic': 'b'},
+      ]),
+    );
+    final BackupSummary summary = backup.inspect(await backup.export());
+    expect(summary.savedVerses, 3);
+    expect(summary.preferenceCount, settings);
+  });
+
   test('foreign, damaged or newer files change nothing', () async {
     for (final raw in [
       'not json',

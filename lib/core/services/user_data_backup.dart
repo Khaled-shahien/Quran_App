@@ -134,12 +134,25 @@ class UserDataBackup {
   /// Checks [raw] without changing anything.
   BackupSummary inspect(String raw) {
     final _Parsed parsed = _parse(raw);
+    // Verses marked on the home page live among the preferences, but to the
+    // reader they are saved verses like the others.
+    final int? marked = _markedVerses(parsed.preferences['favorite_verses']);
     return BackupSummary(
       exportedAt: parsed.exportedAt,
-      preferenceCount: parsed.preferences.length,
-      savedVerses: parsed.rows['saved_verses']?.length ?? 0,
+      preferenceCount: parsed.preferences.length - (marked == null ? 0 : 1),
+      savedVerses: (parsed.rows['saved_verses']?.length ?? 0) + (marked ?? 0),
       notes: parsed.rows['verse_notes']?.length ?? 0,
     );
+  }
+
+  static int? _markedVerses(Object? value) {
+    if (value is! String) return null;
+    try {
+      final Object? list = jsonDecode(value);
+      return list is List ? list.length : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   /// Replaces the user's data with the backup's. Prayer alerts must be

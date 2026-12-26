@@ -212,34 +212,45 @@ class _HomeScreenState extends State<HomeScreen> {
     return Drawer(
       width: (MediaQuery.sizeOf(context).width * 0.85).clamp(0.0, 380.0),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      child: Directionality(
-        textDirection: Directionality.of(context),
-        child: Column(
-          children: [
-            _DrawerHeader(onClose: () => Navigator.pop(context)),
-            SakinaSegmented(
-              margin: const EdgeInsets.all(AppSpacing.md),
-              labels: [appL10n.homeScreenMessage3, appL10n.homeScreenMessage4],
-              semanticLabelFor: (label) => appL10n.homeScreenMessage5(label),
-              selectedIndex: drawerSubTab,
-              onChanged: (index) => setState(() => drawerSubTab = index),
-            ),
+      // A drawer does not tell Android that it handles Back, so with
+      // predictive back the button would close the app instead of the menu.
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _scaffoldKey.currentState?.closeEndDrawer();
+        },
+        child: Directionality(
+          textDirection: Directionality.of(context),
+          child: Column(
+            children: [
+              _DrawerHeader(onClose: () => Navigator.pop(context)),
+              SakinaSegmented(
+                margin: const EdgeInsets.all(AppSpacing.md),
+                labels: [
+                  appL10n.homeScreenMessage3,
+                  appL10n.homeScreenMessage4,
+                ],
+                semanticLabelFor: (label) => appL10n.homeScreenMessage5(label),
+                selectedIndex: drawerSubTab,
+                onChanged: (index) => setState(() => drawerSubTab = index),
+              ),
 
-            // محتوى القائمة المتغير.
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: AppMotion.of(context, AppMotion.base),
-                switchInCurve: AppMotion.enter,
-                switchOutCurve: AppMotion.leave,
-                child: KeyedSubtree(
-                  key: ValueKey<int>(drawerSubTab),
-                  child: drawerSubTab == 0
-                      ? _buildSettingsList()
-                      : _buildFavoritesList(),
+              // محتوى القائمة المتغير.
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: AppMotion.of(context, AppMotion.base),
+                  switchInCurve: AppMotion.enter,
+                  switchOutCurve: AppMotion.leave,
+                  child: KeyedSubtree(
+                    key: ValueKey<int>(drawerSubTab),
+                    child: drawerSubTab == 0
+                        ? _buildSettingsList()
+                        : _buildFavoritesList(),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

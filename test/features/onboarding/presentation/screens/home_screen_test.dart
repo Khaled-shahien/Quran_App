@@ -273,6 +273,52 @@ void main() {
     );
   });
 
+  testWidgets('Back closes the side menu, never the app', (tester) async {
+    // Android 13 and later asks beforehand whether the app will handle Back.
+    // A "no" while the menu is open closes the whole app.
+    final answers = <bool?>[];
+    var closed = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+          answers.add(call.arguments as bool?);
+        }
+        if (call.method == 'SystemNavigator.pop') closed++;
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpWidget(await buildHome());
+    await tester.pumpAndSettle();
+    ScaffoldState home() =>
+        tester.state<ScaffoldState>(find.byType(Scaffold).first);
+
+    await tester.tap(find.byIcon(Icons.segment));
+    await tester.pumpAndSettle();
+    expect(answers.last, isTrue);
+
+    // Pressed twice in a hurry: the second one finds the menu closing.
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(home().isEndDrawerOpen, isFalse);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(closed, 0);
+    expect(answers.last, isFalse);
+
+    // Once it is closed, Back leaves the app as before.
+    await tester.binding.handlePopRoute();
+    expect(closed, 1);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   GoRouter settingsRouter() => GoRouter(
     initialLocation: '/home',
     routes: [
