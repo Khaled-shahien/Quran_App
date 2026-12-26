@@ -216,7 +216,7 @@ Run tests using:
 flutter test
 ```
 
-The suite has 1,365 unit and widget tests (all passing on Flutter 3.47.9, verified 2026-12-26).
+The suite has 1,375 unit and widget tests (all passing on Flutter 3.47.9, verified 2026-12-26).
 
 Verify formatting and run static analysis:
 
