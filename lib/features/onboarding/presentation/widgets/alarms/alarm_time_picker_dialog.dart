@@ -1,3 +1,4 @@
+import 'package:sakina_app/core/accessibility/digit_style.dart';
 import 'package:sakina_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -86,7 +87,7 @@ class _AlarmTimePickerDialogState extends State<AlarmTimePickerDialog> {
           )
         : TextButton.icon(
             icon: const Icon(Icons.access_time),
-            label: Text(_time!.format(context)),
+            label: Text(context.dateDigits(_time!.format(context))),
             onPressed: _saving
                 ? null
                 : () async {

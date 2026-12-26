@@ -139,10 +139,12 @@ extension _HomeWirdActions on _HomeScreenState {
                         }
 
                         final wird = ahead[index];
+                        final int daysAhead =
+                            index + (activeKhatma.isTodayRead ? 1 : 0);
                         final DateTime day = DateTime(
                           now.year,
                           now.month,
-                          now.day + index,
+                          now.day + daysAhead,
                         );
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
@@ -159,7 +161,7 @@ extension _HomeWirdActions on _HomeScreenState {
                             textAlign: TextAlign.start,
                           ),
                           subtitle: Text(
-                            index == 0
+                            daysAhead == 0
                                 ? l10nOf(context).practiceLogToday
                                 : context.dateDigits(
                                     MaterialLocalizations.of(

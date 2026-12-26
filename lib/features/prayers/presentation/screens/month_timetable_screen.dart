@@ -1,6 +1,7 @@
 import 'package:sakina_app/features/settings/presentation/providers/digit_style_controller.dart';
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -110,7 +111,7 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
       _scroll.jumpTo(
-        (_headingTop + (now.day - 4) * _MonthTable.rowHeight).clamp(
+        (_headingTop + (now.day - 4) * _rowHeight(context)).clamp(
           0,
           _scroll.position.maxScrollExtent,
         ),
@@ -295,47 +296,54 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
                 ? const Center(child: CircularProgressIndicator())
                 : days.isEmpty
                 ? Center(child: Text(l10n.monthTableNoPlace))
-                : Stack(
-                    children: [
-                      SingleChildScrollView(
-                        controller: _scroll,
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 640),
-                            child: RepaintBoundary(
-                              key: _table,
-                              child: _sheet(context, days),
-                            ),
-                          ),
-                        ),
-                      ),
-                      // The names of the times stay in view over the rows.
-                      ListenableBuilder(
-                        listenable: _scroll,
-                        builder: (context, heading) =>
-                            _scroll.offsetOrZero > _headingTop
-                            ? heading!
-                            : const SizedBox.shrink(),
-                        child: ExcludeSemantics(
-                          child: Center(
-                            heightFactor: 1,
-                            child: Container(
-                              key: const Key('month-pinned-heading'),
-                              constraints: const BoxConstraints(maxWidth: 640),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                              ),
-                              color: theme.colorScheme.surface,
-                              child: _MonthTable(rows: [_heading(l10n, theme)]),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                : _monthView(context, days),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _monthView(BuildContext context, List<TimetableDay> days) {
+    final l10n = l10nOf(context);
+    final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final double room = math.min(box.maxWidth, 640);
+        // Large text gets the width it needs, and the table scrolls sideways.
+        final double width = math.max(room, 330 * _textScale(context));
+        final view = Stack(
+          children: [
+            SingleChildScrollView(
+              key: const Key('month-scroll'),
+              controller: _scroll,
+              child: RepaintBoundary(key: _table, child: _sheet(context, days)),
+            ),
+            // The names of the times stay in view over the rows.
+            ListenableBuilder(
+              listenable: _scroll,
+              builder: (context, heading) => _scroll.offsetOrZero > _headingTop
+                  ? heading!
+                  : const SizedBox.shrink(),
+              child: ExcludeSemantics(
+                child: Container(
+                  key: const Key('month-pinned-heading'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                  color: theme.colorScheme.surface,
+                  child: _MonthTable(rows: [_heading(l10n, theme)]),
+                ),
+              ),
+            ),
+          ],
+        );
+        return Center(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(width: width, height: box.maxHeight, child: view),
+          ),
+        );
+      },
     );
   }
 
@@ -425,11 +433,15 @@ class _MonthTimetableScreenState extends State<MonthTimetableScreen> {
   }
 }
 
+double _textScale(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(14) / 14;
+
+double _rowHeight(BuildContext context) =>
+    math.max(40, 28 * _textScale(context));
+
 /// A month's rows across the width there is, so no time is ever off screen.
 class _MonthTable extends StatelessWidget {
   const _MonthTable({super.key, required this.rows});
-
-  static const double rowHeight = 40;
 
   final List<TableRow> rows;
 
@@ -455,7 +467,7 @@ class _MonthCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: _MonthTable.rowHeight,
+    height: _rowHeight(context),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 3),
       // Large system text shrinks to the column instead of being cut.

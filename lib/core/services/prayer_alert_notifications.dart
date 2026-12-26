@@ -263,8 +263,9 @@ class PrayerAlertNotifications {
       }
       await _core.scheduleOneTimeNotification(
         id: iqamaNotificationId(day, prayer),
-        title: appL10n.iqamaNotificationTitle(
-          applyDigitStyle('${iqama.alertMinutes}', digits),
+        title: applyDigitStyle(
+          appL10n.iqamaNotificationTitle(iqama.alertMinutes),
+          digits,
         ),
         body: appL10n.iqamaNotificationBody(
           appL10n.prayerName(prayer),

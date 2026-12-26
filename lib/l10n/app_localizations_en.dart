@@ -3157,8 +3157,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iqamaAlertOff => 'No alert';
 
   @override
-  String iqamaAlertMinutes(String minutes) {
-    return '$minutes minutes before';
+  String iqamaAlertMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes before',
+      one: '1 minute before',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3167,8 +3173,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String iqamaNotificationTitle(String minutes) {
-    return 'Iqama in $minutes minutes';
+  String iqamaNotificationTitle(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Iqama in $minutes minutes',
+      one: 'Iqama in 1 minute',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3495,13 +3507,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String weeklyAdhkar(String count) {
-    return 'You completed the adhkar $count times';
+  String weeklyAdhkar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You completed the adhkar $count times',
+      one: 'You completed the adhkar 1 time',
+    );
+    return '$_temp0';
   }
 
   @override
-  String weeklyPrayers(String count) {
-    return 'You logged $count prayers on time';
+  String weeklyPrayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You logged $count prayers on time',
+      one: 'You logged 1 prayer on time',
+    );
+    return '$_temp0';
   }
 
   @override

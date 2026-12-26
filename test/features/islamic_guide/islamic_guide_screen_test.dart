@@ -164,11 +164,13 @@ void main() {
     expect(at(find.textContaining('awaits review')), TextDirection.ltr);
     // The tabs sit on the dark header: brown on brown could not be read.
     final BuildContext tab = tester.element(find.text('الأنبياء والرسل'));
-    final Color label = DefaultTextStyle.of(tab).style.color!;
     final Color header = SakinaDecor.of(tab).heroColors.first;
+    final Color label = Color.alphaBlend(
+      DefaultTextStyle.of(tab).style.color!,
+      header,
+    );
     final double contrast =
-        (label.withValues(alpha: 1).computeLuminance() + 0.05) /
-        (header.computeLuminance() + 0.05);
+        (label.computeLuminance() + 0.05) / (header.computeLuminance() + 0.05);
     expect(contrast, greaterThan(4.5));
   });
 }

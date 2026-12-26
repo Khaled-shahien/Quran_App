@@ -115,6 +115,10 @@ void main() {
         'Kafr El Sheikh': 'Kafr ash Shaykh',
         'Damanhour': 'Damanhur',
         'Qena': 'Qina',
+        // Not Tunisia's El Ain, which a search without the article finds.
+        'Al Ain': 'Al Ain City',
+        'Al-Ain': 'Al Ain City',
+        'العين': 'Al Ain City',
       };
       for (final MapEntry(key: query, value: city) in typed.entries) {
         final found = await catalog.search(query);

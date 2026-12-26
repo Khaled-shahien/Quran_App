@@ -3698,11 +3698,11 @@
   },
   "iqamaAlertTitle": "تنبيه قبل الإقامة",
   "iqamaAlertOff": "بلا تنبيه",
-  "iqamaAlertMinutes": "قبلها بـ{minutes} دقائق",
+  "iqamaAlertMinutes": "{minutes, plural, =1{قبلها بدقيقة} =2{قبلها بدقيقتين} few{قبلها بـ{minutes} دقائق} many{قبلها بـ{minutes} دقيقة} other{قبلها بـ{minutes} دقيقة}}",
   "@iqamaAlertMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3714,11 +3714,11 @@
       }
     }
   },
-  "iqamaNotificationTitle": "الإقامة بعد {minutes} دقائق",
+  "iqamaNotificationTitle": "{minutes, plural, =1{الإقامة بعد دقيقة} =2{الإقامة بعد دقيقتين} few{الإقامة بعد {minutes} دقائق} many{الإقامة بعد {minutes} دقيقة} other{الإقامة بعد {minutes} دقيقة}}",
   "@iqamaNotificationTitle": {
     "placeholders": {
       "minutes": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3945,19 +3945,19 @@
       }
     }
   },
-  "weeklyAdhkar": "أتممت الأذكار {count} مرة",
+  "weeklyAdhkar": "{count, plural, =1{أتممت الأذكار مرة واحدة} =2{أتممت الأذكار مرتين} few{أتممت الأذكار {count} مرات} many{أتممت الأذكار {count} مرة} other{أتممت الأذكار {count} مرة}}",
   "@weeklyAdhkar": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
-  "weeklyPrayers": "سجّلت {count} صلاة في وقتها",
+  "weeklyPrayers": "{count, plural, =1{سجّلت صلاة واحدة في وقتها} =2{سجّلت صلاتين في وقتهما} few{سجّلت {count} صلوات في وقتها} many{سجّلت {count} صلاة في وقتها} other{سجّلت {count} صلاة في وقتها}}",
   "@weeklyPrayers": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       }
     }
   },

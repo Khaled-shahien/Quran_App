@@ -51,6 +51,8 @@ void main() {
       final Rect buttons = tester.getRect(find.byKey(action));
       expect(text.top, lessThan(56), reason: 'the header is closed');
       expect(text.overlaps(buttons), isFalse, reason: '$text $buttons');
+      final Rect back = tester.getRect(find.byIcon(Icons.arrow_back_ios));
+      expect(text.overlaps(back), isFalse, reason: '$text $back');
       expect(text.width, greaterThan(40));
     });
   }

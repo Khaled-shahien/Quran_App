@@ -69,7 +69,8 @@ class IslamicGuideScreen extends StatelessWidget {
                       // The header is dark in every design, unlike the pages
                       // that the theme's tab colours are made for.
                       labelColor: onHeader,
-                      unselectedLabelColor: onHeader.withValues(alpha: 0.8),
+                      // The bold name and the line under it mark the open section.
+                      unselectedLabelColor: onHeader,
                       indicatorColor: onHeader,
                       labelStyle: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w800,

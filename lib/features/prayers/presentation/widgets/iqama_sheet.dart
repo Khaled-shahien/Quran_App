@@ -82,7 +82,7 @@ Future<void> showIqamaSheet(
                       child: Text(
                         m == 0
                             ? l10n.iqamaAlertOff
-                            : l10n.iqamaAlertMinutes(context.digits('$m')),
+                            : context.digits(l10n.iqamaAlertMinutes(m)),
                       ),
                     ),
                 ],

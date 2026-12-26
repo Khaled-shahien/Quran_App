@@ -3137,8 +3137,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get iqamaAlertOff => 'بلا تنبيه';
 
   @override
-  String iqamaAlertMinutes(String minutes) {
-    return 'قبلها بـ$minutes دقائق';
+  String iqamaAlertMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'قبلها بـ$minutes دقيقة',
+      many: 'قبلها بـ$minutes دقيقة',
+      few: 'قبلها بـ$minutes دقائق',
+      two: 'قبلها بدقيقتين',
+      one: 'قبلها بدقيقة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3147,8 +3156,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String iqamaNotificationTitle(String minutes) {
-    return 'الإقامة بعد $minutes دقائق';
+  String iqamaNotificationTitle(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'الإقامة بعد $minutes دقيقة',
+      many: 'الإقامة بعد $minutes دقيقة',
+      few: 'الإقامة بعد $minutes دقائق',
+      two: 'الإقامة بعد دقيقتين',
+      one: 'الإقامة بعد دقيقة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3481,13 +3499,31 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String weeklyAdhkar(String count) {
-    return 'أتممت الأذكار $count مرة';
+  String weeklyAdhkar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أتممت الأذكار $count مرة',
+      many: 'أتممت الأذكار $count مرة',
+      few: 'أتممت الأذكار $count مرات',
+      two: 'أتممت الأذكار مرتين',
+      one: 'أتممت الأذكار مرة واحدة',
+    );
+    return '$_temp0';
   }
 
   @override
-  String weeklyPrayers(String count) {
-    return 'سجّلت $count صلاة في وقتها';
+  String weeklyPrayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سجّلت $count صلاة في وقتها',
+      many: 'سجّلت $count صلاة في وقتها',
+      few: 'سجّلت $count صلوات في وقتها',
+      two: 'سجّلت صلاتين في وقتهما',
+      one: 'سجّلت صلاة واحدة في وقتها',
+    );
+    return '$_temp0';
   }
 
   @override

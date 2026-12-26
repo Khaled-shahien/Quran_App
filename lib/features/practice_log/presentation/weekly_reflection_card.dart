@@ -69,12 +69,9 @@ class _WeeklyReflectionCardState extends State<WeeklyReflectionCard> {
           l10n.weeklyKhatma(amount(week.khatmaUnits), unit.arabicLabel),
         ),
       if (week.adhkarSessions > 0)
-        (Icons.spa_rounded, l10n.weeklyAdhkar('${week.adhkarSessions}')),
+        (Icons.spa_rounded, l10n.weeklyAdhkar(week.adhkarSessions)),
       if (week.prayersOnTime > 0)
-        (
-          Icons.check_circle_rounded,
-          l10n.weeklyPrayers('${week.prayersOnTime}'),
-        ),
+        (Icons.check_circle_rounded, l10n.weeklyPrayers(week.prayersOnTime)),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(

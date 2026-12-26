@@ -1,5 +1,5 @@
 import 'package:sakina_app/core/theme/app_spacing.dart';
-import 'package:sakina_app/core/utils/arabic_text.dart';
+import 'package:sakina_app/core/utils/surah_names.dart';
 import 'package:sakina_app/l10n/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -23,9 +23,12 @@ class ContinueReadingCard extends StatelessWidget {
         leading: const Icon(Icons.bookmark),
         title: Text(l10nOf(context).continueReadingCardMessage1),
         subtitle: Text(
-          bookmark.surahName != null
-              ? displaySurahName(bookmark.surahName!)
-              : l10nOf(context).continueReadingCardMessage2,
+          // By number: a bookmark of an earlier version was saved with the
+          // name as it was shown then ("ال عمران").
+          switch (surahNameAr(bookmark.surahNumber ?? 0)) {
+            final String name => l10nOf(context).surahAudioModelMessage1(name),
+            null => l10nOf(context).continueReadingCardMessage2,
+          },
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push('/quran/surah/${bookmark.surahNumber}'),

@@ -79,7 +79,11 @@ void main() {
     expect((await provider.monthTimes(2028, 2)), hasLength(29));
   });
 
-  Future<void> open(WidgetTester tester, {required Size size}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    required Size size,
+    double textScale = 1,
+  }) async {
     await tester.runAsync(
       () => provider.selectLocation(
         30.0444,
@@ -99,7 +103,11 @@ void main() {
           locale: const Locale('ar'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: MonthTimetableScreen(clock: () => DateTime(2026, 12, 26, 9)),
+          home: MediaQuery.withClampedTextScaling(
+            minScaleFactor: textScale,
+            maxScaleFactor: textScale,
+            child: MonthTimetableScreen(clock: () => DateTime(2026, 12, 26, 9)),
+          ),
         ),
       ),
     );
@@ -126,11 +134,33 @@ void main() {
 
     // At the top the sheet shows its own heading.
     await tester.drag(
-      find.byType(SingleChildScrollView),
+      find.byKey(const Key('month-scroll')),
       const Offset(0, 2000),
     );
     await tester.pumpAndSettle();
     expect(heading, findsNothing);
+  });
+
+  testWidgets('with large text the times grow and today is still in view', (
+    tester,
+  ) async {
+    double shown() {
+      final box = tester.renderObject<RenderBox>(find.text('18:18').first);
+      return MatrixUtils.transformRect(
+        box.getTransformTo(null),
+        Offset.zero & box.size,
+      ).height;
+    }
+
+    await open(tester, size: const Size(360, 640));
+    final double before = shown();
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, size: const Size(360, 640), textScale: 2);
+    expect(shown(), greaterThan(before * 1.6));
+    final Rect today = tester.getRect(find.byKey(const Key('month-today')));
+    expect(today.top, greaterThan(100));
+    expect(today.bottom, lessThan(640));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the month is shown and shared as a PDF and an image', (

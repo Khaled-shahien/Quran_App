@@ -903,9 +903,9 @@
   "iqamaAfterMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}} after the adhan",
   "iqamaAlertTitle": "Alert before the iqama",
   "iqamaAlertOff": "No alert",
-  "iqamaAlertMinutes": "{minutes} minutes before",
+  "iqamaAlertMinutes": "{minutes, plural, =1{1 minute before} other{{minutes} minutes before}}",
   "iqamaLine": "Iqama {time}",
-  "iqamaNotificationTitle": "Iqama in {minutes} minutes",
+  "iqamaNotificationTitle": "{minutes, plural, =1{Iqama in 1 minute} other{Iqama in {minutes} minutes}}",
   "iqamaNotificationBody": "{prayer} prayer at your mosque at {time}",
   "hifzTitle": "Hifz review",
   "hifzSummary": "You have memorised {pages} pages; {due} to review today",
@@ -1000,8 +1000,8 @@
   "unifiedSearchFailed": "The texts could not be loaded for search. Reopen the screen.",
   "weeklyTitle": "Your week",
   "weeklyKhatma": "You read {amount} {unit} of your khatma",
-  "weeklyAdhkar": "You completed the adhkar {count} times",
-  "weeklyPrayers": "You logged {count} prayers on time",
+  "weeklyAdhkar": "{count, plural, =1{You completed the adhkar 1 time} other{You completed the adhkar {count} times}}",
+  "weeklyPrayers": "{count, plural, =1{You logged 1 prayer on time} other{You logged {count} prayers on time}}",
   "weeklyClosing": "Every steady step counts. Have a good week.",
   "weeklyFreshStart": "A new week begins, and every day is a chance.",
   "weeklySettingTitle": "Your week, on Friday",
@@ -1404,6 +1404,34 @@
   "@calendarInDays": {
     "placeholders": {
       "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@iqamaAlertMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@iqamaNotificationTitle": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@weeklyAdhkar": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@weeklyPrayers": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

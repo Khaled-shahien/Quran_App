@@ -16,6 +16,7 @@ KhatmaModel _plan({
   double daily = 20,
   double completed = 0,
   int startedDaysAgo = 0,
+  List<KhatmaCompletedWird> wirds = const [],
 }) {
   final now = DateTime.now();
   return KhatmaModel(
@@ -29,6 +30,7 @@ KhatmaModel _plan({
     plannedDurationDays: days,
     dailyTargetUnits: daily,
     completedUnits: completed,
+    completedWirds: wirds,
     reminderHour: 8,
     reminderMinute: 0,
   );
@@ -159,6 +161,27 @@ void main() {
       }
     }
     expect(_plan(completed: 604).wirdsAhead, isEmpty);
+  });
+
+  test('once today is read the wirds ahead start tomorrow', () {
+    final now = DateTime.now();
+    KhatmaCompletedWird read(DateTime at) =>
+        KhatmaCompletedWird(fromUnit: 1, toUnit: 21, completedAt: at);
+    final today = _plan(completed: 21, wirds: [read(now)]);
+    expect(today.isTodayRead, isTrue);
+    // 583 pages in the 29 days after today, as tomorrow's card will ask.
+    expect(today.wirdsAhead, hasLength(29));
+    expect(today.wirdsAhead.first, (fromUnit: 22, toUnit: 42));
+    expect(today.wirdsAhead.last.toUnit, 604);
+
+    final yesterday = _plan(
+      completed: 21,
+      startedDaysAgo: 1,
+      wirds: [read(DateTime(now.year, now.month, now.day - 1, 22))],
+    );
+    expect(yesterday.isTodayRead, isFalse);
+    expect(yesterday.wirdsAhead, today.wirdsAhead);
+    expect(yesterday.todayToUnit, 42);
   });
 
   test('a place saved in the wird is still there the next day', () {

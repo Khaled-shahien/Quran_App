@@ -79,7 +79,8 @@ class PrayerCityCatalog {
     final String needle = _normalize(query.trim());
     if (needle.isEmpty) return const [];
     final String bare = _bare(needle);
-    final String loose = _spellings[bare] ?? bare;
+    final String? spelled = _spellings[bare];
+    final String loose = spelled ?? bare;
     final keys = _searchKeys ??= [
       for (final PrayerCity c in all)
         (
@@ -92,12 +93,21 @@ class PrayerCityCatalog {
     ];
     final List<({PrayerCity city, int rank})> hits = [];
     for (final (int i, key) in keys.indexed) {
+      // The name as typed. The list leaves out the article of some names
+      // (منصورة), but one that adds or changes it is another place: "El Ain"
+      // is not Al Ain.
+      final bool same =
+          key.name == needle ||
+          key.latin == needle ||
+          key.name == bare ||
+          key.latin == bare ||
+          (spelled != null && key.bareLatin == spelled);
       bool any(bool Function(String key, String typed) match) =>
           match(key.name, needle) ||
           match(key.latin, needle) ||
           match(key.bareName, loose) ||
           match(key.bareLatin, loose);
-      final int? rank = any((key, typed) => key == typed)
+      final int? rank = same
           ? 0
           : any((key, typed) => key.startsWith(typed))
           ? 1

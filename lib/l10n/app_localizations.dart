@@ -5533,8 +5533,8 @@ abstract class AppLocalizations {
   /// No description provided for @iqamaAlertMinutes.
   ///
   /// In ar, this message translates to:
-  /// **'قبلها بـ{minutes} دقائق'**
-  String iqamaAlertMinutes(String minutes);
+  /// **'{minutes, plural, =1{قبلها بدقيقة} =2{قبلها بدقيقتين} few{قبلها بـ{minutes} دقائق} many{قبلها بـ{minutes} دقيقة} other{قبلها بـ{minutes} دقيقة}}'**
+  String iqamaAlertMinutes(int minutes);
 
   /// No description provided for @iqamaLine.
   ///
@@ -5545,8 +5545,8 @@ abstract class AppLocalizations {
   /// No description provided for @iqamaNotificationTitle.
   ///
   /// In ar, this message translates to:
-  /// **'الإقامة بعد {minutes} دقائق'**
-  String iqamaNotificationTitle(String minutes);
+  /// **'{minutes, plural, =1{الإقامة بعد دقيقة} =2{الإقامة بعد دقيقتين} few{الإقامة بعد {minutes} دقائق} many{الإقامة بعد {minutes} دقيقة} other{الإقامة بعد {minutes} دقيقة}}'**
+  String iqamaNotificationTitle(int minutes);
 
   /// No description provided for @iqamaNotificationBody.
   ///
@@ -6115,14 +6115,14 @@ abstract class AppLocalizations {
   /// No description provided for @weeklyAdhkar.
   ///
   /// In ar, this message translates to:
-  /// **'أتممت الأذكار {count} مرة'**
-  String weeklyAdhkar(String count);
+  /// **'{count, plural, =1{أتممت الأذكار مرة واحدة} =2{أتممت الأذكار مرتين} few{أتممت الأذكار {count} مرات} many{أتممت الأذكار {count} مرة} other{أتممت الأذكار {count} مرة}}'**
+  String weeklyAdhkar(int count);
 
   /// No description provided for @weeklyPrayers.
   ///
   /// In ar, this message translates to:
-  /// **'سجّلت {count} صلاة في وقتها'**
-  String weeklyPrayers(String count);
+  /// **'{count, plural, =1{سجّلت صلاة واحدة في وقتها} =2{سجّلت صلاتين في وقتهما} few{سجّلت {count} صلوات في وقتها} many{سجّلت {count} صلاة في وقتها} other{سجّلت {count} صلاة في وقتها}}'**
+  String weeklyPrayers(int count);
 
   /// No description provided for @weeklyClosing.
   ///
